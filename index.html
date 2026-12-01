@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.30">
+<meta name="xyver" content="5.31">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.30</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.31</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2382,9 +2382,9 @@ root.innerHTML='<div class="box">'
 +'<button class="btn ghost" id="bigShare" style="height:36px;font-size:13px;padding:0 12px;flex:0 0 auto">'+L('分享','Share')+'</button>'
 +'</div></div>'
 +'<div class="box" id="bigOut" aria-live="polite" aria-atomic="true"></div>'
-+'<div class="box" id="bigBatch" style="display:none"><div class="lbl">批量计算（每行一个数，套用第一个参数）</div>'
-+'<textarea id="bigBatchIn" rows="5" placeholder="每行一个数，例如&#10;250&#10;300&#10;400"></textarea>'
-+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="bigBatchRun" style="flex:1">开始批量</button><button class="btn ghost" id="bigBatchTpl" style="flex:0 0 auto;padding:0 12px">下载模板</button><button class="btn ghost" id="bigBatchExp" style="flex:0 0 auto;padding:0 12px">导出结果</button><button class="btn ghost" id="bigCsvIn" style="flex:0 0 auto;padding:0 12px">导入 CSV</button><input type="file" id="bigCsvFile" accept=".csv,.txt,text/csv" hidden></div></div>'
++'<div class="box" id="bigBatch" style="display:none"><div class="lbl">'+L('批量计算（每行一个数，套用第一个参数）','Batch calculate (one value per line)')+'</div>'
++'<textarea id="bigBatchIn" rows="5" placeholder="'+L('每行一个数，例如 250 / 300 / 400','One value per line, e.g. 250')+'"></textarea>'
++'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="bigBatchRun" style="flex:1">'+L('开始批量','Run batch')+'</button><button class="btn ghost" id="bigBatchTpl" style="flex:0 0 auto;padding:0 12px">'+L('下载模板','Template')+'</button><button class="btn ghost" id="bigBatchExp" style="flex:0 0 auto;padding:0 12px">'+L('导出结果','Export')+'</button><button class="btn ghost" id="bigCsvIn" style="flex:0 0 auto;padding:0 12px">'+L('导入 CSV','Import CSV')+'</button><input type="file" id="bigCsvFile" accept=".csv,.txt,text/csv" hidden></div></div>'
 +'<div class="box" id="bigPreset" style="display:none"></div>'
 +'<div class="box" id="bigForm" style="display:none"></div>'
 +'<div class="box" id="bigHist" style="display:none"></div>';
@@ -2442,7 +2442,7 @@ F.innerHTML=m.f.map(function(x){
 const opts=enumN[x[0]]? Object.keys(enumN[x[0]]).join('/') : '';
 const stepTxt=(opts? '（填 '+opts+'）' : (isPct? '（整数）' : ''));
 return '<div><div class="lbl">'+x[1]+stepTxt+'</div><div style="display:flex;gap:6px;align-items:center">'
-+'<input type="number" id="bigf_'+x[0]+'" value="'+(x[2]||'')+'" step="'+(opts||isPct?'1':'any')+'" inputmode="decimal" style="flex:1;min-width:0">'
++'<input type="number" inputmode="decimal" id="bigf_'+x[0]+'" value="'+(x[2]||'')+'" step="'+(opts||isPct?'1':'any')+'" inputmode="decimal" style="flex:1;min-width:0">'
 +'<select class="umul" data-for="'+x[0]+'" title="输入值乘以倍数后代入公式" style="flex:0 0 74px;width:74px;font-size:12px;padding:0 2px">'
 +'<option value="1">×1</option><option value="0.000001">×10⁻⁶</option><option value="0.0001">×10⁻⁴</option><option value="0.001">×10⁻³</option><option value="0.01">×10⁻²</option><option value="0.1">×10⁻¹</option><option value="10">×10</option><option value="100">×10²</option><option value="1000">×10³</option><option value="1000000">×10⁶</option></select>'
 +'</div></div>';
@@ -2536,7 +2536,7 @@ us[k]=(us[k]||0)+1; lsSet(BIGUSE, us);
 }
 function renderHist(){
 const hs=lsGet(BIGHIST,[]);
-H.innerHTML='<div class="lbl" style="display:flex;align-items:center;gap:8px">最近计算'+(hs.length?'<button class="btn ghost" id="bigHistClear" style="height:26px;font-size:12px;padding:0 10px;margin-left:auto">清空</button>':'')+'</div>'+(hs.length? hs.map(function(h){
+H.innerHTML='<div class="lbl" style="display:flex;align-items:center;gap:8px">'+L('最近计算','Recent calculations')+(hs.length?'<button class="btn ghost" id="bigHistClear" style="height:26px;font-size:12px;padding:0 10px;margin-left:auto">'+L('清空','Clear')+'</button>':'')+'</div>'+(hs.length? hs.map(function(h){
 const d=new Date(h.t); const t=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 return '<div class="kv" data-hk="'+h.k+'" data-hn="'+encodeURIComponent(h.n)+'" data-hv="'+encodeURIComponent(JSON.stringify(h.v||[]))+'" style="cursor:pointer"><span>'+t+'　'+h.n+'</span><b>'+h.r+'</b><button class="hd" data-hd="'+h.t+'" aria-label="删除" style="border:0;background:none;color:var(--sub);font-size:16px;padding:0 4px;cursor:pointer">×</button></div>';
 }).join('') : '<p class="hint">还没有计算记录。</p>');
@@ -2676,11 +2676,11 @@ renderPresets();
 }
 function renderPresets(){
 const ps=lsGet('xy_bigpresets',[]);
-PB.innerHTML='<div class="lbl">我的预设</div>'
-+ '<button class="btn" id="bigPreSave" style="width:auto;padding:0 14px;height:34px;font-size:13px;margin-bottom:8px">存当前参数为预设</button>'
+PB.innerHTML='<div class="lbl">'+L('我的预设','My presets')+'</div>'
++ '<button class="btn" id="bigPreSave" style="width:auto;padding:0 14px;height:34px;font-size:13px;margin-bottom:8px">'+L('存当前参数为预设','Save as preset')+'</button>'
 + (ps.length? ps.map(function(p,i){
-return '<div class="kv"><span>'+p.n+'（'+p.g+'）</span><button class="relchip" data-pre="'+i+'" style="margin:0;height:28px;font-size:12px">恢复</button></div>';
-}).join('') : '<p class="hint">还没有预设，把常用参数存下来，下次一键恢复。</p>');
+return '<div class="kv"><span>'+p.n+'（'+p.g+'）</span><button class="relchip" data-pre="'+i+'" style="margin:0;height:28px;font-size:12px">'+L('恢复','Restore')+'</button></div>';
+}).join('') : '<p class="hint">'+L('还没有预设，把常用参数存下来，下次一键恢复。','No presets yet. Save your usual values and restore them in one tap.')+'</p>');
 const sv=PB.querySelector('#bigPreSave');
 if(sv) sv.addEventListener('click', onPresetSave);
 [].forEach.call(PB.querySelectorAll('[data-pre]'), function(btn){

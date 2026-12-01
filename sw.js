@@ -1,6 +1,13 @@
-const CACHE = 'xy-toolbox-v2';
+const CACHE = 'xy-toolbox-v3';
+const PRE = ['./', './index.html', './calcdata.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
-self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(PRE.map(u => fetch(u).then(r => { if (r && r.ok) return c.put(u, r); }).catch(() => {})));
+    self.skipWaiting();
+  })());
+});
 
 self.addEventListener('activate', e => {
   e.waitUntil(
@@ -35,13 +42,15 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         return net;
       } catch (err) {
-        return cached || caches.match('./index.html');
+        const fb = cached || await caches.match('./index.html') || await caches.match('./');
+        return fb || new Response('离线缓存还没准备好，先联网打开一次再断网。',
+          { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
     })());
     return;
   }
 
-  // 图标、manifest 等静态资源：缓存优先，后台静默更新
+  // 图标、manifest、calcdata 等静态资源：缓存优先，后台静默更新
   e.respondWith((async () => {
     const cached = await caches.match(req);
     const net = fetch(req).then(r => {
@@ -51,6 +60,6 @@ self.addEventListener('fetch', e => {
     }).catch(() => null);
     if (cached) { e.waitUntil(net); return cached; }
     const r = await net;
-    return r || caches.match('./index.html');
+    return r || new Response('', { status: 504 });
   })());
 });
