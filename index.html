@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.33">
+<meta name="xyver" content="5.34">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.33</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.34</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2467,7 +2467,7 @@ if(FB) FB.style.display='';
 const m=e.m, keys=m.f.map(function(x){return x[0];}), v={};
 const restoreScroll=function(){ try{ const b=document.querySelector('#sheetBody'); if(b && b.scrollTop<keepTop) b.scrollTop=keepTop; }catch(_){} };
 if(keepTop>40) requestAnimationFrame(restoreScroll);
-const badD=[];
+const badD=[]; let hardBad=false;
 m.f.forEach(function(x){
 const el=F.querySelector('#bigf_'+x[0]);
 const se=F.querySelector('.umul[data-for="'+x[0]+'"]');
@@ -2481,14 +2481,16 @@ const negErr = isFinite(num) && num<0;
 const rateErr = isFinite(num) && isRate && num>100;
 const posErr = isFinite(num) && mustPos && num<=0 && !/增量|变化/.test(lb);
 if(el) el.classList.toggle('bad', bad || negErr || rateErr || posErr);
+if(bad||posErr) hardBad=true;
 if(bad) badD.push(lb);
 else if(negErr) badD.push(lb+'（不能为负）');
 else if(rateErr) badD.push(lb+'（应在 0–100）');
 else if(posErr) badD.push(lb+'（应大于 0）');
+else if(isFinite(num)&&Math.abs(num)>1e12) badD.push(lb+'（数值过大，结果可能有误差）');
 const mult=se?(parseFloat(se.value)||1):1;
 v[x[0]]= (isFinite(num)?num:0)*mult;
 });
-const rows=m.o.map(function(lb,i){
+const rows = hardBad ? m.o.map(function(lb){ return [lb,'—',null]; }) : m.o.map(function(lb,i){
 let r='—', raw=null;
 try{ r=(new Function(keys.join(','), GX_PRE+'return ('+(m.e[i]||'0')+');')).apply(null, keys.map(function(k){return v[k];})); }catch(err){ r='—'; }
 if(typeof r==='number'&&isFinite(r)) raw=String(+r.toPrecision(12));
@@ -3695,8 +3697,8 @@ const nums=(v.match(/\d/g)||[]).length;
 const lines=v?v.split(/\n/).length:0;
 const paras=v.split(/\n+/).filter(s=>s.trim()).length;
 const secs=Math.round(cn/300*60 + words/220*60);
-$('#s1',root).textContent=v.length;
-$('#s2',root).textContent=noSpace.length;
+$('#s1',root).textContent=Array.from(v).length;
+$('#s2',root).textContent=Array.from(noSpace).length;
 $('#s3',root).textContent=cn;
 $('#s4',root).textContent=words;
 $('#s5',root).textContent=nums;
@@ -7418,10 +7420,11 @@ root.innerHTML=`
 <div class="box" id="fres"></div>`;
 function run(){
 const sx=$('#fsx',root).value, age=+$('#fage',root).value||30, h=+$('#fh',root).value||0, w=+$('#fw',root).value||0, wa=+$('#fl',root).value||0;
+if(!(h>0)||!(w>0)){ $('#fres',root).innerHTML='<p class="hint">身高和体重都要填大于 0 的数值</p>'; return; }
 const bmi = w/((h/100)*(h/100));
 let bf = 1.2*bmi + 0.23*age - 10.8*(sx==='m'?1:0) - 5.4;
 let method='Deurenberg（BMI 推算）';
-if(wa>0 && h>0){
+if(wa>=39 && h>0){
 const log10=Math.log10;
 if(sx==='m'){
 bf = 495/(1.0324 - 0.19077*log10(wa-38) + 0.15456*log10(h)) - 450;
@@ -9827,6 +9830,7 @@ o.innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div
 }
 root.addEventListener('input',run);
 root.addEventListener('change',run);
+root.addEventListener('paste',function(e){ try{ const el=e.target; if(!el||el.tagName!=='INPUT'||el.type!=='number') return; const cd=e.clipboardData||window.clipboardData; const t=cd&&cd.getData?cd.getData('text'):''; const c=String(t).replace(/[，,、\s]/g,''); if(c!==String(t)){ const n=parseFloat(c); if(isFinite(n)){ e.preventDefault(); el.value=n; el.dispatchEvent(new Event('input',{bubbles:true})); } } }catch(_){} });
 run();
 return function(){ root.removeEventListener('input',run); root.removeEventListener('change',run); };
 }
@@ -13294,6 +13298,7 @@ return [['过流面积',(area*10000).toFixed(2)+' cm²'],['流量',(area*sp*1000
 }
 function t_caffeine(root){
 calcTool(root,{fields:[['c','摄入量（mg）',200],['t','经过时间（小时）',3,0.5]],run:v=>{
+if(!(+v.c>0)) return [['摄入量','请填大于 0 的咖啡因 mg']];
 const left=(+v.c)*Math.pow(0.5,(+v.t)/5);
 return [['当前体内残留',left.toFixed(1)+' mg'],['占初始',(left/(+v.c||1)*100).toFixed(1)+' %'],['完全代谢约需','≈'+((+v.c?5*Math.log2((+v.c)/20):5)).toFixed(1)+' 小时'],['提示',left>50?'可能影响入睡':'已较低']];
 },note:'半衰期按 5 小时估算，个体差异明显。'});
@@ -14337,6 +14342,9 @@ return [['全程平均配速',pace.toFixed(2)+' 分/km'],['半程预计',(pace*2
 function t_bodyfat(root){
 calcTool(root,{fields:[['h','身高（cm）',170,1],['n','颈围（cm）',38,0.5],['wa','腰围（cm）',85,0.5],['s','性别',['m','男','f','女']],['hip','臀围（cm）',95,0.5]],run:v=>{
 const h=+v.h, n=+v.n, wa=+v.wa, hip=+v.hip;
+if(!(h>0)||!(wa>0)||!(n>0)) return [['体脂率估算','身高、颈围、腰围都要填大于 0 的数值'],['判定','—']];
+const term=(v.s==='m')?(wa-n):(wa+hip-n);
+if(!(term>0)) return [['体脂率估算','围度组合不成立：腰围要大于颈围'],['判定','—']];
 let bf;
 if(v.s==='m') bf=495/(1.0324-0.19077*Math.log10(wa-n)+0.15456*Math.log10(h))-450;
 else bf=495/(1.29579-0.35004*Math.log10(wa+hip-n)+0.22100*Math.log10(h))-450;
@@ -14615,6 +14623,7 @@ unitConvTool(root,{note:'宠物年龄粗算，大型犬寿命差异大。',units
 }
 function t_pet_feed(root){
 calcTool(root,{fields:[['w','体重（kg）',5,0.5],['k','宠物',['dog','狗','cat','猫']],['a','活动量',['l','低','m','中','h','高']]],run:v=>{
+if(!(+v.w>0)) return [['体重','请填大于 0 的体重（kg）']];
 const rer=70*Math.pow(+v.w,0.75);
 const mult=(v.k==='dog'?1.6:1.2)*(v.a==='l'?1:v.a==='m'?1.2:1.4);
 return [['静息能量 RER',rer.toFixed(0)+' kcal/天'],['每日建议热量',(rer*mult).toFixed(0)+' kcal'],['分几餐','成年 2 餐，幼年 3–4 餐']];
@@ -15105,6 +15114,7 @@ return [['百分比值',(a*p/100).toFixed(2)],['增加后',(a*(1+p/100)).toFixed
 function t_sqrt_calc(root){
 calcTool(root,{fields:[['n','数字',2,0.01],['k','次方根',2,1]],run:v=>{
 const n=+v.n, k=Math.max(2,+v.k);
+if(n<0&&k%2===0) return [['无法计算','负数不能开偶次方根，先取绝对值']];
 if(k===2) return [['平方根',Math.sqrt(n).toFixed(6)],['平方',(n*n).toFixed(4)]];
 return [[k+' 次方根',(n<0&&k%2===0?'无实数解':String(Math.pow(n,1/k).slice(0,12)))],['乘方',Math.pow(n,k).toFixed(4)]];
 }});
@@ -15178,8 +15188,10 @@ return [['预计体积',mb.toFixed(1)+' MB'],['约合',(mb/1024).toFixed(2)+' GB
 }
 function t_aspect_ratio(root){
 calcTool(root,{fields:[['w','宽',1920,1],['h','高',1080,1],['n','新宽度',1080,1]],run:v=>{
+const gw=Math.round(+v.w), gh=Math.round(+v.h);
+if(!(gw>0)||!(gh>0)) return [['比例','宽高都要 ≥1 px']];
 const g=(a,b)=>b?g(b,a%b):a;
-const k=g(Math.round(+v.w),Math.round(+v.h));
+const k=g(gw,gh);
 const nh=(+v.w)?Math.round((+v.n)*(+v.h)/(+v.w)):0;
 return [['比例',(Math.round(+v.w)/k)+':'+(Math.round(+v.h)/k)],['小数比',((+v.w)/(+v.h)).toFixed(3)],['等宽缩放高度',nh+' px']];
 }});
@@ -16915,6 +16927,7 @@ function t_lottery_num(root){
 calcTool(root,{fields:[['a','起始编号',1,1],['b','结束编号',100,1],['n','抽取个数',3,1]],run:v=>{
 const a=Math.ceil(+v.a), b=Math.floor(+v.b), n=Math.min(20,Math.max(1,Math.round(+v.n)));
 if(b<a) return [['范围不合法','检查起止编号']];
+if(b-a>10000) return [['范围过大','编号区间请控制在 10000 以内']];
 const pool=[]; for(let i=a;i<=b;i++) pool.push(i);
 const out=[]; for(let i=0;i<n&&pool.length;i++){ const k=Math.floor(Math.random()*pool.length); out.push(pool.splice(k,1)[0]); }
 return [['中签编号',out.join('、')]];
