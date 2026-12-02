@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.32">
+<meta name="xyver" content="5.33">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.32</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.33</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2635,7 +2635,9 @@ const e=list[cur]; if(!e){ toast('先选一个口径'); return; }
 const m=e.m, keys=m.f.map(function(x){return x[0];});
 const raw=(BOX.querySelector('#bigBatchIn').value||'').trim();
 if(!raw){ toast('请输入数据'); return; }
-const rows=raw.split(/\n/).filter(function(l){return l.trim()!=='';}).slice(0,200)
+const allRows=raw.split(/\n/).filter(function(l){return l.trim()!=='';});
+const cut=allRows.length>200;
+const rows=allRows.slice(0,200)
 .map(function(l){ return l.split(/[\s,，\t]+/).filter(function(x){return x!=='';}); });
 let fnl=null;
 try{ fnl=new Function(keys.join(','), GX_PRE+'return ('+(m.e[0]||'0')+');'); }catch(e){ fnl=null; }
@@ -2659,6 +2661,7 @@ if(typeof r!=='number' || !isFinite(r)) return [cols.join(' / '), '—', '结果
 return [cols.join(' / '), fmtOut(r), String(+r.toPrecision(12))];
 });
 O.innerHTML='<div class="lbl">批量结果（'+m.o[0]+'）</div><p class="hint">列依次对应：'+m.f.map(function(x){return x[1];}).join(' / ')+'（缺列按 1）</p>'
++ (cut?'<p class="hint">一次最多算 200 行，本次只算了前 200 行（共 '+allRows.length+' 行）。</p>':'')
 + out.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(x[2]?'<span class="hint" style="display:inline;margin:0 0 0 6px">'+x[2]+'</span>':'')+'</div>';}).join('');
 lastBatch=out; lastM=m;
 }
