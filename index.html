@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.42">
+<meta name="xyver" content="5.43">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.42</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.43</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2491,9 +2491,16 @@ else if(isFinite(num)&&Math.abs(num)>1e12) badD.push(lb+'（数值过大，结�
 const mult=se?(parseFloat(se.value)||1):1;
 v[x[0]]= (isFinite(num)?num:0)*mult;
 });
+let bigOver=false, bigNeg=false;
+const POSLBL=/面积|体积|重量|长度|高度|宽度|厚度|数量|个数|根数|块数|片数|金额|价格|费用|工资|月供|利息|功率|容量|流量|用量/;
+const NEGOK=/差|变|亏|负|节省|增减|优惠|折|盈亏|涨跌|收益/;
 const rows = hardBad ? m.o.map(function(lb){ return [lb,'—',null]; }) : m.o.map(function(lb,i){
 let r='—', raw=null;
 try{ r=(new Function(keys.join(','), GX_PRE+'return ('+(m.e[i]||'0')+');')).apply(null, keys.map(function(k){return v[k];})); }catch(err){ r='—'; }
+if(typeof r==='number'&&isFinite(r)){
+if(Math.abs(r)>1e15){ r='—'; bigOver=true; }
+else if(r<-1e-9&&POSLBL.test(lb)&&!NEGOK.test(lb)){ r='—'; bigNeg=true; }
+}
 if(typeof r==='number'&&isFinite(r)) raw=String(+r.toPrecision(12));
 return [lb, typeof r==='number'?fmtOut(r):String(r), raw];
 });
@@ -2504,6 +2511,8 @@ return '<div class="kv"><span>'+r[0]+'</span><b'+(r[2]?' class="tapraw" data-fmt
 +(r[2]?'<button class="usebtn" data-use="'+r[2]+'" title="填入第一个参数">→</button>':'')+'</div>';
 }).join('') + (m.u && !isU ? '<p class="hint">'+m.u+'</p>' : '')
 + (badD.length? '<p class="hint" style="color:#D9534F">参数未填或非法：'+badD.join('、')+'</p>' : '')
++ (bigOver? '<p class="hint" style="color:#D9534F">结果超出合理范围（>1e15），请检查单位是否填错，已显示为 —</p>' : '')
++ (bigNeg? '<p class="hint" style="color:#D9534F">出现负的工程量/金额，请检查参数正负，已显示为 —</p>' : '')
 + (function(){
    const ceils=rows.filter(function(r){ return typeof r[2]==='number' && /根|块|袋|个|张|片|套|件|人|台|棵|桶|卷|支|樘|扇/.test(r[0]) && Math.abs(r[2]-Math.round(r[2]))>0.05; });
    return ceils.length? '<p class="hint">采购建议取整：'+ceils.map(function(r){return r[0]+' '+r[1]+' → '+Math.ceil(r[2]);}).join('；')+'</p>' : '';
