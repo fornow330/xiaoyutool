@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.35">
+<meta name="xyver" content="5.36">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.35</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.36</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -4649,7 +4649,7 @@ function calc(){
 const p=parseFloat($('#pv',root).value)*10000;
 const r=parseFloat($('#rate',root).value)/100/12;
 const n=parseFloat($('#years',root).value)*12;
-if(!isFinite(p)||!isFinite(r)||!isFinite(n)||p<=0||n<=0) return;
+if(!(p>0)||!(r>=0)||!(n>0)||p>1e10||r>0.025||n>600){ $('#lres',root).innerHTML='<p class="hint m0">请检查输入：贷款金额需大于 0（万元），年利率 0–30%，年限 1–50 年</p>'; return; }
 let html='';
 if($('#way',root).value==='eq'){
 const m = r===0 ? p/n : p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
@@ -7284,6 +7284,7 @@ root.innerHTML=`
 <div class="box" id="cres"></div>`;
 function run(){
 const P=+$('#cp',root).value||0, r=(+$('#cr',root).value||0)/100, nRaw=+$('#cn',root).value||0, n=Math.min(80,Math.max(1,nRaw)), m=+$('#cm',root).value||1;
+if(!(P>=0)||P>1e9||!(r>=0)||r>1){ $('#cres',root).innerHTML='<p class="hint m0">请检查输入：本金 0–10 亿，年利率 0–100%</p>'; return; }
 const A=P*Math.pow(1+r/m, m*n);
 const gain=A-P;
 const eff=(Math.pow(1+r/m,m)-1)*100;
@@ -8701,7 +8702,7 @@ segBind(root,'#hfway',v=>{ way=v; run(); });
 ['#hfamt','#hfrate'].forEach(s=>$(s,root).addEventListener('input',run));
 function run(){
 const P=(+$('#hfamt',root).value||0)*10000, n=yr*12, r=(+$('#hfrate',root).value||0)/100/12;
-if(P<=0) return $('#hfout',root).innerHTML='<p class="hint m0">请输入贷款金额</p>';
+if(!(P>0)||P>1e10||!(r>=0)||r>0.025) return $('#hfout',root).innerHTML='<p class="hint m0">请检查输入：金额 1–10000 万元，年利率 0–30%</p>';
 let monthly, first, last, total;
 if(way==='1'){
 monthly = r>0 ? P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1) : P/n;
@@ -8877,6 +8878,7 @@ const M=[[3000,3,0],[12000,10,210],[25000,20,1410],[35000,25,2660],[55000,30,441
 const Y=[[36000,3,0],[144000,10,2520],[300000,20,16920],[420000,25,31920],[660000,30,52920],[960000,35,85920],[Infinity,45,181920]];
 function run(){
 const A=+$('#btamt',root).value||0, O=+$('#btoth',root).value||0;
+if(!(A>0)||A>1e12||!(O>=0)){ $('#btout',root).innerHTML='<p class="hint m0">奖金需大于 0，综合所得应纳税所得额不能为负</p>'; return; }
 let tax, net, rate, ded, note;
 if(mode==='sep'){
 const per=A/12;
@@ -8952,6 +8954,7 @@ segBind(root,'#rbd',v=>{ d=+v; run(); });
 ['#rbl','#rbn','#rbp'].forEach(s=>$(s,root).addEventListener('input',run));
 function run(){
 const L=+$('#rbl',root).value||0, N=+$('#rbn',root).value||0, P=+$('#rbp',root).value||0;
+if(!(L>0)||L>100||!(N>=0)||N>1e6){ $('#rbout',root).innerHTML='<p class="hint m0">单根长度需大于 0 且不超过 100 m，根数 0–100 万</p>'; return; }
 const kgm=0.00617*d*d, each=kgm*L, total=each*N;
 $('#rbout',root).innerHTML=[
 ['理论重量', kgm.toFixed(3)+' kg/m'],
@@ -10970,6 +10973,7 @@ if(!inp.value) return;
 const lmp=new Date(inp.value+'T00:00:00');
 const due=new Date(lmp.getTime()+280*86400000);
 const days=Math.floor((Date.now()-lmp.getTime())/86400000);
+if(!isFinite(days)||days<-14||days>300){ $('#pgDue',root).textContent='—'; $('#pgWeek',root).textContent='日期超出可计算范围'; $('#pgLeft',root).textContent='—'; $('#pgStage',root).textContent='请填最近 300 天内的末次月经日期'; return; }
 const left=Math.max(0,Math.ceil((due.getTime()-Date.now())/86400000));
 const w=Math.floor(days/7), dd=days%7;
 $('#pgDue',root).textContent=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
@@ -11414,7 +11418,8 @@ root.innerHTML=`
 </div>
 <div class="box"><div id="tbOut" style="font-size:13.5px;line-height:1.9">—</div></div>`;
 $('#tbGo',root).onclick=()=>{
-const s=$('#tbStart',root).value||'09:00', len=Math.max(5,+$('#tbLen',root).value||45), n=Math.min(24,+$('#tbN',root).value||6);
+const s=$('#tbStart',root).value||'09:00', len=Math.max(5,+$('#tbLen',root).value||45), n=Math.min(24,Math.max(1,+$('#tbN',root).value||6));
+if(len>1440){ $('#tbOut',root).innerHTML='<p class="hint m0">单块时长请填 5–1440 分钟，块数 1–24</p>'; return; }
 const h=+s.split(':')[0], m=+s.split(':')[1];
 const start=new Date(); start.setHours(h,m,0,0);
 const rows=Array.from({length:n},(_,i)=>{
@@ -13167,6 +13172,7 @@ convTool(root,{def:'IMG_001.jpg\nIMG_002.jpg\nIMG_003.jpg',outLabel:'新文件�
 function t_creditinstallment(root){
 calcTool(root,{fields:[['p','分期金额（元）',5000],['r','月利率（%）',0.6,0.1],['n','期数',12]],run:v=>{
 const p=+v.p, r=v.r/100, n=Math.max(1,Math.round(v.n));
+if(!(p>0)||p>1e9||!(r>=0)||r>0.1||n>60) return [['提示','请检查输入：金额 0–10 亿，月利率 0–10%，期数 1–60']];
 const m=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;
 return [['每月还款',m.toFixed(2)+' 元'],['总还款',(m*n).toFixed(2)+' 元'],['总手续费/利息',(m*n-p).toFixed(2)+' 元']];
 },note:'信用卡/花呗分期的等额本息估算。'});
@@ -13319,7 +13325,9 @@ return [['当前体内残留',left.toFixed(1)+' mg'],['占初始',(left/(+v.c||1
 }
 function t_sipreturn(root){
 calcTool(root,{fields:[['m','每月投入（元）',1000],['y','年化收益（%）',6,0.5],['n','投资年限',10],['k','初始本金（元）',0]],run:v=>{
-const m=+v.m, r=(+v.y)/100/12, n=Math.round(+v.n*12), p=+v.k;
+const m=+v.m, yr=+v.y, ny=+v.n, p=+v.k;
+if(!(m>=0)||m>1e7||!(yr>=0)||yr>100||!(ny>=0)||ny>80||!(p>=0)||p>1e9) return [['提示','请检查输入：月投入 0–1000 万，年化 0–100%，年限 0–80 年，本金 0–10 亿']];
+const r=yr/100/12, n=Math.round(ny*12);
 const fv=p*Math.pow(1+r,n)+m*((Math.pow(1+r,n)-1)/r||n);
 return [['期末总额',fv.toFixed(0)+' 元'],['累计投入',(p+m*n).toFixed(0)+' 元'],['收益',(fv-p-m*n).toFixed(0)+' 元'],['收益率',((fv/(p+m*n||1)-1)*100).toFixed(1)+' %']];
 },note:'按月定投、按月复利估算，不含税费。'});
@@ -14162,19 +14170,18 @@ function t_strftime(root){
 root.innerHTML=`
 <div class="box">
 <div class="lbl">日期时间</div><input type="datetime-local" id="stIn">
-<div class="lbl mt10">格式</div><input id="stFmt" value="YYYY-MM-DD HH:MM:SS">
+<div class="lbl mt10">格式</div><input id="stFmt" value="YYYY-MM-DD HH:mm:ss">
 <button class="btn block" id="stGo" style="margin-top:12px">格式化</button>
 </div>
 ${txtOut('结果','stOut')}
-<p class="hint">支持 YYYY MM DD HH MM SS，常用于写日志和文件命名。</p>`;
+<p class="hint">支持 YYYY MM DD HH mm ss（MM=月，mm=分），常用于写日志和文件命名。</p>`;
 const now=new Date(); const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
 $('#stIn',root).value=local;
 $('#stGo',root).onclick=()=>{
 const d=new Date($('#stIn',root).value||Date.now());
 const p=n=>String(n).padStart(2,'0');
-const out=$('#stFmt',root).value
-.replace(/YYYY/g,d.getFullYear()).replace(/MM/g,p(d.getMonth()+1)).replace(/DD/g,p(d.getDate()))
-.replace(/HH/g,p(d.getHours())).replace(/MM(?=[^M]*$)/g,p(d.getMinutes())).replace(/SS/g,p(d.getSeconds()));
+const map={'YYYY':String(d.getFullYear()),'MM':p(d.getMonth()+1),'DD':p(d.getDate()),'HH':p(d.getHours()),'mm':p(d.getMinutes()),'ss':p(d.getSeconds()),'SS':p(d.getSeconds())};
+const out=$('#stFmt',root).value.replace(/YYYY|MM|DD|HH|mm|ss|SS/g,k=>map[k]);
 $('#stOut',root).textContent=out;
 };
 }
@@ -14831,7 +14838,9 @@ return [['可充满手机',times.toFixed(2)+' 次'],['实际输出',((+v.c)*(+v.
 }
 function t_volume_weight(root){
 calcTool(root,{fields:[['l','长（cm）',40,1],['w','宽（cm）',30,1],['h','高（cm）',20,1],['k','快递类型',['ex','普通快递','air','航空件']]],run:v=>{
-const vol=(+v.l)*(+v.w)*(+v.h);
+const L=+v.l, W=+v.w, H=+v.h;
+if(!(L>0)||!(W>0)||!(H>0)||L>1000||W>1000||H>1000) return [['提示','长宽高都要填大于 0 的数（cm，单边不超过 1000）']];
+const vol=L*W*H;
 const div=v.k==='air'?6000:8000;
 return [['实际体积',(vol/1000000).toFixed(3)+' m³'],['体积重',(vol/div).toFixed(2)+' kg'],['计费重量','取实重与体积重较大值']];
 }});
