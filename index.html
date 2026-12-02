@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.38">
+<meta name="xyver" content="5.39">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.38</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.39</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2195,7 +2195,7 @@ out:[['截面积（㎡）','Math.PI*Math.pow(d/1000,2)/4'],['容积（L）','Mat
 note:'用于估算管道注水量与打压用水。'},
 {id:'bd_tile_loss',n:'瓷砖损耗与箱数',c:'build',ic:'grid',t:'calc',
 fields:[['area','铺贴面积（㎡）',30],['w','砖长（mm）',800,10],['h','砖宽（mm）',800,10],['loss','损耗率（%）',8,1]],
-out:[['单片面积（㎡）','w/1000*h/1000'],['理论片数','area/(w/1000*h/1000)'],['含损耗片数','area/(w/1000*h/1000)*(1+loss/100)']],
+out:[['单片面积（㎡）','w/1000*h/1000'],['理论片数','Math.ceil(area/(w/1000*h/1000))'],['含损耗片数','Math.ceil(area/(w/1000*h/1000)*(1+loss/100))'],['建议按箱买','每箱片数按商品页换算']],
 note:'斜铺、拼花损耗更大，通常 8%–12%。'},
 {id:'bd_check',n:'施工验收清单',c:'build',ic:'check',t:'check',
 items:['核对图纸与现场尺寸','检查基层平整度与空鼓','水电管线打压与走向拍照','防水闭水试验 24 小时','瓷砖空鼓率抽检','墙面垂直度与阴阳角','门窗开启与密封','排水坡度与地漏通畅','成品保护是否到位','隐蔽工程拍照归档'],
@@ -2253,7 +2253,7 @@ note:'常囤菜、有孩子再上浮 20%–30%。'},
 fields:[['a','房间面积（㎡）',15],['h','层高（m）',2.8,0.1],['top','是否顶楼/西晒',[['n','否'],['y','是']]]],
 out:[['所需制冷量（W）','a*([["y",200],["n",160]].filter(x=>x[0]==top)[0][1])*h/2.8'],
 ['建议匹数（按 2500W/匹）','Math.ceil(a*([["y",200],["n",160]].filter(x=>x[0]==top)[0][1])*h/2.8/2500*2)/2'],
-['建议机型','(()=>{const p=Math.ceil(a*([["y",200],["n",160]].filter(x=>x[0]==top)[0][1])*h/2.8/2500*2)/2;return p<=1?"1 匹":(p<=1.5?"1.5 匹":(p<=2?"2 匹":p+" 匹"));})()']],
+['建议机型','(()=>{const p=Math.ceil(a*([["y",200],["n",160]].filter(x=>x[0]==top)[0][1])*h/2.8/2500*2)/2;return p<=0?"—":(p<=1?"1 匹":(p<=1.5?"1.5 匹":(p<=2?"2 匹":p+" 匹")));})()']],
 note:'变频机型可比定频略小半档，具体按房间朝向修正。'},
 {id:'lf_left_food',n:'剩菜保存时限',c:'life',ic:'timer',t:'table',
 ph:'搜索食物',
@@ -4573,6 +4573,8 @@ $('#uv',root).addEventListener('input',calc);
 $('#us',root).addEventListener('change',calc);
 function sync(src){
 const c=parseFloat($('#c1',root).value), f=parseFloat($('#c2',root).value);
+if(src==='c'&&!isFinite(c)){ $('#c3',root).textContent='—'; return; }
+if(src==='f'&&!isFinite(f)){ $('#c3',root).textContent='—'; return; }
 if(src==='c'){ $('#c2',root).value=(c*9/5+32).toFixed(1); $('#c3',root).textContent=(c+273.15).toFixed(2); }
 else { $('#c1',root).value=((f-32)*5/9).toFixed(1); $('#c3',root).textContent=(((f-32)*5/9)+273.15).toFixed(2); }
 }
@@ -9847,9 +9849,12 @@ return `<div><div class="lbl">${label}</div><input type="number" id="cf_${id}" v
 </div>${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
 function run(){
 const v={};
-opt.fields.forEach(f=>{ const el=$('#cf_'+f[0],root); if(!el) return; v[f[0]] = el.tagName==='SELECT' ? el.value : (+el.value||0); });
+let neg='';
+opt.fields.forEach(f=>{ const el=$('#cf_'+f[0],root); if(!el) return; v[f[0]] = el.tagName==='SELECT' ? el.value : (+el.value||0);
+if(el.tagName!=='SELECT'&&v[f[0]]<0&&!/(温度|温差|盈亏|涨跌|差额|变化|增减|偏差|调整|增长率|增长率)/.test(f[1])&&(/[（(]/.test(f[1])||/(面积|长度|宽度|高度|厚度|数量|人数|房间数|天数|次数|体积|方量|容量|重量|功率|金额|本金|预算|租金|工资|距离|时长|存期)/.test(f[1]))) neg=f[1]; });
 let rows=[];
-try{ rows=opt.run(v)||[]; }catch(e){ rows=[['计算失败','检查输入']]; }
+if(neg) rows=[['提示','「'+neg+'」不能为负数']];
+else try{ rows=opt.run(v)||[]; }catch(e){ rows=[['计算失败','检查输入']]; }
 if(rows.some(r=>/NaN|Infinity|undefined/.test(String(r[1])))) rows=[['提示','数值超出可计算范围，请检查输入（不能为 0 或过大）']];
 const o=$('#cfOut',root); if(!o) return;
 o.innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
@@ -10827,8 +10832,22 @@ convTool(root,{def:'| 姓名 | 部门 | 金额 |\n| --- | --- | --- |\n| 张三 
 {label:'转 CSV',fn:s=>{
 if(!/\|/.test(s)){const rr=csvRows(s); if(!rr.length||rr[0].length<2) throw new Error('没找到表格，把 Markdown 表格或 CSV 粘进来再试');return rr.map(x=>x.map(c=>/[\",\n]/.test(c)?'\"'+c.replace(/\"/g,'\"\"')+'\"':c).join(',')).join('\n');}
 return s.split('\n').filter(l=>l.trim()).filter(l=>!/^[\s|:-]+$/.test(l))
-.map(l=>l.replace(/^\||\|$/g,'').split('|').map(c=>c.trim()).map(c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(',')).join('\n');}}
-],note:'把 Markdown 表格粘进来，转成可导入 Excel 的逗号分隔文本。'});
+.map(l=>{
+const BS=String.fromCharCode(92);
+let t=l.trim();
+if(t.startsWith('|')) t=t.slice(1);
+if(t.endsWith('|')&&!(t.length>1&&t[t.length-2]===BS)) t=t.slice(0,-1);
+const cells=[]; let cur='';
+for(let i=0;i<t.length;i++){
+const ch=t[i];
+if(ch===BS&&t[i+1]==='|'){ cur+='|'; i++; }
+else if(ch==='|'){ cells.push(cur); cur=''; }
+else cur+=ch;
+}
+cells.push(cur);
+return cells.map(c=>c.trim()).map(c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(',');
+}).join('\n');
+}}],note:'把 Markdown 表格粘进来，转成可导入 Excel 的逗号分隔文本。'});
 }
 function t_striphtml(root){
 convTool(root,{def:'<p>你好 <b>世界</b></p>',outLabel:'结果',modes:[
@@ -10933,6 +10952,7 @@ calcTool(root,{fields:[
 ],run:v=>{
 const area=v.l*v.w, tile=(v.tw/100)*(v.th/100);
 if(tile<=0) return [['请输入瓷砖尺寸','—']];
+if(v.loss<0||v.loss>50) return [['提示','损耗率应在 0–50% 之间']];
 const n=Math.ceil(area/tile*(1+v.loss/100));
 return [['地面面积',area.toFixed(2)+' ㎡'],
 ['单片面积',tile.toFixed(3)+' ㎡'],
@@ -10947,6 +10967,7 @@ calcTool(root,{fields:[
 ['loss','损耗 %',5,1]
 ],run:v=>{
 if(v.box<=0) return [['请输入每箱面积','—']];
+if(v.loss<0||v.loss>50) return [['提示','损耗率应在 0–50% 之间']];
 const need=v.area*(1+v.loss/100);
 return [['含损耗面积',need.toFixed(2)+' ㎡'],['需购箱数',Math.ceil(need/v.box)+' 箱'],['剩余约',(Math.ceil(need/v.box)*v.box-need).toFixed(2)+' ㎡']];
 }});
@@ -13040,9 +13061,9 @@ convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 }
 function t_txtcenter(root){
 convTool(root,{def:'小羽工具箱\n作者 fornow\n交流群 728403008',outLabel:'结果',modes:[
-{label:'居中排版（24 宽）',fn:s=>{const w=24;return s.split('\n').map(l=>{const n=[...l].length;const pad=Math.max(0,Math.floor((w-n)/2));return ' '.repeat(pad)+l;}).join('\n');}},
-{label:'右侧对齐',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>[...l].length));return arr.map(l=>' '.repeat(w-[...l].length)+l).join('\n');}},
-{label:'两侧加框',fn:s=>{const arr=s.split('\n');return arr.map(l=>'| '+l+' |').join('\n');}}
+{label:'居中排版（24 宽）',fn:s=>{const w=24;return s.split('\n').map(l=>{const n=dw(l);const pad=Math.max(0,Math.floor((w-n)/2));return ' '.repeat(pad)+l;}).join('\n');}},
+{label:'右侧对齐',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>dw(l)));return arr.map(l=>' '.repeat(w-dw(l))+l).join('\n');}},
+{label:'两侧加框',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>dw(l)));return arr.map(l=>'| '+l+' '.repeat(w-dw(l))+' |').join('\n');}}
 ],note:'做纯文本排版、公告栏或代码注释。'});
 }
 function t_txtv(root){
@@ -13227,7 +13248,7 @@ function t_aircondition(root){
 calcTool(root,{fields:[['a','房间面积（㎡）',20],['h','层高（米）',2.8,0.1],['c','类型',['c','卧室/客厅','k','厨房西晒']]],run:v=>{
 const a=+v.a,h=+v.h;
 let need=a*(h/2.8)*(v.c==='k'?1.25:1);
-const p=need/10;
+const p=need*100/2500;
 return [['所需制冷量',Math.round(need*100)+' W'],['约合匹数',p.toFixed(1)+' 匹 (1匹≈2500W)'],['建议机型',p<=1.2?'1 匹':p<=1.6?'1.5 匹':p<=2.2?'2 匹':p<=3?'3 匹':'柜机 3 匹以上']];
 },note:'按面积与层高粗算，顶层西晒再上浮一档。'});
 }
@@ -13305,7 +13326,7 @@ return [['砂浆体积',vol.toFixed(3)+' m³'],['水泥用量',Math.round(cement
 function t_brickcount(root){
 calcTool(root,{fields:[['a','砌墙面积（㎡）',20],['t','墙厚（cm）',24,1],['k','砖规格',['std','标准砖 240×115×53','a','多孔砖 240×115×90','b','加气块 600×200×100']]],run:v=>{
 const a=+v.a;
-const perSq=v.k==='std'?(v.t<=12?64:v.t<=24?128:256):v.k==='a'?80:8;
+const perSq=v.k==='std'?(v.t<=12?64:v.t<=24?128:v.t<=37?192:256):v.k==='a'?80:8;
 const n=Math.ceil(a*perSq*1.05);
 return [['每平方用砖',perSq+' 块'],['含 5% 损耗',n+' 块'],['砂浆约',(a*0.02*(v.t/12)).toFixed(2)+' m³']];
 },note:'标准砖按 12/24/37 墙估算，异形墙另计。'});
@@ -13394,10 +13415,11 @@ const cagr=(Math.pow(e/s,1/n)-1)*100;
 return [['累计收益率',total.toFixed(2)+' %'],['年化收益率',cagr.toFixed(2)+' %'],['年化（简单）',(total/n).toFixed(2)+' %']];
 },note:'年化收益率用几何平均，比简单平均更准确。'});
 }
+function dw(s){let w=0;for(const ch of s){w+=/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]/.test(ch)?2:1;}return w;}
 function t_txttable(root){
 convTool(root,{def:'姓名,年龄,城市\n张三,28,宜昌\n李四,32,武汉',outLabel:'表格',modes:[
 {label:'逗号列转 Markdown 表',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，\t]/).map(x=>x.trim()));if(!a.length)return '';const head=a[0];return '| '+head.join(' | ')+' |\n| '+head.map(()=>'---').join(' | ')+' |\n'+a.slice(1).map(r=>'| '+r.join(' | ')+' |').join('\n');}},
-{label:'对齐显示',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));const w=[];a.forEach(r=>r.forEach((c,i)=>w[i]=Math.max(w[i]||0,[...c].length)));return a.map(r=>r.map((c,i)=>c+' '.repeat(w[i]-[...c].length)).join('  |  ')).join('\n');}},
+{label:'对齐显示',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));const w=[];a.forEach(r=>r.forEach((c,i)=>w[i]=Math.max(w[i]||0,dw(c))));return a.map(r=>r.map((c,i)=>c+' '.repeat(w[i]-dw(c))).join('  |  ')).join('\n');}},
 {label:'转 HTML 表格',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));return '<table>\n'+a.map((r,i)=>'  <tr>'+r.map(c=>`<${i?'td':'th'}>${c}</${i?'td':'th'}>`).join('')+'</tr>').join('\n')+'\n</table>';}}
 ],note:'把逗号分隔的文本快速排版成表。'});
 }
@@ -16491,14 +16513,18 @@ return [['需涂料',l.toFixed(1)+' L'],['约合桶数',Math.ceil(l/18)+' 桶（
 function t_tile_count(root){
 calcTool(root,{fields:[['a','铺贴面积（㎡）',20,1],['w','砖宽（cm）',60,1],['h','砖高（cm）',60,1],['l','损耗率（%）',8,1]],run:v=>{
 const per=(+v.w)*(+v.h)/10000;
-const need=(+v.a)/(per||1)*(1+(+v.l)/100);
+if(!(per>0)) return [['提示','砖宽、砖高需大于 0']];
+if(!(+v.l>=0)||+v.l>50) return [['提示','损耗率应在 0–50% 之间']];
+const need=(+v.a)/per*(1+(+v.l)/100);
 return [['需要的砖',Math.ceil(need)+' 块'],['单块面积',per.toFixed(3)+' ㎡'],['含损耗',(+v.l)+' %']];
 }});
 }
 function t_floor_need(root){
 calcTool(root,{fields:[['a','面积（㎡）',50,1],['l','损耗率（%）',5,1],['p','每包覆盖（㎡）',2.5,0.1]],run:v=>{
+if(!(+v.p>0)) return [['提示','每包覆盖面积需大于 0']];
+if(!(+v.l>=0)||+v.l>50) return [['提示','损耗率应在 0–50% 之间']];
 const need=(+v.a)*(1+(+v.l)/100);
-return [['需地板面积',need.toFixed(2)+' ㎡'],['约需包数',Math.ceil(need/(+v.p||1))+' 包'],['踢脚线','按墙周长 × 0.9']];
+return [['需地板面积',need.toFixed(2)+' ㎡'],['约需包数',Math.ceil(need/(+v.p))+' 包'],['踢脚线','按墙周长 × 0.9']];
 }});
 }
 function t_cement_mix(root){
