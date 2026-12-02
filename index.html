@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.39">
+<meta name="xyver" content="5.40">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.39</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.40</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -1904,6 +1904,7 @@ try{
 body.insertAdjacentHTML('beforeend', relatedHTML(t));
 toolFilter(body);
 }
+try{ window.addEventListener('hashchange',function(){ const m=/^#tool=([^&]+)/.exec(location.hash); if(!m) return; let id=''; try{ id=decodeURIComponent(m[1]); }catch(e){ return; } if(id&&id!==currentToolId) openTool(id); }); }catch(e){}
 function copyResult(){
 const b=$('#sheetBody'); if(!b) return;
 const rows=[...b.querySelectorAll('.kv')];
@@ -4808,12 +4809,13 @@ function shift(){
 const base=new Date($('#base',root).value);
 const n=parseInt($('#n',root).value)||0;
 if(isNaN(base)) return;
+if(Math.abs(n)>100000){ $('#after',root).textContent='—'; $('#week',root).textContent='—'; return; }
 const d=new Date(base);
 const u=$('#unit',root).value;
 if(u==='d') d.setDate(d.getDate()+n);
 else if(u==='w') d.setDate(d.getDate()+n*7);
 else if(u==='m'){ const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); const last=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); d.setDate(Math.min(day, last)); }
-else d.setFullYear(d.getFullYear()+n);
+else { const y0=d.getFullYear()+n, mo=d.getMonth(), day=d.getDate(); d.setFullYear(y0, mo, Math.min(day, new Date(y0,mo+1,0).getDate())); }
 $('#after',root).textContent=iso(d);
 $('#week',root).textContent=wk[d.getDay()];
 }
@@ -4821,6 +4823,7 @@ function age(){
 const b=new Date($('#birth',root).value);
 if(isNaN(b)) return;
 const now=new Date();
+if(b>now){ $('#age',root).textContent='生日不能晚于今天'; $('#age2',root).textContent='—'; $('#age3',root).textContent='—'; return; }
 let y=now.getFullYear()-b.getFullYear();
 if(now.getMonth()<b.getMonth()||(now.getMonth()===b.getMonth()&&now.getDate()<b.getDate())) y--;
 $('#age',root).textContent=y+' 岁';
@@ -9849,11 +9852,13 @@ return `<div><div class="lbl">${label}</div><input type="number" id="cf_${id}" v
 </div>${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
 function run(){
 const v={};
-let neg='';
+let neg='', big='';
 opt.fields.forEach(f=>{ const el=$('#cf_'+f[0],root); if(!el) return; v[f[0]] = el.tagName==='SELECT' ? el.value : (+el.value||0);
-if(el.tagName!=='SELECT'&&v[f[0]]<0&&!/(温度|温差|盈亏|涨跌|差额|变化|增减|偏差|调整|增长率|增长率)/.test(f[1])&&(/[（(]/.test(f[1])||/(面积|长度|宽度|高度|厚度|数量|人数|房间数|天数|次数|体积|方量|容量|重量|功率|金额|本金|预算|租金|工资|距离|时长|存期)/.test(f[1]))) neg=f[1]; });
+if(el.tagName!=='SELECT'&&v[f[0]]<0&&!/(温度|温差|盈亏|涨跌|差额|变化|增减|偏差|调整|增长率|增长率)/.test(f[1])&&(/[（(]/.test(f[1])||/(面积|长度|宽度|高度|厚度|数量|人数|房间数|天数|次数|体积|方量|容量|重量|功率|金额|本金|预算|租金|工资|距离|时长|存期)/.test(f[1]))) neg=f[1];
+if(el.tagName!=='SELECT'&&!/(金额|本金|贷款)/.test(f[1])){ const lim=/(元|万元)/.test(f[1])?1e8:1e6; if(v[f[0]]>lim&&(/[（(](个|片|块|人|天|年|次|小时|分钟|秒|桶|包|卷|箱|间|台|层|级|㎡|米|kg|升|L|W|度|元)/.test(f[1])||/(数量|人数|房间数|天数|次数|小时|科目数|时长|面积|体积|容量|重量|个数)/.test(f[1]))) big=f[1]; } });
 let rows=[];
 if(neg) rows=[['提示','「'+neg+'」不能为负数']];
+else if(big) rows=[['提示','「'+big+'」数值过大，请检查单位']];
 else try{ rows=opt.run(v)||[]; }catch(e){ rows=[['计算失败','检查输入']]; }
 if(rows.some(r=>/NaN|Infinity|undefined/.test(String(r[1])))) rows=[['提示','数值超出可计算范围，请检查输入（不能为 0 或过大）']];
 const o=$('#cfOut',root); if(!o) return;
@@ -10997,7 +11002,7 @@ root.innerHTML=`
 </div>
 <p class="hint">按末次月经 + 280 天估算，仅为参考，实际以医院检查为准。</p>`;
 const inp=$('#pgDate',root);
-const d=new Date(); d.setDate(d.getDate()-70); inp.value=d.toISOString().slice(0,10);
+const d=new Date(); d.setDate(d.getDate()-70); inp.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function run(){
 if(!inp.value) return;
 const lmp=new Date(inp.value+'T00:00:00');
@@ -15691,6 +15696,7 @@ listTool(root,{ph:'场景 / 注意',note:'溺水多发生在无声瞬间。',row
 function t_heat_index(root){
 calcTool(root,{fields:[['t','气温（℃）',32,1],['h','相对湿度（%）',70,5]],run:v=>{
 const T=+v.t*9/5+32, R=+v.h;
+if(+v.t<27) return [['体感温度（热指数）',(+v.t).toFixed(1)+' ℃（低于 27℃，热指数不适用）'],['风险等级','较低'],['建议','高温高湿时减少户外活动']];
 const hi=-42.379+2.04901523*T+10.14333127*R-0.22475541*T*R-0.00683783*T*T-0.05481717*R*R+0.00122874*T*T*R+0.00085282*T*R*R-0.00000199*T*T*R*R;
 const c=(hi-32)*5/9;
 return [['体感温度（热指数）',c.toFixed(1)+' ℃'],['风险等级',c>40?'极高危':c>35?'高危':c>30?'注意':'较低'],['建议','高温高湿时减少户外活动']];
