@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.36">
+<meta name="xyver" content="5.37">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.36</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.37</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -3893,7 +3893,9 @@ $('#run',root).textContent = mode==='enc'?'编码':'解码';
 });
 $('#run',root).onclick=()=>{
 if(mode==='enc'){
-out.textContent = btoa(String.fromCharCode(...new TextEncoder().encode(ta.value)));
+const u8=new TextEncoder().encode(ta.value); let bin='';
+for(let i=0;i<u8.length;i+=8192) bin+=String.fromCharCode.apply(null, u8.subarray(i,i+8192));
+out.textContent = btoa(bin);
 } else {
 try{
 const bin=atob(ta.value.replace(/\s/g,''));
@@ -4760,7 +4762,7 @@ calc();
 }
 function t_datecalc(root){
 const today=new Date();
-const iso=d=>d.toISOString().slice(0,10);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 root.innerHTML=`
 <div class="box">
 <p class="lbl">两个日期的间隔</p>
@@ -4808,7 +4810,7 @@ const d=new Date(base);
 const u=$('#unit',root).value;
 if(u==='d') d.setDate(d.getDate()+n);
 else if(u==='w') d.setDate(d.getDate()+n*7);
-else if(u==='m') d.setMonth(d.getMonth()+n);
+else if(u==='m'){ const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); const last=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); d.setDate(Math.min(day, last)); }
 else d.setFullYear(d.getFullYear()+n);
 $('#after',root).textContent=iso(d);
 $('#week',root).textContent=wk[d.getDay()];
@@ -7532,12 +7534,18 @@ const v=$('#tdt',root).value.trim();
 const d=new Date(v.replace(/\s/,'T'));
 if(isNaN(d)) return toast('时间格式不对，例如 2026-11-12 20:30');
 $('#tres',root).innerHTML=zones.map(([n, z])=>{
-const f=new Intl.DateTimeFormat('zh-CN',{timeZone:z, month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', weekday:'short', hour12:false});
+const f=new Intl.DateTimeFormat('zh-CN',{timeZone:z, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', weekday:'short', hour12:false});
 const parts=f.formatToParts(d);
 const get=t=>{ const q=parts.find(p=>p.type===t); return q?q.value:''; };
-const hh=+get('hour');
-const diff=(hh - d.getHours() + 24)%24;
-return `<div class="kv"><span>${n} ${diff===0?'（同一天）':diff<12?`+${diff}h`:''}</span><b>${get('month')}-${get('day')} ${get('hour')}:${get('minute')}</b></div>`;
+const gy=+get('year'), gmo=+get('month'), gd=+get('day'), gh=+get('hour'), gmi=+get('minute');
+const wall=Date.UTC(gy,gmo-1,gd,gh,gmi);
+const bw=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes());
+const min=Math.round((wall-bw)/60000);
+const sameDay=gy===d.getFullYear()&&gmo===d.getMonth()+1&&gd===d.getDate();
+let tag=sameDay?'（同一天）':'';
+if(min!==0){ const a=Math.abs(min), hh=Math.floor(a/60), mm=a%60; tag=(min>0?'+':'−')+hh+'h'+(mm?mm+'m':''); }
+if(!sameDay) tag+=(wall<bw?'（前一天）':'（后一天）');
+return `<div class="kv"><span>${n} ${tag}</span><b>${get('month')}-${get('day')} ${get('hour')}:${get('minute')}</b></div>`;
 }).join('');
 };
 $('#tdt',root).value=nowStr();
@@ -11065,7 +11073,7 @@ const g=v.ml*v.pct/100*0.789;
 const bac=Math.max(0, g/(v.kg*0.7)-v.hr*0.015);
 const need=Math.max(0, (g/(v.kg*0.7))/0.015);
 return [['摄入酒精',g.toFixed(1)+' g'],
-['估算血酒精',(bac*1000).toFixed(0)+' mg/100ml'],
+['估算血酒精',(bac*100).toFixed(0)+' mg/100ml'],
 ['完全代谢需',need.toFixed(1)+' 小时'],
 ['清醒建议',bac>0?'不要驾车':'已基本代谢']];
 }});
@@ -13968,10 +13976,11 @@ convTool(root,{def:'E5 B0 8F E7 BE BD E5 B7 A5 E5 85 B7 E7 AE B1',outLabel:'文�
 fn:s=>{const clean=s.replace(/[^0-9a-fA-F]/g,'');if(!clean.length)throw new Error('请输入十六进制内容');if(clean.length%2)throw new Error('长度必须是偶数');const bytes=new Uint8Array(clean.length/2);for(let i=0;i<clean.length;i+=2)bytes[i/2]=parseInt(clean.slice(i,i+2),16);return new TextDecoder('utf-8').decode(bytes);}}]});
 }
 function t_text2hex(root){
+const bs=s=>Array.from(new TextEncoder().encode(s));
 convTool(root,{def:'小羽工具箱',outLabel:'HEX',modes:[
-{label:'文本 → HEX（空格）',fn:s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join(' ')},
-{label:'文本 → HEX（无分隔）',fn:s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')+'').join('')},
-{label:'文本 → 0x 前缀',fn:s=>[...s].map(c=>'0x'+c.charCodeAt(0).toString(16).toUpperCase()).join(', ')}
+{label:'文本 → HEX（空格）',fn:s=>bs(s).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ')},
+{label:'文本 → HEX（无分隔）',fn:s=>bs(s).map(b=>b.toString(16).padStart(2,'0')).join('')},
+{label:'文本 → 0x 前缀',fn:s=>bs(s).map(b=>'0x'+b.toString(16).toUpperCase()).join(', ')}
 ]});
 }
 function t_bin2text(root){
@@ -13980,23 +13989,25 @@ fn:s=>{const bits=s.replace(/[^01]/g,'');if(bits.length%8)throw new Error('位�
 }
 function t_text2bin(root){
 convTool(root,{def:'sin',outLabel:'二进制',modes:[
-{label:'文本 → 二进制',fn:s=>[...s].map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ')},
+{label:'文本 → 二进制',fn:s=>Array.from(new TextEncoder().encode(s)).map(b=>b.toString(2).padStart(8,'0')).join(' ')},
 {label:'数字 → 二进制',fn:s=>s.split(/\s+/).filter(Boolean).map(n=>(+n).toString(2)).join(' ')}
 ]});
 }
 function t_base32(root){
 convTool(root,{def:'小羽工具箱',outLabel:'Base32',modes:[
-{label:'编码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';[...s].forEach(c=>bits+=c.charCodeAt(0).toString(2).padStart(16,'0'));let out='';for(let i=0;i<bits.length;i+=5){const chunk=bits.slice(i,i+5).padEnd(5,'0');out+=A[parseInt(chunk,2)];}while(out.length%8)out+='=';return out;}},
-{label:'解码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const ch of s.replace(/=+/g,'').toUpperCase()){const i=A.indexOf(ch);if(i<0)continue;bits+=i.toString(2).padStart(5,'0');}const bytes=bits.match(/.{16}/g)||[];return bytes.map(b=>String.fromCharCode(parseInt(b,2))).join('');}}
+{label:'编码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';Array.from(new TextEncoder().encode(s)).forEach(b=>bits+=b.toString(2).padStart(8,'0'));let out='';for(let i=0;i<bits.length;i+=5){const chunk=bits.slice(i,i+5).padEnd(5,'0');out+=A[parseInt(chunk,2)];}while(out.length%8)out+='=';return out;}},
+{label:'解码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const ch of s.replace(/=+/g,'').toUpperCase()){const i=A.indexOf(ch);if(i<0)continue;bits+=i.toString(2).padStart(5,'0');}const bytes=[];for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));return new TextDecoder().decode(new Uint8Array(bytes));}}
 ],note:'Base32 常用于验证码、密钥，注意不是 Base64。'});
 }
 function t_base58(root){
 convTool(root,{def:'fornow330',outLabel:'Base58',modes:[{label:'编码',fn:s=>{
 const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-let num=0n; for(const c of s) num=num*256n+BigInt(c.charCodeAt(0));
-if(num===0n) return A[0];
+const bytes=Array.from(new TextEncoder().encode(s));
+let num=0n; for(const b of bytes) num=num*256n+BigInt(b);
+let lead=0; for(const b of bytes){ if(b===0) lead++; else break; }
+if(num===0n) return '1'.repeat(lead)||A[0];
 let out=''; while(num>0n){ out=A[num%58n]+out; num=num/58n; }
-return out;
+return '1'.repeat(lead)+out;
 }}],note:'比特币地址常用的编码方式，去掉了易混字符。'});
 }
 function t_urlmerge(root){
@@ -14814,8 +14825,8 @@ return [['建议加湿量',Math.round((+v.a)*8)+' ml/h'],['水箱容量',Math.ro
 }
 function t_purifier_area(root){
 calcTool(root,{fields:[['c','CADR（m³/h）',300,20],['h','层高（米）',2.8,0.1]],run:v=>{
-const area=(+v.c)*0.1/(+v.h);
-return [['适用面积',area.toFixed(0)+' ㎡'],['每小时换气',(5)+' 次（按 CADR 0.1 系数）'],['滤芯建议','6–12 个月或按提示']];
+const area=(+v.c)/5/(+v.h);
+return [['适用面积',area.toFixed(0)+' ㎡'],['每小时换气','5 次（CADR ÷ 5 ÷ 层高）'],['滤芯建议','6–12 个月或按提示']];
 }});
 }
 function t_filter_life(root){
