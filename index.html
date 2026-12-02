@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.37">
+<meta name="xyver" content="5.38">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.37</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.38</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -9850,6 +9850,7 @@ const v={};
 opt.fields.forEach(f=>{ const el=$('#cf_'+f[0],root); if(!el) return; v[f[0]] = el.tagName==='SELECT' ? el.value : (+el.value||0); });
 let rows=[];
 try{ rows=opt.run(v)||[]; }catch(e){ rows=[['计算失败','检查输入']]; }
+if(rows.some(r=>/NaN|Infinity|undefined/.test(String(r[1])))) rows=[['提示','数值超出可计算范围，请检查输入（不能为 0 或过大）']];
 const o=$('#cfOut',root); if(!o) return;
 o.innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
 }
@@ -13365,8 +13366,9 @@ return [['毛利',g.toFixed(2)+' 元'],['毛利率',(g/(s||1)*100).toFixed(1)+' 
 function t_inflation(root){
 calcTool(root,{fields:[['m','金额（元）',10000],['r','年均通胀（%）',3,0.1],['n','年数',10]],run:v=>{
 const m=+v.m,r=+v.r/100,n=+v.n;
+if(!(m>0)||!(n>=0)) return [['提示','金额需大于 0，年数不能为负']];
 const future=m/Math.pow(1+r,n);
-return [['未来购买力折现',future.toFixed(0)+' 元'],['相当于现在',(future/m*100).toFixed(1)+' %'],['货币贬值',((1-future/m)*100).toFixed(1)+' %']];
+return [[n+' 年后购买力',future.toFixed(2)+' 元（相当于现在的钱）'],['保留比例',(future/m*100).toFixed(1)+' %'],['货币贬值',((1-future/m)*100).toFixed(1)+' %']];
 },note:'衡量存款被通胀侵蚀的程度。'});
 }
 function t_rentyield(root){
@@ -15110,7 +15112,8 @@ return [['得分',score.toFixed(1)+' / '+total.toFixed(1)],['百分制',(score/(
 function t_reading_speed(root){
 calcTool(root,{fields:[['p','页数',20,1],['t','阅读分钟',30,5],['c','每页字数',600,50]],run:v=>{
 const total=(+v.p)*(+v.c);
-const perMin=total/(+v.t||1);
+if(!(+v.p>0)||!(+v.c>0)||!(+v.t>0)) return [['提示','页数、阅读分钟、每页字数都要填大于 0']];
+const perMin=total/(+v.t);
 return [['总字数',total],['每分钟',Math.round(perMin)+' 字'],['读完 10 万字约需',(100000/(perMin||1)/60).toFixed(1)+' 小时']];
 }});
 }
