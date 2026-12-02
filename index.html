@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.41">
+<meta name="xyver" content="5.42">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.41</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.42</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -3729,7 +3729,7 @@ const styles=[
 ];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
 function words(v){
-return v.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_\-./]+/g,' ').trim().split(/\s+/).filter(Boolean).map(s=>s.toLowerCase());
+return v.replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_\-./]+/g,' ').trim().split(/\s+/).filter(Boolean).map(s=>s.toLowerCase());
 }
 function run(){
 const w=words(src.value);
@@ -4821,15 +4821,15 @@ $('#after',root).textContent=iso(d);
 $('#week',root).textContent=wk[d.getDay()];
 }
 function age(){
-const b=new Date($('#birth',root).value);
+const b=new Date(($('#birth',root).value||'')+'T00:00:00');
 if(isNaN(b)) return;
-const now=new Date();
+const now=new Date(); now.setHours(0,0,0,0);
 if(b>now){ $('#age',root).textContent='生日不能晚于今天'; $('#age2',root).textContent='—'; $('#age3',root).textContent='—'; return; }
 let y=now.getFullYear()-b.getFullYear();
 if(now.getMonth()<b.getMonth()||(now.getMonth()===b.getMonth()&&now.getDate()<b.getDate())) y--;
 $('#age',root).textContent=y+' 岁';
 $('#age2',root).textContent=(now.getFullYear()-b.getFullYear()+1)+' 岁';
-$('#age3',root).textContent=Math.floor((now-b)/864e5).toLocaleString()+' 天';
+$('#age3',root).textContent=Math.round((now-b)/864e5).toLocaleString()+' 天';
 }
 ['#d1','#d2'].forEach(s=>$(s,root).addEventListener('change',diff));
 ['#base','#n','#unit'].forEach(s=>{
@@ -7049,7 +7049,7 @@ if(n<0) return '负'+toCn(-n);
 n=Math.floor(n);
 if(n===0) return '零';
 const units=['','十','百','千'], bigs=['','万','亿','万亿'];
-const s=String(n); let out='', zero=false;
+const s=String(n); let out='', zero=false, gz=false;
 for(let i=0;i<s.length;i++){
 const pos=s.length-1-i, d=+s[i];
 if(d===0) zero=true;
@@ -7057,16 +7057,21 @@ else{
 if(zero&&out) out+='零';
 zero=false;
 out+=DG[d]+units[pos%4];
+gz=true;
 }
-if(pos%4===0 && pos>0){ if(out&&bigs[pos/4]) out+=bigs[pos/4]; }
+if(pos%4===0 && pos>0){
+if(gz&&bigs[pos/4]){ out+=bigs[pos/4]; gz=false; }
+else if(out) zero=true;
+}
 }
 return out.replace(/^一十/,'十');
 }
 function toNum(t){
 t=t.trim().replace(/兩|两/g,'二');
 const dmap={'零':0,'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
-const umap={'十':10,'百':100,'千':1000,'万':10000,'亿':100000000,'万亿':1e12};
+const umap={'十':10,'百':100,'千':1000,'万':10000,'亿':100000000,'兆':1e12,'京':1e16};
 if(/^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+t=t.replace(/万亿/g,'兆').replace(/亿亿/g,'京');
 let total=0, section=0, num=0, seen=false;
 for(const ch of t){
 if(ch in dmap){ num=dmap[ch]; seen=true; }
@@ -7996,7 +8001,8 @@ for(const [k,v] of M){ while(n>=v){ s+=k; n-=v; } }
 return s;
 }
 function toNum(t){
-t=t.toUpperCase().replace(/[^IVXLCDM]/g,'');
+t=String(t).toUpperCase().trim();
+if(!/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(t)||!t) return null;
 const map={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
 let total=0;
 for(let i=0;i<t.length;i++){
@@ -8006,7 +8012,7 @@ total += v<next? -v : v;
 return total;
 }
 $('#r2r',root).onclick=()=>{ const n=parseInt($('#rin2',root).value,10); $('#rout2',root).textContent=toRoman(n); };
-$('#r2n',root).onclick=()=>{ $('#rout2',root).textContent=String(toNum($('#rin2',root).value)); };
+$('#r2n',root).onclick=()=>{ const n=toNum($('#rin2',root).value); $('#rout2',root).textContent=n===null?'不是有效的罗马数字（1–3999）':String(n); };
 copyBind(root);
 $('#r2r',root).click();
 }
@@ -8099,6 +8105,7 @@ function run(){
 const v=$('#bdd',root).value; if(!v) return;
 const d=new Date(v+'T00:00:00'); if(isNaN(d)) return toast('日期不对');
 const now=new Date(); now.setHours(0,0,0,0);
+if(d>now){ $('#bdres',root).innerHTML='<div class="kv"><span>提示</span><b style="color:#E2543B">出生日期不能晚于今天</b></div>'; return; }
 const days=Math.round((now-d)/86400000);
 const y=Math.floor(days/365.2425);
 const next=new Date(now.getFullYear(), d.getMonth(), d.getDate());
@@ -8130,7 +8137,7 @@ const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
 const day=t.getUTCDay()||7;
 t.setUTCDate(t.getUTCDate()+4-day);
 const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
-return Math.ceil(((t-y0)/86400000+1)/7);
+return {w:Math.ceil(((t-y0)/86400000+1)/7), y:t.getUTCFullYear()};
 }
 function run(){
 const v=$('#wdd',root).value; const d=v? new Date(v+'T00:00:00') : new Date(); if(isNaN(d)) return;
@@ -8140,7 +8147,7 @@ const doy=Math.floor((d-y0)/86400000)+1;
 const q=Math.floor((d.getMonth())/3)+1;
 const wd=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
 $('#wdres',root).innerHTML=`
-<div class="kv"><span>ISO 周数</span><b style="color:var(--accent);font-size:18px">第 ${w} 周</b></div>
+<div class="kv"><span>ISO 周数</span><b style="color:var(--accent);font-size:18px">第 ${w.w} 周 · ${w.y} 年</b></div>
 <div class="kv"><span>年内第几天</span><b>${doy} 天</b></div>
 <div class="kv"><span>第几季度</span><b>Q${q}</b></div>
 <div class="kv"><span>星期</span><b>${wd}</b></div>
@@ -9659,22 +9666,39 @@ $('#rnDice',root).onclick=()=>{ $('#rnOut',root).textContent=rnd(1,6); toast('�
 $('#rnCoin',root).onclick=()=>{ $('#rnOut',root).textContent=Math.random()<0.5?'正面':'反面'; };
 }
 function t_solar(root){
-const list=[['小寒','01-05'],['大寒','01-20'],['立春','02-04'],['雨水','02-19'],['惊蛰','03-05'],['春分','03-20'],
-['清明','04-05'],['谷雨','04-20'],['立夏','05-05'],['小满','05-21'],['芒种','06-06'],['夏至','06-21'],
-['小暑','07-07'],['大暑','07-23'],['立秋','08-07'],['处暑','08-23'],['白露','09-08'],['秋分','09-23'],
-['寒露','10-08'],['霜降','10-23'],['立冬','11-07'],['小雪','11-22'],['大雪','12-07'],['冬至','12-22']];
-const now=new Date();
-const today=(now.getMonth()+1)*100+now.getDate();
-const next=list.map(([n,d])=>({n,d,t:+d.replace('-','')})).filter(x=>x.t>=today)[0] || {n:list[0][0],d:list[0][1],t:10105};
+function sunLon(jd){
+const T=(jd-2451545)/36525;
+const L0=((280.46646+T*(36000.76983+T*0.0003032))%360+360)%360;
+const M=(357.52911+T*(35999.05029-0.0001537*T))*Math.PI/180;
+const C=(1.914602-T*(0.004817+0.000014*T))*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);
+const om=(125.04-1934.136*T)*Math.PI/180;
+return ((L0+C-0.00569-0.00478*Math.sin(om))%360+360)%360;
+}
+function term(year,idx){
+const target=(285+15*idx)%360;
+let jd=Date.UTC(year,0,1)/86400000+2440587.5+idx*15.218;
+for(let k=0;k<12;k++){
+const diff=((target-sunLon(jd)+540)%360)-180;
+jd+=diff/0.98564736;
+}
+return new Date((jd-2440587.5)*86400000);
+}
+const NAMES=[['小寒',285],['大寒',300],['立春',315],['雨水',330],['惊蛰',345],['春分',0],['清明',15],['谷雨',30],['立夏',45],['小满',60],['芒种',75],['夏至',90],['小暑',105],['大暑',120],['立秋',135],['处暑',150],['白露',165],['秋分',180],['寒露',195],['霜降',210],['立冬',225],['小雪',240],['大雪',255],['冬至',270]];
+const YEAR=new Date().getFullYear();
+const list=NAMES.map(([n],i)=>{const d=term(YEAR,i);return {n,md:String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),d};});
+const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let next=list.find(x=>x.d>=today), ny=YEAR;
+if(!next){ ny=YEAR+1; const d=term(ny,0); next={n:'小寒',md:'01-'+String(d.getDate()).padStart(2,'0'),d}; }
+const yearTag=ny!==YEAR?'（'+ny+' 年）':'';
 root.innerHTML=`
 <div class="box">
 <div class="kv"><span>今天</span><b>${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日</b></div>
-<div class="kv"><span>下一个节气</span><b style="color:var(--accent)">${next.n} · ${next.d}</b></div>
+<div class="kv"><span>下一个节气</span><b style="color:var(--accent)">${next.n} · ${next.md}${yearTag}</b></div>
 </div>
 <div class="box">
-<p class="lbl">全年 24 节气（日期为常数表，个别年份差 1 天）</p>
+<p class="lbl">${YEAR} 年 24 节气（按太阳黄经计算，北京时间）</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13.5px">
-${list.map(([n,d])=>`<div style="display:flex;justify-content:space-between;padding:5px 8px;background:#FAFBFD;border-radius:8px"><span>${n}</span><span style="color:var(--sub)">${d}</span></div>`).join('')}
+${list.map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 8px;background:#FAFBFD;border-radius:8px"><span>${x.n}</span><span style="color:var(--sub)">${x.md}</span></div>`).join('')}
 </div>
 </div>`;
 }
@@ -10705,7 +10729,7 @@ $('#rpOut',root).textContent=out||'—';
 function t_punct(root){
 convTool(root,{def:'他说:"今天,天气不错!我们去公园吧?"',outLabel:'结果',modes:[
 {label:'中文标点→英文',fn:s=>s.replace(/，/g,',').replace(/。/g,'.').replace(/：/g,':').replace(/；/g,';').replace(/！/g,'!').replace(/？/g,'?').replace(/（/g,'(').replace(/）/g,')').replace(/“|”/g,'"').replace(/‘|’/g,"'")},
-{label:'英文标点→中文',fn:s=>s.replace(/,/g,'，').replace(/\./g,'。').replace(/:/g,'：').replace(/;/g,'；').replace(/!/g,'！').replace(/\?/g,'？').replace(/\(/g,'（').replace(/\)/g,'）')},
+{label:'英文标点→中文',fn:s=>s.replace(/,/g,(m,i,t)=>/\d/.test(t[i-1]||'')&&/\d/.test(t[i+1]||'')?m:'，').replace(/\./g,(m,i,t)=>{const a=t[i-1]||'',b=t[i+1]||'';return (/\d/.test(a)&&/\d/.test(b))||(/[A-Za-z0-9]/.test(a)&&/[A-Za-z0-9]/.test(b))?m:'。';}).replace(/:/g,(m,i,t)=>{const a=t[i-1]||'',b=t[i+1]||'';return (/\d/.test(a)&&/\d/.test(b))||b==='/'?m:'：';}).replace(/;/g,'；').replace(/!/g,'！').replace(/\?/g,'？').replace(/\(/g,'（').replace(/\)/g,'）')},
 {label:'去标点',fn:s=>s.replace(/[\p{P}\p{S}]/gu,'')}
 ],note:'写公众号、表格时常用：中文符号改成半角，方便程序处理。'});
 }
@@ -11546,13 +11570,15 @@ if(!/^\d{17}[\dX]$/.test(s)){ $('#idOut',root).innerHTML='<div class="kv"><span>
 let sum=0; for(let i=0;i<17;i++) sum+=+s[i]*wt[i];
 const ok=W[sum%11]===s[17];
 const y=s.slice(6,10), m=s.slice(10,12), d=s.slice(12,14);
+const dt=new Date(+y,+m-1,+d);
+const dateOk=(+m>=1&&+m<=12&&+d>=1)&&dt.getFullYear()===+y&&dt.getMonth()===+m-1&&dt.getDate()===+d;
 const male=+s[16]%2===1;
 $('#idOut',root).innerHTML=`
 <div class="kv"><span>校验位</span><b style="color:${ok?'#17A673':'#E2543B'}">${ok?'通过':'不通过'}</b></div>
-<div class="kv"><span>出生日期</span><b>${y}-${m}-${d}</b></div>
+<div class="kv"><span>出生日期</span><b style="color:${dateOk?'inherit':'#E2543B'}">${y}-${m}-${d}${dateOk?'':'（日期不合法）'}</b></div>
 <div class="kv"><span>性别</span><b>${male?'男':'女'}</b></div>
 <div class="kv"><span>省份</span><b>${prov[s.slice(0,2)]||'未知'}</b></div>
-<div class="kv"><span>年龄</span><b>${new Date().getFullYear()-(+y)} 岁左右</b></div>`;
+<div class="kv"><span>年龄</span><b>${(()=>{ if(!dateOk) return '—'; const n=new Date(); let a=n.getFullYear()-(+y); if(n.getMonth()+1<+m||(n.getMonth()+1===+m&&n.getDate()<+d)) a--; return a+' 岁左右'; })()}</b></div>`;
 };
 }
 function t_phone(root){
