@@ -2491,12 +2491,13 @@ else if(isFinite(num)&&Math.abs(num)>1e12) badD.push(lb+'（数值过大，结�
 const mult=se?(parseFloat(se.value)||1):1;
 v[x[0]]= (isFinite(num)?num:0)*mult;
 });
-let bigOver=false, bigNeg=false;
-const POSLBL=/面积|体积|重量|长度|高度|宽度|厚度|数量|个数|根数|块数|片数|金额|价格|费用|工资|月供|利息|功率|容量|流量|用量/;
+let bigOver=false, bigNeg=false, bigNaN=false;
+const POSLBL=/面积|体积|重量|长度|高度|宽度|厚度|数量|个数|根数|块数|片数|金额|价格|费用|工资|月供|利息|功率|容量|流量|用量|荷载|应力|强度|压力|承载力|挠度/;
 const NEGOK=/差|变|亏|负|节省|增减|优惠|折|盈亏|涨跌|收益/;
 const rows = hardBad ? m.o.map(function(lb){ return [lb,'—',null]; }) : m.o.map(function(lb,i){
 let r='—', raw=null;
 try{ r=(new Function(keys.join(','), GX_PRE+'return ('+(m.e[i]||'0')+');')).apply(null, keys.map(function(k){return v[k];})); }catch(err){ r='—'; }
+if(typeof r==='number'&&!isFinite(r)){ r='—'; bigNaN=true; }
 if(typeof r==='number'&&isFinite(r)){
 if(Math.abs(r)>1e15){ r='—'; bigOver=true; }
 else if(r<-1e-9&&POSLBL.test(lb)&&!NEGOK.test(lb)){ r='—'; bigNeg=true; }
@@ -2513,6 +2514,7 @@ return '<div class="kv"><span>'+r[0]+'</span><b'+(r[2]?' class="tapraw" data-fmt
 + (badD.length? '<p class="hint" style="color:#D9534F">参数未填或非法：'+badD.join('、')+'</p>' : '')
 + (bigOver? '<p class="hint" style="color:#D9534F">结果超出合理范围（>1e15），请检查单位是否填错，已显示为 —</p>' : '')
 + (bigNeg? '<p class="hint" style="color:#D9534F">出现负的工程量/金额，请检查参数正负，已显示为 —</p>' : '')
++ (bigNaN? '<p class="hint" style="color:#D9534F">参数为 0 导致部分结果无意义（如除零），请填入大于 0 的数值</p>' : '')
 + (function(){
    const ceils=rows.filter(function(r){ return typeof r[2]==='number' && /根|块|袋|个|张|片|套|件|人|台|棵|桶|卷|支|樘|扇/.test(r[0]) && Math.abs(r[2]-Math.round(r[2]))>0.05; });
    return ceils.length? '<p class="hint">采购建议取整：'+ceils.map(function(r){return r[0]+' '+r[1]+' → '+Math.ceil(r[2]);}).join('；')+'</p>' : '';
