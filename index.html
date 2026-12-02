@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.34">
+<meta name="xyver" content="5.35">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.34</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.35</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2611,7 +2611,7 @@ chips(); Q.value=''; filt();
 }
 function onQ(){ filt(); }
 let prevCur=-1;
-function onSel(){ prevCur=cur; cur=+S.value; bump(); fields(); run(); }
+function onSel(){ prevCur=cur; cur=+S.value; try{ if([].some.call(F.querySelectorAll('.umul'),function(x){return x.value!=='1';})) toast('已切换口径，单位倍率重置为 ×1'); }catch(_){} bump(); fields(); run(); }
 
 function onIn(){ run(); }
 if(O && !O.__copyBound){ O.__copyBound=1; O.addEventListener('click',function(ev){
@@ -3965,7 +3965,15 @@ root.innerHTML=`
 const inp=$('#rv',root), sel=$('#rb',root);
 function run(){
 const base=+sel.value;
-const v=parseInt(inp.value.trim().replace(/^0x/i,'').replace(/\s/g,''), base);
+const raw=inp.value.trim().replace(/^0x/i,'').replace(/\s/g,'');
+const DIG='0123456789abcdefghijklmnopqrstuvwxyz';
+let BV=null;
+const mm=raw.match(/^-?[0-9a-zA-Z]+$/);
+if(mm){ const neg=raw.charAt(0)==='-'; const body=(neg?raw.slice(1):raw).toLowerCase(); let x=BigInt(0), ok=body.length>0;
+for(const ch of body){ const d=DIG.indexOf(ch); if(d<0||d>=base){ ok=false; break; } x=x*BigInt(base)+BigInt(d); }
+if(ok) BV=(neg?-x:x); }
+if(BV!==null){ $('#r2',root).textContent=BV.toString(2); $('#r8',root).textContent=BV.toString(8); $('#r10',root).textContent=BV.toString(10); $('#r16',root).textContent=BV.toString(16); $('#r36',root).textContent=BV.toString(36); return; }
+const v=parseInt(raw, base);
 if(!isFinite(v)){ ['r2','r8','r10','r16','r36'].forEach(k=>$('#'+k,root).textContent='--'); return; }
 $('#r2',root).textContent=v.toString(2);
 $('#r8',root).textContent=v.toString(8);
@@ -4736,7 +4744,7 @@ root.innerHTML=`
 function calc(){
 const h=parseFloat($('#h',root).value)/100;
 const w=parseFloat($('#w',root).value);
-if(!h||!w||h<=0) return;
+if(!(h>0)||!(w>0)){ $('#bres',root).innerHTML='<div style="color:#D9534F;font-size:16px">身高和体重都要填大于 0 的数值</div>'; return; }
 const bmi=w/(h*h);
 const stage = bmi<18.5?['偏瘦','var(--accent)']:(bmi<24?['正常','#17A673']:(bmi<28?['超重','#D9822B']:['肥胖','#E2543B']));
 const lo=(18.5*h*h).toFixed(1), hi=(23.9*h*h).toFixed(1);
@@ -6976,8 +6984,8 @@ ${txtOut('大写金额','rout')}
 const DG='零壹贰叁肆伍陆柒捌玖';
 function upper(v){
 if(!isFinite(v)) return '—';
-if(v<0) return '负'+upper(-v);
-const cents=Math.round(v*100);
+if(v<0) return '金额不能为负';
+const cents=Math.round(Number((v*100).toFixed(6)));
 if(cents===0) return '零元整';
 const ints=Math.floor(cents/100), frac=cents%100;
 let out='';
@@ -6987,13 +6995,17 @@ const bigs=['','万','亿','万亿','亿亿'];
 let zero=false;
 for(let i=0;i<s.length;i++){
 const pos=s.length-1-i, d=+s[i];
+const base=pos%4;
 if(d===0){ zero=true; }
 else{
 if(zero && out) out+='零';
 zero=false;
-out+=DG[d]+units[pos%4];
+out+=DG[d]+units[base];
 }
-if(pos%4===0 && pos>0 && bigs[pos/4]){ if(out) out+=bigs[pos/4]; }
+if(base===0 && pos>0 && bigs[pos/4]){
+const group=s.slice(Math.max(0,i-3),i+1);
+if(/[1-9]/.test(group)) out+=bigs[pos/4];
+}
 }
 out+='元';
 }
@@ -7271,11 +7283,12 @@ root.innerHTML=`
 </div>
 <div class="box" id="cres"></div>`;
 function run(){
-const P=+$('#cp',root).value||0, r=(+$('#cr',root).value||0)/100, n=+$('#cn',root).value||0, m=+$('#cm',root).value||1;
+const P=+$('#cp',root).value||0, r=(+$('#cr',root).value||0)/100, nRaw=+$('#cn',root).value||0, n=Math.min(80,Math.max(1,nRaw)), m=+$('#cm',root).value||1;
 const A=P*Math.pow(1+r/m, m*n);
 const gain=A-P;
 const eff=(Math.pow(1+r/m,m)-1)*100;
 const rows=[]; for(let y=1;y<=Math.min(n,12);y++){ const v=P*Math.pow(1+r/m,m*y); rows.push(`<div class="kv"><span>第 ${y} 年</span><b>¥ ${v.toLocaleString(undefined,{maximumFractionDigits:0})}</b></div>`); }
+if(nRaw>80) rows.push('<p class="hint">年数最多按 80 年计算，已自动截断</p>');
 $('#cres',root).innerHTML=`
 <div class="kv"><span>到期本息</span><b style="color:#17A673;font-size:17px">¥ ${A.toLocaleString(undefined,{maximumFractionDigits:2})}</b></div>
 <div class="kv"><span>总收益</span><b>¥ ${gain.toLocaleString(undefined,{maximumFractionDigits:2})}</b></div>
@@ -7332,7 +7345,8 @@ root.innerHTML=`
 </div>
 <div class="box" id="dres2"></div>`;
 function run(){
-const P=+$('#dpo',root).value||0, d=+$('#ddi',root).value||10, c=+$('#dco',root).value||0;
+const P=+$('#dpo',root).value||0, d=+$('#ddi',root).value, c=+$('#dco',root).value||0;
+if(!(d>0)||d>10){ $('#dres2',root).innerHTML='<p class="hint">折扣请填 0–10 之间的数（如 8 表示 8 折）</p>'; return; }
 const after=P*(d/10);
 const pay=Math.max(0, after-c);
 const save=P-pay;
@@ -14499,6 +14513,7 @@ root.addEventListener('input',run);
 function run(){
 const v=+$('#tcIn',root).value||0;
 const c=from==='c'?v:from==='f'?(v-32)*5/9:v-273.15;
+if(c<-273.15){ $('#tcOut',root).innerHTML='<p class="hint">温度低于绝对零度（-273.15 °C），请检查输入</p>'; return; }
 $('#tcOut',root).innerHTML=[['摄氏',c.toFixed(1)+' °C'],['华氏',(c*9/5+32).toFixed(1)+' °F'],['开尔文',(c+273.15).toFixed(1)+' K']]
 .map(([k,x])=>`<div class="kv"><span>${k}</span><b>${x}</b></div>`).join('');
 }
