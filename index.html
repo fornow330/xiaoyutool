@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.40">
+<meta name="xyver" content="5.41">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.40</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.41</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -3899,7 +3899,8 @@ for(let i=0;i<u8.length;i+=8192) bin+=String.fromCharCode.apply(null, u8.subarra
 out.textContent = btoa(bin);
 } else {
 try{
-const bin=atob(ta.value.replace(/\s/g,''));
+let bs=ta.value.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'); if(bs.length%4) bs+='='.repeat(4-bs.length%4);
+const bin=atob(bs);
 const arr=Uint8Array.from(bin,c=>c.charCodeAt(0));
 out.textContent=new TextDecoder().decode(arr);
 }catch(err){ out.textContent='解码失败：内容不是合法的 Base64'; }
@@ -9735,14 +9736,15 @@ $('#jcGo',root).onclick=()=>{
 let d;
 try{ d=JSON.parse($('#jcIn',root).value); }catch(e){ return toast('JSON 格式有误'); }
 const arr=Array.isArray(d)?d:[d];
-const cols=Array.from(new Set(arr.flatMap(o=>Object.keys(o||{}))));
+let cols=Array.from(new Set(arr.flatMap(o=>Object.keys(o||{}))));
+if(!cols.length) cols=['value'];
 const cell=v=>{
 if(v==null) return '';
 if(typeof v==='object') v=JSON.stringify(v);
 v=String(v);
 return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
 };
-const csv=[cols.join(','), ...arr.map(o=>cols.map(c=>cell(o[c])).join(','))].join('\n');
+const csv=[cols.join(','), ...arr.map(o=>cols.map(c=>cell(Array.isArray(d)&&cols[0]==='value'?o:(o||{})[c])).join(','))].join('\n');
 $('#jcOut',root).textContent=csv;
 toast('已转换 '+arr.length+' 行');
 };
@@ -9775,7 +9777,7 @@ else cur+=c;
 row.push(cur); if(row.length>1) rows.push(row);
 if(!rows.length) return null;
 const head=rows[0].map(h=>h.trim());
-return rows.slice(1).map(r=>{ const o={}; head.forEach((h,i)=>o[h]=(r[i]||'').trim()); return o; });
+return rows.slice(1).map(r=>{ const o={}; head.forEach((h,i)=>{const t=(r[i]||'').trim(); o[h]=(/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(t)&&t.length<16)?Number(t):t;}); return o; });
 }
 $('#cjGo',root).onclick=()=>{
 const d=parse();
@@ -11743,7 +11745,7 @@ let d; try{ d=JSON.parse($('#jsIn',root).value); }catch(e){ return toast('JSON �
 const arr=Array.isArray(d)?d:[d];
 const tb=$('#jsTb',root).value.trim()||'t';
 const cols=Array.from(new Set(arr.flatMap(o=>Object.keys(o||{}))));
-const val=v=>v==null?'NULL':typeof v==='number'?v:"'"+String(v).replace(/'/g,"''")+"'";
+const val=v=>v==null?'NULL':typeof v==='number'?v:typeof v==='boolean'?(v?'TRUE':'FALSE'):typeof v==='object'?"'"+JSON.stringify(v).replace(/'/g,"''")+"'":"'"+String(v).replace(/'/g,"''")+"'";
 const sql=arr.map(o=>`INSERT INTO ${tb} (${cols.join(', ')}) VALUES (${cols.map(c=>val(o[c])).join(', ')});`).join('\n');
 $('#jsOut',root).textContent=sql;
 };
@@ -11758,9 +11760,9 @@ root.innerHTML=`
 ${txtOut('取值','jpOut')}`;
 $('#jpGo',root).onclick=()=>{
 let d; try{ d=JSON.parse($('#jpIn',root).value); }catch(e){ return toast('JSON 格式有误'); }
-const path=$('#jpPath',root).value.trim().replace(/\[(\d+)\]/g,'.$1');
+const keys=[]; $('#jpPath',root).value.trim().replace(/\["([^"]*)"\]|\[(\d+)\]|([^.[\]]+)/g,(m,q,i2,pl)=>{ if(q!==undefined)keys.push(q); else if(i2!==undefined)keys.push(i2); else keys.push(pl); });
 let cur=d;
-for(const key of path.split('.').filter(Boolean)){
+for(const key of keys){
 if(cur==null){ cur=undefined; break; }
 cur=cur[key];
 }
@@ -13899,30 +13901,48 @@ if(Array.isArray(v)) return v.map(x=>typeof x==='object'&&x!==null?pad+'- '+emit
 if(v&&typeof v==='object') return Object.entries(v).map(([k,x])=>typeof x==='object'&&x!==null?pad+k+':\n'+emit(x,ind+1):pad+k+': '+fmt(x)).join('\n');
 return pad+fmt(v);
 }
-function fmt(v){ return typeof v==='string'?v:String(v); }
+function fmt(v){ if(typeof v==='string'){ return (/^[\s\-?:,\[\]{}#&*!|>'"%@`]/.test(v)||/[:#]\s/.test(v)||/[\n\t]/.test(v)||/^(?:true|false|null|~|-?\d+(?:\.\d+)?)$/.test(v)||v==='')?JSON.stringify(v):v; } return String(v); }
 return emit(o,0);}}],note:'把接口返回的 JSON 转成配置文件写法。'});
 }
 function t_yaml2json(root){
 convTool(root,{def:'name: 小羽工具箱\nversion: 1.7\ntags:\n  - 本地\n  - 离线',outLabel:'JSON',modes:[{label:'YAML → JSON',
 fn:s=>{
-const lines=s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#'));
-const root={}; const stack=[{obj:root,ind:-1}];
-lines.forEach(raw=>{
-const ind=raw.match(/^\s*/)[0].length;
-const line=raw.trim();
-while(stack.length>1 && ind<=stack[stack.length-1].ind) stack.pop();
-const cur=stack[stack.length-1].obj;
-if(line.startsWith('- ')){
-const val=line.slice(2).trim();
-if(Array.isArray(cur)) cur.push(val);
-return;
+const L=s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#')).map(r=>({ind:r.match(/^ */)[0].length,c:r.trim()}));
+if(!L.length) return '{}';
+let pos=0;
+const sc=t=>{ let v=t.trim(); if((v[0]==='"'&&v.endsWith('"'))||(v[0]==="'"&&v.endsWith("'"))) return v.slice(1,-1); if(v==='true') return true; if(v==='false') return false; if(v==='null'||v==='~'||v==='') return null; if(/^-?\d+(\.\d+)?$/.test(v)) return Number(v); return v; };
+function parse(ind){
+if(L[pos]&&L[pos].c.startsWith('- ')) return list(ind);
+const o={};
+while(pos<L.length&&L[pos].ind===ind&&!L[pos].c.startsWith('- ')){
+const line=L[pos].c; const m=line.match(/^([^:]+):\s*(.*)$/); if(!m){pos++;continue;}
+const k=m[1].trim(), rest=m[2].trim(); pos++;
+if(rest===''){ o[k]=(pos<L.length&&L[pos].ind>ind)?parse(L[pos].ind):null; }
+else o[k]=sc(rest);
 }
-const m=line.match(/^([^:]+):\s*(.*)$/); if(!m) return;
-const k=m[1].trim(), v=m[2].trim();
-if(!v){ const child={}; cur[k]=child; stack.push({obj:child,ind}); }
-else cur[k]=v;
-});
-return JSON.stringify(root,null,2);}}],note:'支持简单的键值、缩进与列表，复杂 YAML 建议用专业工具。'});
+return o;
+}
+function list(ind){
+const a=[];
+while(pos<L.length&&L[pos].ind===ind&&L[pos].c.startsWith('- ')){
+const rest=L[pos].c.slice(2).trim(); pos++;
+if(rest===''){ a.push((pos<L.length&&L[pos].ind>ind)?parse(L[pos].ind):null); continue; }
+const m=rest.match(/^([^:]+):\s*(.*)$/);
+if(m&&!/^["']/.test(rest)){
+const item={}; const k=m[1].trim(), v=m[2].trim();
+if(v==='') item[k]=((pos<L.length&&L[pos].ind>ind)?parse(L[pos].ind):null); else item[k]=sc(v);
+while(pos<L.length&&L[pos].ind>ind){
+const m2=L[pos].c.match(/^([^:]+):\s*(.*)$/); if(!m2) break;
+const k2=m2[1].trim(), v2=m2[2].trim(); pos++;
+if(v2==='') item[k2]=((pos<L.length&&L[pos].ind>ind)?parse(L[pos].ind):null); else item[k2]=sc(v2);
+}
+a.push(item);
+} else a.push(sc(rest));
+}
+return a;
+}
+return JSON.stringify(parse(L[0].ind),null,2);
+}}],note:'支持简单的键值、缩进与列表，复杂 YAML 建议用专业工具。'});
 }
 function t_xml2json(root){
 convTool(root,{def:'<user><name>fornow</name><group>728403008</group><tools>255</tools></user>',outLabel:'JSON',modes:[{label:'XML → JSON',
@@ -13930,9 +13950,9 @@ fn:s=>{
 const doc=new DOMParser().parseFromString(s,'application/xml');
 const err=doc.querySelector('parsererror'); if(err) throw new Error('XML 格式有误');
 function walk(n){
-const kids=[...n.children];
-if(!kids.length) return n.textContent.trim();
-const o={};
+const kids=[...n.children]; const at={}; [...n.attributes].forEach(a=>at['@'+a.name]=a.value);
+if(!kids.length){ const tx=n.textContent.trim(); if(!Object.keys(at).length) return tx; const r=Object.assign({},at); if(tx) r['#text']=tx; return r; }
+const o=Object.assign({},at);
 kids.forEach(c=>{ const k=c.tagName; if(o[k]){ if(!Array.isArray(o[k])) o[k]=[o[k]]; o[k].push(walk(c)); } else o[k]=walk(c); });
 return o;
 }
@@ -13942,13 +13962,16 @@ function t_json2xml(root){
 convTool(root,{def:'{"user":{"name":"fornow","group":728403008}}',outLabel:'XML',modes:[{label:'JSON → XML',
 fn:s=>{
 const o=JSON.parse(s);
+const tg=x=>String(x).replace(/[^A-Za-z0-9_.-]/g,'_').replace(/^[^A-Za-z_]/,'_');
 function build(v,k,ind){
 const pad='  '.repeat(ind);
 if(Array.isArray(v)) return v.map(x=>build(x,k,ind)).join('\n');
-if(v&&typeof v==='object') return pad+'<'+k+'>\n'+Object.entries(v).map(([kk,vv])=>build(vv,kk,ind+1)).join('\n')+'\n'+pad+'</'+k+'>';
-return pad+'<'+k+'>'+String(v)+'</'+k+'>';
+if(v&&typeof v==='object') return pad+'<'+tg(k)+'>\n'+Object.entries(v).map(([kk,vv])=>build(vv,kk,ind+1)).join('\n')+'\n'+pad+'</'+tg(k)+'>';
+return pad+'<'+tg(k)+'>'+String(v)+'</'+tg(k)+'>';
 }
-return Object.entries(o).map(([k,v])=>build(v,k,0)).join('\n');}}]});
+if(Array.isArray(o)) return '<root>\n'+o.map(x=>build(x,'item',1)).join('\n')+'\n</root>';
+const body=Object.entries(o).map(([k,v])=>build(v,k,0)).join('\n');
+return Object.values(o).some(v=>Array.isArray(v))?'<root>\n'+body+'\n</root>':body;}}]});
 }
 function csvRows(t,d){d=d||',';const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}else if(c==='"'){q=true;}else if(c===d){row.push(cur.trim());cur='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[];}else cur+=c;}row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);return rows;}
 function t_csv2sql(root){
@@ -14186,7 +14209,12 @@ convTool(root,{def:'| 名称 | 数量 |\n| --- | --- |\n| 工具 | 255 |\n| 分�
 }
 function t_json2env(root){
 convTool(root,{def:'{"APP_NAME":"小羽工具箱","VERSION":"1.7","DEBUG":false}',outLabel:'ENV',modes:[{label:'JSON → .env',
-fn:s=>Object.entries(JSON.parse(s)).map(([k,v])=>k.toUpperCase()+'='+(typeof v==='string'?v:String(v))).join('\n')}]});
+fn:s=>{
+const o=JSON.parse(s), out=[];
+const flat=(v,p)=>{ if(v&&typeof v==='object'){ Object.entries(v).forEach(([k,x])=>flat(x,p?p+'_'+k.toUpperCase():k.toUpperCase())); } else out.push([p,v]); };
+flat(o,'');
+const q=v=>{const x=v==null?'':String(v); return /[\s#"'=\\]/.test(x)||x===''?'"'+x.replace(/"/g,'\\"')+'"':x;};
+return out.map(([k,v])=>k+'='+q(v)).join('\n');}}]});
 }
 function t_codecount(root){
 convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b(){}',outLabel:'统计',modes:[{label:'统计行数',fn:s=>{const total=s.split('\n').length;const code=s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('//')).length;const blank=s.split('\n').filter(l=>!l.trim()).length;return `总行 ${total}\n有效代码 ${code}\n空行 ${blank}`;}},
