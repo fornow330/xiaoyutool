@@ -2508,7 +2508,7 @@ let r='—', raw=null;
 try{ r=(new Function(keys.join(','), GX_PRE+'return ('+(m.e[i]||'0')+');')).apply(null, keys.map(function(k){return v[k];})); }catch(err){ r='—'; }
 if(typeof r==='number'&&!isFinite(r)){ r='—'; bigNaN=true; }
 if(typeof r==='number'&&isFinite(r)){
-if(Math.abs(r)>1e15){ r='—'; bigOver=true; }
+if(Math.abs(r)>=1e15){ if(Math.abs(r)>=1e30){ r='—'; bigOver=true; } else { r=r.toExponential(3).replace('+',''); raw=String(r); } }
 else if(r<-1e-9&&POSLBL.test(lb)&&!NEGOK.test(lb)){ r='—'; bigNeg=true; }
 }
 if(typeof r==='number'&&isFinite(r)) raw=String(+r.toPrecision(12));
@@ -13894,7 +13894,7 @@ fn:s=>{const bits=s.replace(/[^01]/g,'');if(bits.length%8)throw new Error('位�
 function t_text2bin(root){
 convTool(root,{def:'sin',outLabel:'二进制',modes:[
 {label:'文本 → 二进制',fn:s=>Array.from(new TextEncoder().encode(s)).map(b=>b.toString(2).padStart(8,'0')).join(' ')},
-{label:'数字 → 二进制',fn:s=>s.split(/\s+/).filter(Boolean).map(n=>(+n).toString(2)).join(' ')}
+{label:'数字 → 二进制',fn:s=>{const a=s.split(/\s+/).filter(Boolean);const bad=a.filter(n=>!/^-?\d+(\.\d+)?$/.test(n));if(bad.length)throw new Error('请只输入十进制数字，识别到：'+bad.slice(0,3).join(' '));return a.map(n=>(+n).toString(2)).join(' ');}}
 ]});
 }
 function t_base32(root){
@@ -14002,6 +14002,7 @@ function t_cidr(root){
 convTool(root,{def:'192.168.0.0/16\n10.0.0.0/8',outLabel:'结果',modes:[{label:'CIDR 汇总',
 fn:s=>s.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
 const [ip,bits]=l.split('/');
+if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||!/^\d{1,2}$/.test(bits||'')||+bits>32)throw new Error('格式应为 192.168.0.0/16');
 const total=Math.pow(2,32-(+bits));
 const kind=total>=16777216?'A 类级':total>=65536?'B 类级':total>=256?'C 类级':'小网段';
 return `${l}  →  ${total} 个地址（${kind}）`;
@@ -14076,8 +14077,8 @@ convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b()
 }
 function t_filesize(root){
 convTool(root,{def:'1048576',outLabel:'换算',modes:[{label:'字节换算',fn:s=>{const n=+s;if(!n||isNaN(n))throw new Error('输入数字');return `${n} B\n${(n/1024).toFixed(2)} KB\n${(n/1048576).toFixed(3)} MB\n${(n/1073741824).toFixed(4)} GB`;}},
-{label:'MB 转字节',fn:s=>String(Math.round((+s)*1048576))},
-{label:'换算网速时间',fn:s=>{const mb=+s;if(!mb)throw new Error('输入 MB 大小');return ['10 Mbps 约需 '+(mb*8/10).toFixed(0)+' 秒','50 Mbps 约需 '+(mb*8/50).toFixed(0)+' 秒','100 Mbps 约需 '+(mb*8/100).toFixed(0)+' 秒','500 Mbps 约需 '+(mb*8/500).toFixed(0)+' 秒'].join('\n');}}
+{label:'MB 转字节',fn:s=>{const n=+s;if(!isFinite(n)||n<0)throw new Error('请输入非负数字（MB）');return String(Math.round(n*1048576));}},
+{label:'换算网速时间',fn:s=>{const mb=+s;if(!isFinite(mb)||mb<=0)throw new Error('请输入大于 0 的 MB 数');return ['10 Mbps 约需 '+(mb*8/10).toFixed(0)+' 秒','50 Mbps 约需 '+(mb*8/50).toFixed(0)+' 秒','100 Mbps 约需 '+(mb*8/100).toFixed(0)+' 秒','500 Mbps 约需 '+(mb*8/500).toFixed(0)+' 秒'].join('\n');}}
 ]});
 }
 function t_rgb2cmyk(root){
