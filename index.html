@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.45">
+<meta name="xyver" content="5.46">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.45</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.46</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -508,6 +508,7 @@ function tname(t){
     ENMAP={}; const cnt={};
     const seen={};TOOLS.forEach(function(x){ const b=enBase(x); cnt[b]=(cnt[b]||0)+1; });
     TOOLS.forEach(function(x){ const b=enBase(x); const n=(seen[b]=(seen[b]||0)+1); ENMAP[x.id]= (cnt[b]>1 && n>1) ? b+' ('+n+')' : b; });
+    TOOLS.forEach(function(x){ if(/^big[0-3]$/.test(x.id)) ENMAP[x.id]=(ENCAT[x.c]||'Handy')+' Calculator'; });
   }
   return ENMAP[t.id];
 }
@@ -3015,7 +3016,7 @@ BIGMETA.forEach(function(md,bi){
 const sc=md.k;
 if(!CATS.some(function(c){return c.k===sc;})) return;
 const base=GXCOL[sc]||((typeof CATCOL!=='undefined'&&CATCOL[sc])||'var(--accent)');
-TOOLS.push({id:'big'+bi, n:(LANG==='en'? (ENCAT[md.k]||md.n)+' Calculator' : md.n), c:sc, col:base, ic:GXIC[sc]||'calc'});
+TOOLS.push({id:'big'+bi, n:md.n, c:sc, col:base, ic:GXIC[sc]||'calc'});
 window['t_big'+bi]=function(root){ if(!BIGCALC_){ root.innerHTML='<div class="box"><p class="hint m0">计算器数据加载中…</p></div>';loadBig(function(){ try{ window['t_big'+bi](root); }catch(e){} }); return; } const d=getBig()[bi]; if(!d){ root.innerHTML='<p class="hint">数据加载失败</p>'; return; } bigRender(root,d); };
 });
 (function(){
@@ -4603,50 +4604,7 @@ $('#c1',root).addEventListener('input',()=>sync('c'));
 $('#c2',root).addEventListener('input',()=>sync('f'));
 paintUnits();
 }
-function t_currency(root){
-const RATES={CNY:1,USD:7.25,EUR:7.88,JPY:0.0482,HKD:0.928,GBP:9.18,KRW:0.00528,AUD:4.76,CAD:5.32,SGD:5.42,THB:0.202,RUB:0.0765};
-const NAME={CNY:'人民币',USD:'美元',EUR:'欧元',JPY:'日元',HKD:'港币',GBP:'英镑',KRW:'韩元',AUD:'澳元',CAD:'加元',SGD:'新元',THB:'泰铢',RUB:'卢布'};
-root.innerHTML=`
-<div class="box">
-<div class="row">
-<div style="flex:1.3 1 120px">
-<p class="lbl">金额</p>
-<input type="number" id="amt" value="100">
-</div>
-<div style="flex:1 1 110px">
-<p class="lbl">持有币种</p>
-<select id="from">${Object.keys(RATES).map(k=>`<option value="${k}">${NAME[k]} ${k}</option>`).join('')}</select>
-</div>
-</div>
-</div>
-<div class="box" id="cbox"></div>
-<div class="box">
-<div class="kv"><span>汇率基准</span><b>1 美元 ≈ 7.25 人民币</b></div>
-<button class="btn ghost block" id="edit" style="margin-top:10px">手动更新美元汇率</button>
-<p class="hint">离线上限：汇率是写死的参考值，只适合估算。要精准换算请按实时中间价修正。</p>
-</div>`;
-function calc(){
-const amt=parseFloat($('#amt',root).value)||0;
-const from=$('#from',root).value;
-const cny=amt*RATES[from];
-$('#cbox',root).innerHTML=Object.keys(RATES).map(k=>{
-const v=cny/RATES[k];
-const fmt = v>=1000 ? v.toLocaleString('zh-CN',{maximumFractionDigits:0}) : v.toFixed(v<1?4:2);
-return `<div class="kv"><span>${NAME[k]} ${k}</span><b>${fmt}</b></div>`;
-}).join('');
-}
-$('#amt',root).addEventListener('input',calc);
-$('#from',root).addEventListener('change',calc);
-$('#edit',root).onclick=()=>{
-const v=prompt('输入 1 美元兑换多少人民币', RATES.USD);
-const n=parseFloat(v);
-if(!isFinite(n)||n<=0) return toast('输入无效');
-const k=n/RATES.USD;
-Object.keys(RATES).forEach(c=>RATES[c]*=k);
-calc(); toast('已更新');
-};
-calc();
-}
+
 function t_loan(root){
 root.innerHTML=`
 <div class="box">
@@ -7449,52 +7407,7 @@ ${acts.map(([n,k])=>`<div class="kv"><span>${n}</span><b>${Math.round(bmr*k)} kc
 ['#bsx','#bage','#bh','#bw'].forEach(id=>$(id,root).addEventListener('input',run));
 run();
 }
-function t_bodyfat(root){
-root.innerHTML=`
-<div class="box">
-<div class="row">
-<div><p class="lbl">性别</p><select id="fsx"><option value="m">男</option><option value="f">女</option></select></div>
-<div><p class="lbl">年龄</p><input type="number" id="fage" value="30" min="10" max="100"></div>
-</div>
-<div class="row mt10">
-<div><p class="lbl">身高 cm</p><input type="number" id="fh" value="175" inputmode="decimal"></div>
-<div><p class="lbl">体重 kg</p><input type="number" id="fw" value="70" step="0.1" inputmode="decimal"></div>
-</div>
-<div class="row mt10">
-<div><p class="lbl">腰围 cm（可选，更准）</p><input type="number" id="fl" value="0" inputmode="decimal"></div>
-</div>
-</div>
-<div class="box" id="fres"></div>`;
-function run(){
-const sx=$('#fsx',root).value, age=+$('#fage',root).value||30, h=+$('#fh',root).value||0, w=+$('#fw',root).value||0, wa=+$('#fl',root).value||0;
-if(!(h>0)||!(w>0)){ $('#fres',root).innerHTML='<p class="hint">身高和体重都要填大于 0 的数值</p>'; return; }
-const bmi = w/((h/100)*(h/100));
-let bf = 1.2*bmi + 0.23*age - 10.8*(sx==='m'?1:0) - 5.4;
-let method='Deurenberg（BMI 推算）';
-if(wa>=39 && h>0){
-const log10=Math.log10;
-if(sx==='m'){
-bf = 495/(1.0324 - 0.19077*log10(wa-38) + 0.15456*log10(h)) - 450;
-}else{
-bf = 495/(1.29579 - 0.35004*log10(wa+wa*0.05-38) + 0.22100*log10(h)) - 450;
-}
-method='US Navy（腰围近似）';
-}
-bf=Math.max(3,Math.min(60,bf));
-const fat=w*bf/100, lean=w-fat;
-let level='';
-if(sx==='m') level = bf<6?'偏低（运动员级）': bf<14?'偏瘦': bf<18?'健康': bf<25?'偏高': '肥胖';
-else level = bf<14?'偏低（运动员级）': bf<21?'偏瘦': bf<25?'健康': bf<32?'偏高': '肥胖';
-$('#fres',root).innerHTML=`
-<div class="kv"><span>BMI</span><b>${bmi.toFixed(1)}</b></div>
-<div class="kv"><span>体脂率</span><b style="color:#17A673;font-size:18px">${bf.toFixed(1)}% · ${level}</b></div>
-<div class="kv"><span>脂肪量</span><b>${fat.toFixed(1)} kg</b></div>
-<div class="kv"><span>去脂体重</span><b>${lean.toFixed(1)} kg</b></div>
-<p class="hint">推算方法：${method}。家用体脂秤和公式都会有误差，看趋势比看单次数值更有意义。</p>`;
-}
-['#fsx','#fage','#fh','#fw','#fl'].forEach(id=>$(id,root).addEventListener('input',run));
-run();
-}
+
 function t_geodist(root){
 root.innerHTML=`
 <div class="box">
@@ -7672,44 +7585,7 @@ $('#wspin',root).onclick=()=>{ items=read(); if(items.length) draw(); spin(); };
 draw();
 return ()=>{};
 }
-function t_coin(root){
-root.innerHTML=`
-<div class="box" style="text-align:center;padding:26px 14px">
-<div id="coin" style="width:112px;height:112px;margin:0 auto;border-radius:50%;background:linear-gradient(160deg,#F8DC8A,#E0A93B);
-display:grid;place-items:center;color:#7A5310;font-size:32px;font-weight:700;
-box-shadow:inset 0 0 0 7px rgba(255,255,255,.4),0 8px 18px rgba(180,130,40,.25);transition:transform .55s ease">正</div>
-<div id="cocr" style="margin-top:16px;font-size:14.5px;color:var(--sub)">点「抛一次」看看天意</div>
-</div>
-<div class="row">
-<button class="btn" id="cflip">抛一次</button>
-<button class="btn ghost" id="creset">清零</button>
-</div>
-<div class="box" id="costats"></div>
-<p class="hint">纠结吃什么、谁去取快递、要不要出门，交给硬币。结果统计只在本机内存里。</p>`;
-let m=0, f=0, rot=0, busy=false;
-function stats(){
-const t=m+f;
-$('#costats',root).innerHTML=`<div class="kv"><span>正面</span><b>${m} 次</b></div>
-<div class="kv"><span>反面</span><b>${f} 次</b></div>
-<div class="kv"><span>总次数</span><b>${t} 次${t?('（正 '+(m/t*100).toFixed(0)+'%）'):''}</b></div>`;
-}
-$('#cflip',root).onclick=()=>{
-if(busy) return; busy=true;
-const coin=$('#coin',root), res=Math.random()<.5;
-rot+=1440+Math.floor(Math.random()*360);
-coin.style.transform=`rotateY(${rot}deg) scale(.94)`;
-$('#cocr',root).textContent='翻转中…';
-setTimeout(()=>{
-coin.textContent=res?'正':'反';
-coin.style.transform=`rotateY(${rot}deg)`;
-res?m++:f++;
-$('#cocr',root).textContent=res?'正面朝上':'反面朝上';
-stats(); busy=false;
-},560);
-};
-$('#creset',root).onclick=()=>{ m=0; f=0; $('#cocr',root).textContent='已清零'; stats(); };
-stats();
-}
+
 function t_names(root){
 root.innerHTML=`
 <div class="box">
@@ -11739,15 +11615,7 @@ listTool(root,{ph:'搜索代号',rows:[
 ['API','美国石油学会'],['JIS','日本工业标准'],['DIN','德国标准'],['BS','英国标准']
 ],note:'图纸和合同里出现代号时，可据此判断标准体系。'});
 }
-function t_pipesize(root){
-listTool(root,{ph:'搜索管径',rows:[
-['DN15','4 分 · 外径约 21.3 mm'],['DN20','6 分 · 外径约 26.9 mm'],['DN25','1 寸 · 外径约 33.7 mm'],
-['DN32','1.25 寸 · 外径约 42.4 mm'],['DN40','1.5 寸 · 外径约 48.3 mm'],['DN50','2 寸 · 外径约 60.3 mm'],
-['DN65','2.5 寸 · 外径约 76.1 mm'],['DN80','3 寸 · 外径约 88.9 mm'],['DN100','4 寸 · 外径约 114.3 mm'],
-['DN125','5 寸 · 外径约 139.7 mm'],['DN150','6 寸 · 外径约 168.3 mm'],['DN200','8 寸 · 外径约 219.1 mm'],
-['PPR 20','4 分 · 外径 20 mm'],['PPR 25','6 分 · 外径 25 mm'],['PPR 32','1 寸 · 外径 32 mm']
-],note:'DN 是公称直径，不等于实际外径；买管件认准 DN 与压力等级。'});
-}
+
 function t_json2ts(root){
 root.innerHTML=`
 <div class="box">
@@ -13247,14 +13115,7 @@ if(v.m==='in'){ const net=a/(1+r), tax=a-net; return [['不含税金额',net.toF
 const tax=a*r, total=a+tax; return [['税额',tax.toFixed(2)+' 元'],['含税金额',total.toFixed(2)+' 元'],['税率',(r*100).toFixed(1)+' %']];
 },note:'增值税价税分离，常见税率 13%/9%/6%/3%。'});
 }
-function t_overtime(root){
-calcTool(root,{fields:[['b','月基本工资（元）',8000],['h','本月加班小时',20],['k','加班类型',['w','工作日 1.5 倍','r','休息日 2 倍','f','节假日 3 倍']],['d','月计薪天数',21.75,0.25]],run:v=>{
-const hourly=+v.b/(v.d*8);
-const mult=v.k==='w'?1.5:v.k==='r'?2:3;
-const pay=hourly*mult*(+v.h);
-return [['小时工资',hourly.toFixed(2)+' 元/小时'],['加班倍数',mult+' 倍'],['加班费',pay.toFixed(2)+' 元'],['应发合计',(pay + +v.b).toFixed(2)+' 元']];
-},note:'按劳动法常见倍数估算，实际以公司制度为准。'});
-}
+
 function t_areaconv(root){
 calcTool(root,{fields:[['a','建筑面积（㎡）',100],['p','公摊率（%）',20,0.5]],run:v=>{
 const a=+v.a, p=+v.p/100;
@@ -13543,30 +13404,7 @@ checklistTool(root,{key:'reading',ph:'书名 / 今天读的章节',note:'记录�
 function t_water_log(root){
 checklistTool(root,{key:'water',ph:'加一杯（或写时间）',note:'一天 8 杯为目标，勾完就达标。',items:['第 1 杯','第 2 杯','第 3 杯','第 4 杯','第 5 杯','第 6 杯','第 7 杯','第 8 杯']});
 }
-function t_scoreboard(root){
-root.innerHTML=`
-<div class="box">
-<div class="row"><input id="sbName" placeholder="选手名字"><button class="btn" id="sbAdd" style="flex:0 0 72px">加入</button></div>
-<div id="sbList" class="mt12"></div>
-<button class="btn ghost block" id="sbReset" style="margin-top:12px">清零</button>
-</div>
-<p class="hint">打牌、桌游、家庭比赛记分用，加减 1 分即可。</p>`;
-let players=[{n:'甲',s:0},{n:'乙',s:0}];
-function render(){
-$('#sbList',root).innerHTML=players.map((p,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F3F7">
-<span style="flex:1;font-size:14px">${p.n}</span>
-<b style="font-size:20px;min-width:42px;text-align:right">${p.s}</b>
-<button class="btn ghost" data-sbd="-1" data-i="${i}" style="width:40px;height:34px;padding:0">-</button>
-<button class="btn" data-sbd="1" data-i="${i}" style="width:40px;height:34px;padding:0">+</button></div>`).join('');
-}
-root.addEventListener('click',e=>{
-const b=e.target.closest('[data-sbd]'); if(!b) return;
-players[+b.dataset.i].s+=+b.dataset.sbd; render();
-});
-$('#sbAdd',root).onclick=()=>{ const v=$('#sbName',root).value.trim(); if(!v) return; players.push({n:v,s:0}); $('#sbName',root).value=''; render(); };
-$('#sbReset',root).onclick=()=>{ players.forEach(p=>p.s=0); render(); };
-render();
-}
+
 function t_vote_box(root){
 root.innerHTML=`
 <div class="box">
@@ -13814,11 +13652,7 @@ listTool(root,{ph:'AQI / 等级',note:'空气质量指数分级与建议。',row
 ]});
 }
 
-function t_currency(root){
-listTool(root,{ph:'货币 / 符号',note:'常见货币符号与代码，只做识别用。',rows:[
-['人民币','¥ / CNY'],['美元','$ / USD'],['欧元','€ / EUR'],['英镑','£ / GBP'],['日元','¥ / JPY'],['韩元','₩ / KRW'],['港币','HK$ / HKD'],['新台币','NT$ / TWD'],['澳元','A$ / AUD'],['加元','C$ / CAD'],['瑞士法郎','CHF'],['卢布','₽ / RUB'],['印度卢比','₹ / INR'],['泰铢','฿ / THB'],['新加坡元','S$ / SGD'],['越南盾','₫ / VND']
-]});
-}
+
 function t_intlcode(root){
 listTool(root,{ph:'国家 / 区号',note:'国际电话区号，拨号前可核对。',rows:[
 ['中国','+86'],['中国香港','+852'],['中国澳门','+853'],['中国台湾','+886'],['美国/加拿大','+1'],['英国','+44'],['法国','+33'],['德国','+49'],['俄罗斯','+7'],['日本','+81'],['韩国','+82'],['新加坡','+65'],['马来西亚','+60'],['泰国','+66'],['越南','+84'],['印度','+91'],['澳大利亚','+61'],['新西兰','+64'],['巴西','+55'],['意大利','+39'],['西班牙','+34'],['阿联酋','+971']
@@ -17230,9 +17064,10 @@ const KEYS=['xy_fav','xy_recent','xy_toolrank','xy_bigfav','xy_biguse','xy_bighi
 expB.addEventListener('click',function(){
 const data={};
 KEYS.forEach(function(k){ try{ const v=localStorage.getItem(k); if(v) data[k]=v; }catch(e){} });
+try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||KEYS.indexOf(k)>=0) continue; if(!/^(xy_|tb_|pb_|ct_)/.test(k)) continue; const v=localStorage.getItem(k); if(v && v.length<200000 && v.indexOf('<script')<0) data[k]=v; } }catch(e){}
 const blob=new Blob([JSON.stringify({app:'xiaoyutool',v:1,data:data},null,2)],{type:'application/json'});
 const a=document.createElement('a');
-a.href=URL.createObjectURL(blob); a.download='小羽工具箱-收藏.json'; a.click();
+a.href=URL.createObjectURL(blob); a.download='小羽工具箱-设置备份.json'; a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); },3000);
 toast('已导出设置');
 });
@@ -17260,7 +17095,7 @@ const SAN={
  mapObj:function(v){ const o=JSON.parse(v); if(!o||typeof o!=='object'||Array.isArray(o)) return null; const r={}; Object.keys(o).forEach(function(k){ if(typeof k==='string'&&k.length<200&&o[k]) r[k]=1; }); return JSON.stringify(r); }
 };
 let n=0, skip=0;
-Object.keys(d).forEach(function(k){ if(KEYS.indexOf(k)<0) return; const h=SAN[k]; let val=null; try{ val=h?h(d[k]):null; }catch(e){ val=null; } if(val===null){ skip++; return; } try{ lsw(k,val); n++; }catch(e){ skip++; } });
+Object.keys(d).forEach(function(k){ const isX=KEYS.indexOf(k)>=0, isE=/^(xy_|tb_|pb_|ct_)/.test(k); if(!isX && !isE) return; const h=SAN[k]; let val=null; if(h){ try{ val=h(d[k]); }catch(err){ val=null; } } else { val=(typeof d[k]==='string' && d[k].length<200000 && d[k].indexOf('<script')<0)?d[k]:null; } if(val===null){ skip++; return; } try{ lsw(k,val); n++; }catch(err){ skip++; } });
 if(!n){ toast('这个文件里没有可用设置'); return; }
 if(skip) toast('已导入 '+n+' 项，跳过 '+skip+' 项无效数据'); else toast('已导入，正在刷新');
 toast('已导入，正在刷新');
