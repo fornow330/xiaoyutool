@@ -2202,7 +2202,7 @@ out:[['截面积（㎡）','Math.PI*Math.pow(d/1000,2)/4'],['容积（L）','Mat
 note:'用于估算管道注水量与打压用水。'},
 {id:'bd_tile_loss',n:'瓷砖损耗与箱数',c:'build',ic:'grid',t:'calc',
 fields:[['area','铺贴面积（㎡）',30],['w','砖长（mm）',800,10],['h','砖宽（mm）',800,10],['loss','损耗率（%）',8,1]],
-out:[['单片面积（㎡）','w/1000*h/1000'],['理论片数','Math.ceil(area/(w/1000*h/1000))'],['含损耗片数','Math.ceil(area/(w/1000*h/1000)*(1+loss/100))'],['建议按箱买','每箱片数按商品页换算']],
+out:[['单片面积（㎡）','w/1000*h/1000'],['理论片数','Math.ceil(area/(w/1000*h/1000))'],['含损耗片数','Math.ceil(area/(w/1000*h/1000)*(1+loss/100))'],['建议按箱买',"'每箱片数按商品页换算'"]],
 note:'斜铺、拼花损耗更大，通常 8%–12%。'},
 {id:'bd_check',n:'施工验收清单',c:'build',ic:'check',t:'check',
 items:['核对图纸与现场尺寸','检查基层平整度与空鼓','水电管线打压与走向拍照','防水闭水试验 24 小时','瓷砖空鼓率抽检','墙面垂直度与阴阳角','门窗开启与密封','排水坡度与地漏通畅','成品保护是否到位','隐蔽工程拍照归档'],
@@ -2913,7 +2913,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=548';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -9776,7 +9776,7 @@ const v={};
 let neg='', big='';
 opt.fields.forEach(f=>{ const el=$('#cf_'+f[0],root); if(!el) return; v[f[0]] = el.tagName==='SELECT' ? el.value : (+el.value||0);
 if(el.tagName!=='SELECT'&&v[f[0]]<0&&!/(温度|温差|盈亏|涨跌|差额|变化|增减|偏差|调整|增长率|增长率)/.test(f[1])&&(/[（(]/.test(f[1])||/(面积|长度|宽度|高度|厚度|数量|人数|房间数|天数|次数|体积|方量|容量|重量|功率|金额|本金|预算|租金|工资|距离|时长|存期)/.test(f[1]))) neg=f[1];
-if(el.tagName!=='SELECT'&&!/(金额|本金|贷款)/.test(f[1])){ const lim=/(元|万元)/.test(f[1])?1e8:1e6; if(v[f[0]]>lim&&(/[（(](个|片|块|人|天|年|次|小时|分钟|秒|桶|包|卷|箱|间|台|层|级|㎡|米|kg|升|L|W|度|元)/.test(f[1])||/(数量|人数|房间数|天数|次数|小时|科目数|时长|面积|体积|容量|重量|个数)/.test(f[1]))) big=f[1]; } });
+if(el.tagName!=='SELECT'&&!/(金额|本金|贷款)/.test(f[1])){ const lim=/(元|万元)/.test(f[1])?1e12:1e10; if(v[f[0]]>lim&&(/[（(](个|片|块|人|天|年|次|小时|分钟|秒|桶|包|卷|箱|间|台|层|级|㎡|米|kg|升|L|W|度|元)/.test(f[1])||/(数量|人数|房间数|天数|次数|小时|科目数|时长|面积|体积|容量|重量|个数)/.test(f[1]))) big=f[1]; } });
 let rows=[];
 if(neg) rows=[['提示','「'+neg+'」不能为负数']];
 else if(big) rows=[['提示','「'+big+'」数值过大，请检查单位']];
