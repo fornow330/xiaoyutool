@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.44">
+<meta name="xyver" content="5.45">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.44</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.45</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -1530,7 +1530,7 @@ const img=new Image(); img.crossOrigin='anonymous'; img.onload=()=>res(img); img
 let curCat='all', curQuery='';
 const RCKEY='xy_recent';
 function getRecent(){ try{ const v=JSON.parse(localStorage.getItem(RCKEY)||'[]'); return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]; }catch(e){ return []; } }
-function pushRecent(id){ try{ const a=getRecent().filter(x=>x!==id); a.unshift(id); localStorage.setItem(RCKEY, JSON.stringify(a.slice(0,8))); RECENT_IDS=new Set(a.slice(0,8)); }catch(e){} }
+function pushRecent(id){ try{ const a=getRecent().filter(x=>x!==id); a.unshift(id); lsw(RCKEY, JSON.stringify(a.slice(0,8))); RECENT_IDS=new Set(a.slice(0,8)); }catch(e){} }
 const RANKKEY='xy_toolrank';
 let RANKC=null;
 function getRank(){ if(RANKC) return RANKC; try{ const v=JSON.parse(localStorage.getItem(RANKKEY)||'{}'); RANKC=(v&&typeof v==='object'&&!Array.isArray(v))?v:{}; }catch(e){ RANKC={}; } return RANKC; }
@@ -1538,7 +1538,7 @@ function pushRank(id){
 try{
 const r=getRank();
 r[id]=(r[id]||0)+1;
-localStorage.setItem(RANKKEY, JSON.stringify(r));
+lsw(RANKKEY, JSON.stringify(r));
 renderRank();
 }catch(e){}
 }
@@ -1565,7 +1565,7 @@ box.innerHTML='<span class="rlbl">'+L('最近','Recent')+'</span>'+mt+mh;
 const FVKEY='xy_fav';
 let FAVC=null;
 function getFav(){ if(FAVC) return FAVC; try{ FAVC=new Set(JSON.parse(localStorage.getItem(FVKEY)||'[]')); }catch(e){ FAVC=new Set(); } return FAVC; }
-function setFav(set){ FAVC=set; try{ localStorage.setItem(FVKEY, JSON.stringify([...set])); }catch(e){} }
+function setFav(set){ FAVC=set; try{ lsw(FVKEY, JSON.stringify([...set])); }catch(e){} }
 function toggleFav(id){
 const f=getFav();
 if(f.has(id)){ f.delete(id); toast('已取消收藏'); } else { f.add(id); toast('已收藏，首页置顶'); }
@@ -1873,11 +1873,15 @@ groups.forEach(function(g){
 });
 });
 }
+let __tvScope=false; const __toolTimers=new Set();
+(function(){ const si=window.setInterval; window.setInterval=function(){ const id=si.apply(window,arguments); if(__tvScope) __toolTimers.add(id); return id; }; const ci=window.clearInterval; window.clearInterval=function(id){ __toolTimers.delete(id); return ci.apply(window,arguments); }; })();
+function __toolTimerFlush(){ __toolTimers.forEach(function(id){ try{ clearInterval(id); }catch(e){} }); __toolTimers.clear(); }
 function openTool(id){
 const t = TOOLS.find(x=>x.id===id); if(!t) return;
 try{ window.__listScroll=window.scrollY; currentToolId=id; prevCur=-1; }catch(e){}
 let body = $('#sheetBody');
 if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
+__toolTimerFlush(); __tvScope=true;
 const fresh = body.cloneNode(false);
 body.replaceWith(fresh); body = fresh;
 $('#sheet') && $('#sheet').classList.add('open');
@@ -1925,6 +1929,7 @@ const sheet=$('#sheet'); sheet.classList.remove('open'); sheet.setAttribute('ari
 try{ if(LASTFOCUS && LASTFOCUS.focus) LASTFOCUS.focus({preventScroll:true}); LASTFOCUS=null; }catch(e){}
 try{ if(location.hash.indexOf('tool=')>=0) history.replaceState(null,'',location.pathname+location.search); }catch(e){}
 if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
+__toolTimerFlush(); __tvScope=false;
 const b=$('#sheetBody'); if(b){ const f=b.cloneNode(false); b.replaceWith(f); }
 try{ if(window.__listScroll!=null) window.scrollTo(0, window.__listScroll); }catch(e){}
 }
@@ -2355,7 +2360,8 @@ if(p==='raw') return commaNum(String(+r.toPrecision(12)));
 return commaNum(extNum(r));
 }
 function lsGet(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } }
-function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function lsw(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsSet(k,v){ try{ lsw(k,JSON.stringify(v)); }catch(e){} }
 function bigRender(root, bd){
 const all=[];
 bd.groups.forEach(function(g){ g.m.forEach(function(m){ all.push({g:g.g, m:m, key:bd.k+'|'+g.g+'|'+m.n}); }); });
@@ -2883,9 +2889,9 @@ if(e.target.tagName==='INPUT'){ setTimeout(function(){ try{ e.target.scrollIntoV
 document.addEventListener('keydown',onKey);
 if(document.getElementById('bigBatchIn')) root.querySelector('#bigBatchIn').addEventListener('keydown',function(e){ if(e.key==='/'||e.key==='／') e.stopPropagation(); });
 const PC=root.querySelector('#bigPrec');
-if(PC){ PC.value=bigPrec(); PC.addEventListener('change',function(){ try{ localStorage.setItem(BIGPREC, PC.value); }catch(e){} run(); }); }
+if(PC){ PC.value=bigPrec(); PC.addEventListener('change',function(){ try{ lsw(BIGPREC, PC.value); }catch(e){} run(); }); }
 const CM=root.querySelector('#bigComma');
-if(CM){ CM.checked=bigComma(); CM.addEventListener('change',function(){ try{ localStorage.setItem('xy_bigcomma', CM.checked?'1':'0'); }catch(e){} run(); }); }
+if(CM){ CM.checked=bigComma(); CM.addEventListener('change',function(){ try{ lsw('xy_bigcomma', CM.checked?'1':'0'); }catch(e){} run(); }); }
 if(window.__bigQ){ Q.value=window.__bigQ; window.__bigQ=null; }
 chips(); filt();
 if(window.__bigHist){
@@ -3040,7 +3046,7 @@ const b=$('#themebtn');
 if(b) b.addEventListener('click',function(){
 const next = themeMode==='auto' ? 'light' : (themeMode==='light' ? 'dark' : 'auto');
 themeMode=next;
-try{ if(next==='auto') localStorage.removeItem('xy_theme'); else localStorage.setItem('xy_theme',next); }catch(e){}
+try{ if(next==='auto') localStorage.removeItem('xy_theme'); else lsw('xy_theme',next); }catch(e){}
 applyTheme();
 toast(next==='auto'?L('跟随系统','Auto (system)'):(next==='dark'?L('已切换到深色','Dark mode'):L('已切换到浅色','Light mode')));
 });
@@ -3052,7 +3058,7 @@ toast(next==='auto'?L('跟随系统','Auto (system)'):(next==='dark'?L('已切�
   if(dn) dn.addEventListener('click',function(){
     const on=document.documentElement.dataset.density==='compact';
     if(on){ delete document.documentElement.dataset.density; } else { document.documentElement.dataset.density='compact'; }
-    try{ localStorage.setItem('xy_density', on?'':'compact'); }catch(e){}
+    try{ lsw('xy_density', on?'':'compact'); }catch(e){}
     toast(on?L('标准密度','Standard density'):L('紧凑密度','Compact density'));
   });
 })();
@@ -3061,7 +3067,7 @@ toast(next==='auto'?L('跟随系统','Auto (system)'):(next==='dark'?L('已切�
   if(lb){
     lb.textContent = LANG==='en' ? '中' : 'EN';
     lb.addEventListener('click', function(){
-      try{ localStorage.setItem('xy_lang', LANG==='en'?'zh':'en'); }catch(e){}
+      try{ lsw('xy_lang', LANG==='en'?'zh':'en'); }catch(e){}
       location.reload();
     });
   }
@@ -3075,7 +3081,7 @@ toast(next==='auto'?L('跟随系统','Auto (system)'):(next==='dark'?L('已切�
     const cur=document.documentElement.dataset.fs||'';
     const nx=order[(order.indexOf(cur)+1)%order.length];
     if(nx) document.documentElement.dataset.fs=nx; else delete document.documentElement.dataset.fs;
-    try{ localStorage.setItem('xy_fs', nx||''); }catch(e){}
+    try{ lsw('xy_fs', nx||''); }catch(e){}
     toast(FS[nx]);
   });
 })();
@@ -3205,7 +3211,7 @@ window.addEventListener('beforeinstallprompt',function(e){
     const cur=document.querySelector('meta[name="xyver"]').content;
     const last=localStorage.getItem('xy_seen_ver');
     if(last && last!==cur){ toast(L('已更新到 v'+cur,'Updated to v'+cur)); }
-    localStorage.setItem('xy_seen_ver',cur);
+    lsw('xy_seen_ver',cur);
   }catch(e){}
 })();
 (function(){ const b=$('#boot'); if(b){ requestAnimationFrame(function(){ b.classList.add('hide'); setTimeout(function(){ b.remove(); }, 320); }); } })();
@@ -3218,7 +3224,7 @@ window.addEventListener('beforeinstallprompt',function(e){
     const main=$('#list');
     main.parentNode.insertBefore(bar, main);
     bar.querySelector('#guideOk').addEventListener('click',function(){
-      localStorage.setItem('xy_guide','1'); bar.remove();
+      lsw('xy_guide','1'); bar.remove();
     });
   }catch(e){}
 })();
@@ -5056,7 +5062,7 @@ function tick(){
 left = Math.max(0, Math.round((endAt-Date.now())/1000));
 paint();
 if(left<=0){ stop(); sEl.textContent='已完成'; beep();
-if(!isBreak){ done++; localStorage.setItem('pb_done',done); $('#pcount',root).textContent=done+' 个番茄'; }
+if(!isBreak){ done++; lsw('pb_done',done); $('#pcount',root).textContent=done+' 个番茄'; }
 toast(isBreak?'休息结束，继续专注':'专注完成，休息一下');
 }
 }
@@ -5390,7 +5396,7 @@ root.innerHTML=`
 const el=$('#cv',root);
 function paint(){
 el.textContent=val;
-localStorage.setItem('ct_val', val);
+lsw('ct_val', val);
 const t=parseFloat($('#target',root).value);
 $('#gap',root).textContent = isFinite(t) ? Math.abs(t-val)+(t>val?' 还差':' 超出') : '--';
 }
@@ -6179,7 +6185,7 @@ root.innerHTML=`
 </div>
 <p class="hint">数据存在本机浏览器，清空浏览器缓存会丢失。适合出门清单、采购清单、临时待办。</p>
 </div>`;
-function save(){ localStorage.setItem('tb_todo', JSON.stringify(items)); }
+function save(){ lsw('tb_todo', JSON.stringify(items)); }
 function render(){
 $('#tlist',root).innerHTML = items.length ? items.map((it,i)=>`
 <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)">
@@ -7596,12 +7602,12 @@ $('#nst',root).textContent=ta.value.length+' 字 · 已自动保存到本机';
 }
 ta.addEventListener('input',()=>{
 clearTimeout(timer);
-timer=setTimeout(()=>{ localStorage.setItem('tb_note',ta.value); info(); },400);
+timer=setTimeout(()=>{ lsw('tb_note',ta.value); info(); },400);
 $('#nst',root).textContent=ta.value.length+' 字 · 保存中…';
 });
 $('#ncopy',root).onclick=()=>copyText(ta.value);
 $('#ndl',root).onclick=()=>{ if(!ta.value) return toast('先写点内容'); download(new Blob([ta.value],{type:'text/plain;charset=utf-8'}),'便签_'+Date.now()+'.txt'); toast('已导出'); };
-$('#nclr',root).onclick=()=>{ ta.value=''; localStorage.setItem('tb_note',''); info(); };
+$('#nclr',root).onclick=()=>{ ta.value=''; lsw('tb_note',''); info(); };
 info();
 }
 function t_wheel(root){
@@ -7825,7 +7831,7 @@ root.innerHTML=`
 <div class="box" id="llist"></div>
 <div class="box"><button class="btn ghost block" id="lclear">清空记录</button>
 <p class="hint">只存在本机浏览器。适合记几天的零花，不适合当正式账本。</p></div>`;
-function save(){ localStorage.setItem('tb_ledger',JSON.stringify(items)); }
+function save(){ lsw('tb_ledger',JSON.stringify(items)); }
 function money(n){ return '¥'+n.toLocaleString(undefined,{maximumFractionDigits:2}); }
 function render(){
 const inc=items.filter(x=>x.t==='in').reduce((a,b)=>a+b.a,0);
@@ -7867,7 +7873,7 @@ root.innerHTML=`
 <div class="box"><button class="btn ghost block" id="hclear">清空全部</button>
 <p class="hint">今天是 ${new Date().toLocaleDateString()}。点格子打卡，连续天数会累计；数据只在本机。</p></div>`;
 function key(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function save(){ localStorage.setItem('tb_habit',JSON.stringify(data)); }
+function save(){ lsw('tb_habit',JSON.stringify(data)); }
 function streak(h){
 let n=0, d=new Date();
 while(true){
@@ -10014,7 +10020,8 @@ root.innerHTML=`
 </div>
 <div class="box"><p class="lbl">浏览器</p><div class="out" id="niUA" style="min-height:50px;font-size:12.5px;word-break:break-all">${navigator.userAgent}</div></div>`;
 const t0=Date.now();
-setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); const el=$('#niUp',root); if(el) el.textContent=Math.floor(s/60)+' 分 '+(s%60)+' 秒'; },1000);
+const niTimer=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); const el=$('#niUp',root); if(el&&el.isConnected) el.textContent=Math.floor(s/60)+' 分 '+(s%60)+' 秒'; },1000);
+return function(){ clearInterval(niTimer); };
 }
 function t_multitouch(root){
 root.innerHTML=`
@@ -10234,7 +10241,7 @@ else toast('设备不支持震动');
 }
 function t_feats(root){
 const feats=[
-['localStorage',()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}}],
+['localStorage',()=>{try{lsw('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}}],
 ['摄像头 mediaDevices',()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)],
 ['定位 geolocation',()=>!!navigator.geolocation],
 ['震动 vibrate',()=>!!navigator.vibrate],
@@ -11325,7 +11332,7 @@ root.innerHTML=`
 <p class="hint">清单存在本机，关掉页面也在。</p>`;
 let items=[];
 try{ items=JSON.parse(localStorage.getItem('xy_shopping')||'[]'); }catch(e){}
-function save(){ try{ localStorage.setItem('xy_shopping', JSON.stringify(items)); }catch(e){} }
+function save(){ try{ lsw('xy_shopping', JSON.stringify(items)); }catch(e){} }
 function render(){
 $('#shList',root).innerHTML=items.length?items.map((it,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1F3F7">
 <input type="checkbox" data-i="${i}" ${it.done?'checked':''} style="width:22px;height:22px">
@@ -11370,7 +11377,7 @@ root.innerHTML=`
 <p class="hint">自动计算距今多少天、还有多少天到下一次。</p>`;
 let list=[];
 try{ list=JSON.parse(localStorage.getItem('xy_anniv')||'[]'); }catch(e){}
-function save(){ try{ localStorage.setItem('xy_anniv', JSON.stringify(list)); }catch(e){} }
+function save(){ try{ lsw('xy_anniv', JSON.stringify(list)); }catch(e){} }
 function render(){
 const today=new Date(); today.setHours(0,0,0,0);
 $('#anList',root).innerHTML=list.length?list.map((it,i)=>{
@@ -11442,7 +11449,7 @@ root.querySelectorAll('[data-rq]').forEach(el=>el.value=saved[el.dataset.rq]||''
 }catch(e){}
 $('#rvSave',root).onclick=()=>{
 const data={}; root.querySelectorAll('[data-rq]').forEach(el=>data[el.dataset.rq]=el.value);
-try{ localStorage.setItem('xy_review', JSON.stringify(data)); toast('已保存'); }catch(e){ toast('保存失败'); }
+try{ lsw('xy_review', JSON.stringify(data)); toast('已保存'); }catch(e){ toast('保存失败'); }
 };
 }
 function t_weekly(root){
@@ -12126,7 +12133,7 @@ root.innerHTML=`
 const key='xy_ck_'+opt.key;
 let items=[];
 try{ items=JSON.parse(localStorage.getItem(key)||'null') || (opt.items||[]).map(t=>({t,done:false})); }catch(e){ items=(opt.items||[]).map(t=>({t,done:false})); }
-function save(){ try{ localStorage.setItem(key, JSON.stringify(items)); }catch(e){} }
+function save(){ try{ lsw(key, JSON.stringify(items)); }catch(e){} }
 function render(){
 $('#ckList',root).innerHTML=items.length?items.map((it,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F1F3F7">
 <input type="checkbox" data-ck="${i}" ${it.done?'checked':''} style="width:22px;height:22px">
@@ -12308,7 +12315,7 @@ root.innerHTML=`
 <div class="box">
 <div class="seg" id="cbMode"><button class="on" data-v="solid">纯色全屏</button><button data-v="bars">彩条</button></div>
 <div id="cbColors" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">
-${bars.map(c=>`<button data-c="${c}" style="height:44px;border-radius:8px;border:1px solid var(--line);background:${c}"></button>`).join('')}
+${bars.map((c,i)=>`<button data-c="${c}" aria-label="色块 ${i+1}（${c}）" title="${c}" style="height:44px;border-radius:8px;border:1px solid var(--line);background:${c}"></button>`).join('')}
 </div>
 </div>
 <p class="hint">贴屏幕看亮点、暗点、漏光；纯色画面全屏后更容易发现坏点。</p>`;
@@ -12850,28 +12857,8 @@ ctx.fillRect(x,y,step/2,step/2);
 }
 }});
 }
-function t_channel(root){
-imgFilterTool(root,{name:'单通道',ctl:{label:'通道 (0红 1绿 2蓝)',min:0,max:2,def:0},draw:(ctx,img,w,h,v)=>{
-ctx.drawImage(img,0,0,w,h);
-const d=ctx.getImageData(0,0,w,h), p=d.data;
-for(let i=0;i<p.length;i+=4){
-if(v!==0) p[i]=0;
-if(v!==1) p[i+1]=0;
-if(v!==2) p[i+2]=0;
-}
-ctx.putImageData(d,0,0);
-},hint:'单独查看红/绿/蓝通道，排查偏色。'});
-}
-function t_motion(root){
-imgFilterTool(root,{name:'动感模糊',ctl:{label:'强度',min:2,max:30,def:10},draw:(ctx,img,w,h,v)=>{
-ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
-ctx.globalAlpha=1/v;
-for(let i=0;i<v;i++){
-ctx.drawImage(img, i*1.2, 0, w, h);
-}
-ctx.globalAlpha=1;
-},hint:'水平拖影，做速度感效果。'});
-}
+
+
 function t_levels(root){
 imgFilterTool(root,{name:'色阶',ctl:{label:'伽马 (10-30)',min:10,max:30,def:18},draw:(ctx,img,w,h,v)=>{
 ctx.drawImage(img,0,0,w,h);
@@ -13762,8 +13749,8 @@ root.innerHTML=`
 let n=0;
 try{ n=+(localStorage.getItem('xy_pomo')||0); }catch(e){}
 function render(){ $('#plV',root).textContent=n+' 个番茄'; $('#plMin',root).textContent=(n*25)+' 分钟'; }
-$('#plAdd',root).onclick=()=>{ n++; try{localStorage.setItem('xy_pomo',n);}catch(e){} render(); toast('第 '+n+' 个'); };
-$('#plClr',root).onclick=()=>{ n=0; try{localStorage.setItem('xy_pomo',0);}catch(e){} render(); };
+$('#plAdd',root).onclick=()=>{ n++; try{lsw('xy_pomo',n);}catch(e){} render(); toast('第 '+n+' 个'); };
+$('#plClr',root).onclick=()=>{ n=0; try{lsw('xy_pomo',0);}catch(e){} render(); };
 render();
 }
 function t_festival(root){
@@ -13803,7 +13790,7 @@ listTool(root,{ph:'天气 / 符号',note:'手机天气里常见状态的含义�
 }
 function t_typhoon(root){
 listTool(root,{ph:'等级 / 风速',note:'西北太平洋热带气旋分级。',rows:[
-['热带低压','10.8–17.1 m/s，6–7 级'],['热带风暴','17.2–24.4 m/s，8–9 级'],['强热带风暴','24.5–32.6 m/s，10–11 级'],['台风','32.7–41.4 m/s，12–13 级'],['强台风','41.5–50.9 m/s，14–15 级'],['超强台风','≥51.0 m/s，16 级以上']
+['热带低压','10.8–17.1 m/s，6–7 级'],['热带风暴','17.2–24.4 m/s，8–9 级'],['强热带风暴','24.5–32.6 m/s，10–11 级'],['台风','32.7–41.4 m/s，12–13 级'],['强台风','41.5–50.9 m/s，14–15 级'],['超强台风','≥51.0 m/s，16 级以上'],['来临前','收阳台物品，加固门窗'],['窗户','贴胶带防碎，远离窗边'],['外出','远离大树、广告牌、围墙'],['停电','备手电与充电宝'],['积水','勿涉水，防井盖缺失']
 ]});
 }
 function t_windscale(root){
@@ -13826,11 +13813,7 @@ listTool(root,{ph:'AQI / 等级',note:'空气质量指数分级与建议。',row
 ['0–50 优','空气清新，适合户外'],['51–100 良','可正常活动'],['101–150 轻度污染','敏感人群减少户外'],['151–200 中度污染','减少户外运动，戴口罩'],['201–300 重度污染','尽量待在室内，关窗'],['300+ 严重污染','避免外出，使用净化器']
 ]});
 }
-function t_noise(root){
-listTool(root,{ph:'分贝 / 场景',note:'常见噪声参考值与影响。',rows:[
-['0–20 dB','安静房间，几乎无感'],['30 dB','耳语，图书馆'],['40 dB','冰箱运行声'],['50 dB','正常交谈'],['60 dB','空调或街道背景'],['70 dB','吸尘器，长期影响听力'],['80 dB','马路车流，需控制时长'],['90 dB','电锯，8 小时即伤听力'],['100 dB','地铁进站，立即不适'],['120 dB','飞机起飞，短时可致损伤']
-]});
-}
+
 function t_currency(root){
 listTool(root,{ph:'货币 / 符号',note:'常见货币符号与代码，只做识别用。',rows:[
 ['人民币','¥ / CNY'],['美元','$ / USD'],['欧元','€ / EUR'],['英镑','£ / GBP'],['日元','¥ / JPY'],['韩元','₩ / KRW'],['港币','HK$ / HKD'],['新台币','NT$ / TWD'],['澳元','A$ / AUD'],['加元','C$ / CAD'],['瑞士法郎','CHF'],['卢布','₽ / RUB'],['印度卢比','₹ / INR'],['泰铢','฿ / THB'],['新加坡元','S$ / SGD'],['越南盾','₫ / VND']
@@ -13856,11 +13839,7 @@ listTool(root,{ph:'航司 / 代码',note:'两字代码常见于航班号前缀�
 ['中国国航','CA'],['东方航空','MU'],['南方航空','CZ'],['海南航空','HU'],['厦门航空','MF'],['深圳航空','ZH'],['四川航空','3U'],['山东航空','SC'],['吉祥航空','HO'],['春秋航空','9C'],['国泰航空','CX'],['香港航空','HX'],['澳门航空','NX'],['华信航空','AE'],['全日空','NH'],['日本航空','JL'],['大韩航空','KE'],['新加坡航空','SQ'],['泰国国际','TG'],['阿联酋航空','EK']
 ]});
 }
-function t_express(root){
-listTool(root,{ph:'快递公司',note:'常见快递公司与单号前缀特征。',rows:[
-['顺丰','SF 开头'],['京东物流','JD 开头'],['中通','750 / 778 开头'],['圆通','YT 开头'],['申通','773 / 668 开头'],['韵达','312 / 430 开头'],['极兔','JT 开头'],['邮政 EMS','EA / EB 开头'],['邮政包裹','KA / KB 开头'],['德邦','DP / DPK 开头'],['百世','B 开头'],['天天','TT 开头'],['丰网','SF 后缀'],['菜鸟驿站','面单 8 位取件码']
-]});
-}
+
 function t_bloodtype(root){
 listTool(root,{ph:'父母血型',note:'ABO 血型遗传概率，仅供参考。',rows:[
 ['O + O','子女全为 O 型'],['O + A','O 或 A，各约 50%'],['O + B','O 或 B，各约 50%'],['O + AB','A 或 B，各约 50%'],['A + A','A 或 O，A 约 75%'],['A + B','A、B、AB、O 均可能'],['A + AB','A、B、AB'],['B + B','B 或 O，B 约 75%'],['B + AB','A、B、AB'],['AB + AB','A、B、AB'],['A + O 且孩子 B','血量基因可能来自另一方，需核实']
@@ -14515,7 +14494,8 @@ const rows=[];
 for(let i=4;i<=6;i++){
 const total=i*(+v.c)+(+v.n);
 let bed=wake-total; while(bed<0) bed+=1440;
-rows.push([i+' 个周期就寝',String(Math.floor(bed/60)).padStart(2,'0')+':'+String(Math.round(bed%60)).padStart(2,'0')]);
+const bm=Math.round(bed)%1440;
+rows.push([i+' 个周期就寝',String(Math.floor(bm/60)).padStart(2,'0')+':'+String(bm%60).padStart(2,'0')]);
 }
 return rows;
 },note:'按 90 分钟周期倒推入睡时间，起床更清醒。'});
@@ -15035,7 +15015,7 @@ listTool(root,{ph:'前缀 / 倍数',note:'SI 词头，读图表时常用。',row
 function t_fraction_conv(root){
 convTool(root,{def:'3/8\n0.375\n12.5%',outLabel:'结果',modes:[
 {label:'分数 → 小数',fn:s=>s.split('\n').filter(x=>x.includes('/')).map(x=>{const [a,b]=x.split('/').map(Number);return x+' = '+(a/b).toFixed(4);}).join('\n')},
-{label:'小数 → 分数',fn:s=>s.trim().split(/\s+/).filter(Boolean).map(x=>{const n=+x;const d=100000;const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.round(n*d),d);return x+' ≈ '+Math.round(n*d)/k+'/'+d/k;}).join('\n')},
+{label:'小数 → 分数',fn:s=>s.trim().split(/\s+/).filter(Boolean).map(x=>{const n=+x;if(!isFinite(n))return x+' 无法转换';const neg=n<0,v=Math.abs(n);let h1=1,h0=0,k1=0,k0=1,b=v;for(let i=0;i<24;i++){const a=Math.floor(b),h2=a*h1+h0,k2=a*k1+k0;h0=h1;h1=h2;k0=k1;k1=k2;if(k1>1e6)break;if(Math.abs(v-h1/k1)<1e-9)break;if(k1<=1000&&Math.abs(v-h1/k1)<5e-4)break;const f=b-a;if(f<1e-12)break;b=1/f;}return x+' ≈ '+(neg?'-':'')+h1+'/'+k1;}).join('\n')},
 {label:'百分比互换',fn:s=>s.split('\n').filter(Boolean).map(x=>x.includes('%')?x+' = '+(parseFloat(x)/100):x+' = '+(+x*100).toFixed(2)+'%').join('\n')}
 ],note:'分数、小数、百分比三者互转。'});
 }
@@ -15574,11 +15554,7 @@ listTool(root,{ph:'场景 / 做法',note:'洪水最危险的是急流与暗井�
 ['预警','提前转移，别等水到门口'],['涉水','水深过膝不涉，用棍探路'],['车辆','熄火勿重启，弃车逃生'],['被困高处','打 110/119，报告位置'],['断电','进水前拉总闸'],['卫生','洪水后消毒，勿饮自来水']
 ]});
 }
-function t_typhoon(root){
-listTool(root,{ph:'阶段 / 做法',note:'台风天减少外出。',rows:[
-['来临前','收阳台物品，加固门窗'],['窗户','贴胶带防碎，远离窗边'],['外出','远离大树、广告牌、围墙'],['停电','备手电与充电宝'],['积水','勿涉水，防井盖缺失'],['台风眼','风停不是结束，勿外出']
-]});
-}
+
 function t_lightning(root){
 listTool(root,{ph:'场景 / 做法',note:'雷电时避开高处与水面。',rows:[
 ['户外','远离大树、孤立高物'],['空旷地','双脚并拢蹲下，减少跨步电压'],['室内','拔电器插头，别用有线电话'],['车内','关窗，金属壳可保护'],['水上','立刻上岸'],['有人被雷击','先断电再施救，可做 CPR']
@@ -16905,11 +16881,7 @@ listTool(root,{ph:'月份 / 花',note:'按月对应花（常见说法）。',row
 ['1 月','康乃馨'],['2 月','紫罗兰'],['3 月','水仙'],['4 月','雏菊'],['5 月','铃兰'],['6 月','玫瑰'],['7 月','飞燕草'],['8 月','剑兰'],['9 月','紫菀'],['10 月','金盏花'],['11 月','菊花'],['12 月','水仙/冬青']
 ]});
 }
-function t_zodiac(root){
-listTool(root,{ph:'生肖 / 年份末位',note:'按农历年，此处按公历近似。',rows:[
-['鼠','2020 2024'],['牛','2021 2025'],['虎','2022 2026'],['兔','2023 2027'],['龙','2024 2028'],['蛇','2025 2029'],['马','2026'],['羊','2027'],['猴','2028'],['鸡','2029'],['狗','2030'],['猪','2031']
-]});
-}
+
 function t_constellation(root){
 listTool(root,{ph:'星座 / 日期',note:'星座日期区间。',rows:[
 ['白羊','3.21–4.19'],['金牛','4.20–5.20'],['双子','5.21–6.21'],['巨蟹','6.22–7.22'],['狮子','7.23–8.22'],['处女','8.23–9.22'],['天秤','9.23–10.23'],['天蝎','10.24–11.22'],['射手','11.23–12.21'],['摩羯','12.22–1.19'],['水瓶','1.20–2.18'],['双鱼','2.19–3.20']
@@ -17083,6 +17055,7 @@ $('#soOut',root).innerHTML=a.map((n,i)=>`<div>${i+1}. ${n}</div>`).join('');
 };
 }
 function t_wish_list(root){
+try{ const o=localStorage.getItem('xy_ck_wish'); if(o && !localStorage.getItem('xy_ck_wishlist')) lsw('xy_ck_wishlist',o); }catch(e){}
 checklistTool(root,{key:'wishlist',ph:'想做的事',items:['学会一项新技能','去一次没去过的城市','写完一本笔记','跑一次 10 公里'],note:'年度愿望清单，年底回看完成率。'});
 }
 function t_bucket_100(root){
@@ -17105,9 +17078,7 @@ tmplTool(root,{fields:[['s','主题','周末一个人去江边散步'],['p','平
 function t_video_title(root){
 tmplTool(root,{fields:[['t','内容主题','用手机做 960 个工具'],['a','人群','喜欢折腾的人'],['b','亮点','全离线、无广告']],tpl:`「{t}」我用了一周，{b}，{a}一定要看`,note:'标题公式：对象 + 结果 + 钩子。'});
 }
-function t_names(root){
-randPickTool(root,{items:'林知远\n陈拾光\n苏念\n周叙\n叶清和\n许见微\n沈观澜\n许听白',note:'小说角色名随机抽取。'});
-}
+
 function t_story_start(root){
 randPickTool(root,{items:'那天雨下得很大，他站在门口没有撑伞。\n她第一次见到那只猫，是在凌晨三点的楼道里。\n电话响的时候，桌上那杯茶已经凉了。\n火车过了第三座桥，窗外的灯突然全灭了。',note:'故事开头，随便挑一个续写。'});
 }
@@ -17289,7 +17260,7 @@ const SAN={
  mapObj:function(v){ const o=JSON.parse(v); if(!o||typeof o!=='object'||Array.isArray(o)) return null; const r={}; Object.keys(o).forEach(function(k){ if(typeof k==='string'&&k.length<200&&o[k]) r[k]=1; }); return JSON.stringify(r); }
 };
 let n=0, skip=0;
-Object.keys(d).forEach(function(k){ if(KEYS.indexOf(k)<0) return; const h=SAN[k]; let val=null; try{ val=h?h(d[k]):null; }catch(e){ val=null; } if(val===null){ skip++; return; } try{ localStorage.setItem(k,val); n++; }catch(e){ skip++; } });
+Object.keys(d).forEach(function(k){ if(KEYS.indexOf(k)<0) return; const h=SAN[k]; let val=null; try{ val=h?h(d[k]):null; }catch(e){ val=null; } if(val===null){ skip++; return; } try{ lsw(k,val); n++; }catch(e){ skip++; } });
 if(!n){ toast('这个文件里没有可用设置'); return; }
 if(skip) toast('已导入 '+n+' 项，跳过 '+skip+' 项无效数据'); else toast('已导入，正在刷新');
 toast('已导入，正在刷新');
