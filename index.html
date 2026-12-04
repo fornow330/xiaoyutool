@@ -1103,7 +1103,7 @@ const TOOLS = [
 {id:'gcd_lcm', n:'公约公倍', d:'参数代入直接出结果', c:'study', col:'var(--accent)', ic:'text'},
 {id:'quadratic', n:'二次方程', d:'参数代入直接出结果', c:'study', col:'#7A5AF8', ic:'calc'},
 {id:'sequence', n:'数列求和', d:'参数代入直接出结果', c:'study', col:'#0E9AA7', ic:'timer'},
-{id:'angle_conv', n:'角度弧度', d:'按高差长度算角度', c:'study', col:'#17A673', ic:'mix'},
+{id:'angle_conv', n:'角度单位换算', d:'度/弧度/百分度/圈互换', c:'study', col:'#17A673', ic:'mix'},
 {id:'log_calc', n:'对数计算', d:'常用对数与自然对数', c:'study', col:'var(--accent)', ic:'calc'},
 {id:'power_calc', n:'乘方计算', d:'参数代入直接出结果', c:'study', col:'#7A5AF8', ic:'calc'},
 {id:'rank_percentile', n:'成绩百分位', d:'参数代入直接出结果', c:'study', col:'#0E9AA7', ic:'tally'},
@@ -1132,7 +1132,7 @@ const TOOLS = [
 {id:'ratio_table', n:'画幅比例', d:'按参数算比值', c:'media', col:'var(--accent)', ic:'tally'},
 {id:'lens_equiv', n:'等效焦距', d:'参数代入直接出结果', c:'media', col:'#0E9AA7', ic:'timer'},
 {id:'nd_calc', n:'ND 减光', d:'参数代入直接出结果', c:'media', col:'#E2543B', ic:'calc'},
-{id:'shutter_angle', n:'快门角度', d:'按高差长度算角度', c:'media', col:'#7A5AF8', ic:'wave'},
+{id:'shutter_angle', n:'快门角度', d:'按帧率与快门角度算快门速度', c:'media', col:'#7A5AF8', ic:'wave'},
 {id:'ev_comp', n:'曝光补偿', d:'参数代入直接出结果', c:'media', col:'var(--accent)', ic:'image'},
 {id:'dof', n:'景深估算', d:'参数代入直接出结果', c:'media', col:'#0E9AA7', ic:'timer'},
 {id:'safe_shutter', n:'安全快门', d:'参数代入直接出结果', c:'media', col:'#E2543B', ic:'palette'},
@@ -2180,7 +2180,7 @@ out:[['水泥用量（kg，约 350kg/m³）','v*350*ratio/(ratio+3)'],
 note:'经验配比 1:3 用于抹灰，砌筑常用 1:4–1:6。'},
 {id:'bd_slope',n:'坡度与角度',c:'build',ic:'angle',t:'calc',
 fields:[['h','高差（m）',1],['l','水平距离（m）',10]],
-out:[['坡度（%）','h/l*100'],['角度（°）','Math.atan(h/l)*180/Math.PI'],['坡比（1:x）','l/h']],
+out:[['坡度（%）','h/l*100'],['角度（°）','Math.atan(h/l)*180/Math.PI'],['角度（rad）','Math.atan(h/l)'],['坡比（1:x）','l/h']],
 note:'排水管坡度常用 1%–2%，屋面按设计。'},
 {id:'bd_earth',n:'土方工程量',c:'build',ic:'calc',t:'calc',
 fields:[['l','长（m）',10],['w','宽（m）',5],['d','深（m）',2],['k','放坡系数',0,0.05]],
@@ -2917,8 +2917,6 @@ const sc=document.createElement('script'); sc.src='calcdata.js?v=548';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
-function getBig(){ if(!BIGCALC_) throw new Error('calc data not loaded'); return BIGCALC_; }
-
 function getBig(){ if(!BIGCALC_) BIGCALC_=JSON.parse(BIGCALC_S); return BIGCALC_; }
 try{
   let _wd=false; const _warm=function(){ if(_wd) return; _wd=true; try{ loadBig(); }catch(e){} };
@@ -7023,6 +7021,12 @@ const DG='零一二三四五六七八九';
 function toCn(n){
 if(!isFinite(n)) return '—';
 if(n<0) return '负'+toCn(-n);
+const fr=String(n).split('.')[1];
+let out=cnInt(n);
+if(fr) out+='点'+fr.replace(/(\d{6})\d+/,'$1').split('').map(function(d){return '零一二三四五六七八九'[+d];}).join('');
+return out;
+}
+function cnInt(n){
 n=Math.floor(n);
 if(n===0) return '零';
 const units=['','十','百','千'], bigs=['','万','亿','万亿'];
@@ -7044,7 +7048,7 @@ else if(out) zero=true;
 return out.replace(/^一十/,'十');
 }
 function toNum(t){
-t=t.trim().replace(/兩|两/g,'二');
+t=t.trim().replace(/兩|两/g,'二').replace(/[壹贰叁肆伍陆柒捌玖]/g,function(c){return '一二三四五六七八九'['壹贰叁肆伍陆柒捌玖'.indexOf(c)];}).replace(/拾/g,'十').replace(/佰/g,'百').replace(/仟/g,'千');
 const dmap={'零':0,'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
 const umap={'十':10,'百':100,'千':1000,'万':10000,'亿':100000000,'兆':1e12,'京':1e16};
 if(/^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
@@ -7066,7 +7070,7 @@ return seen?r:NaN;
 function run(){
 const v=$('#nin',root).value.trim();
 if(mode==='toCn'){
-const n=toNum(v)? toNum(v) : parseFloat(v);
+const r0=toNum(v); const n=isNaN(r0)? parseFloat(v) : r0;
 $('#nout',root).textContent=toCn(n);
 }else{
 const n=toNum(v);
@@ -7895,7 +7899,7 @@ let s='';
 for(const [k,v] of M){ while(n>=v){ s+=k; n-=v; } }
 return s;
 }
-function toNum(t){
+function romanToNum(t){
 t=String(t).toUpperCase().trim();
 if(!/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(t)||!t) return null;
 const map={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
@@ -7907,7 +7911,7 @@ total += v<next? -v : v;
 return total;
 }
 $('#r2r',root).onclick=()=>{ const n=parseInt($('#rin2',root).value,10); $('#rout2',root).textContent=toRoman(n); };
-$('#r2n',root).onclick=()=>{ const n=toNum($('#rin2',root).value); $('#rout2',root).textContent=n===null?'不是有效的罗马数字（1–3999）':String(n); };
+$('#r2n',root).onclick=()=>{ const n=romanToNum($('#rin2',root).value); $('#rout2',root).textContent=n===null?'不是有效的罗马数字（1–3999）':String(n); };
 copyBind(root);
 $('#r2r',root).click();
 }
@@ -13540,9 +13544,7 @@ checklistTool(root,{key:'book',ph:'书名',items:['《暗时间》','《人类�
 function t_movie_list(root){
 checklistTool(root,{key:'movie',ph:'片名',items:['《漫长的季节》','《三体》'],note:'片单越攒越长，勾掉的才是真看过。'});
 }
-function t_wish_list(root){
-checklistTool(root,{key:'wish',ph:'想要的东西 / 想做的事',items:['换一把机械键盘','带家人出去旅行一次'],note:'先写下来，年底回看完成了几件。'});
-}
+
 function t_daily_plan(root){
 checklistTool(root,{key:'daily',ph:'今天要做的事',items:['最重要的三件事','回复消息','运动 20 分钟','睡前复盘'],note:'每天定三件必做的事，别排满。'});
 }
@@ -14106,72 +14108,9 @@ const out=$('#stFmt',root).value.replace(/YYYY|MM|DD|HH|mm|ss|SS/g,k=>map[k]);
 $('#stOut',root).textContent=out;
 };
 }
-function unitConvTool(root, opt){
-root.innerHTML=`<div class="box">
-<div class="lbl">数值</div>
-<input type="number" id="ucVal" value="${opt.def!==undefined?opt.def:1}" step="any">
-<div class="lbl mt10">单位</div>
-<select id="ucUnit">${opt.units.map((u,i)=>`<option value="${i}"${i===0?' selected':''}>${u[1]}</option>`).join('')}</select>
-<div id="ucOut" class="mt14"></div>
-</div>${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
-function run(){
-const v=+$('#ucVal',root).value||0;
-const idx=+$('#ucUnit',root).value||0;
-const base=v*(opt.units[idx][2]);
-$('#ucOut',root).innerHTML=opt.units.map(u=>{
-const x=base/(u[2]||1);
-return `<div class="kv"><span>${u[1]}</span><b>${(Math.abs(x)>=1000?x.toFixed(0):x.toFixed(4).replace(/0+$/,'').replace(/\.$/,''))}</b></div>`;
-}).join('');
-}
-root.addEventListener('input',run);
-root.addEventListener('change',run);
-run();
-}
-function tmplTool(root, opt){
-root.innerHTML=`<div class="box">
-${opt.fields.map(f=>`<div class="lbl">${f[1]}</div><input id="tm_${f[0]}" value="${String(f[2]||'').replace(/"/g,'&quot;')}" style="margin-bottom:8px">`).join('')}
-<div class="row" style="margin-top:6px"><button class="btn" id="tmGo">生成</button><button class="btn ghost" id="tmCp">复制全文</button></div>
-</div>
-${txtOut(opt.outLabel||'生成结果','tmOut')}
-${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
-function build(){
-const v={};
-opt.fields.forEach(f=>{ const el=$('#tm_'+f[0],root); v[f[0]]=el?el.value:''; });
-if(typeof opt.tpl==='function') return opt.tpl(v);
-return opt.tpl.replace(/\{([^{}]+)\}/g,(m,k)=> v[k]!==undefined?v[k]:m);
-}
-$('#tmGo',root).onclick=()=>{ $('#tmOut',root).textContent=build(); };
-$('#tmCp',root).onclick=()=>{ const t=$('#tmOut',root).textContent||build(); copyText(t); };
-$('#tmOut',root).textContent=build();
-}
-function randPickTool(root, opt){
-root.innerHTML=`<div class="box">
-<textarea id="rpIn" style="min-height:120px">${opt.items||''}</textarea>
-<div class="row" style="margin-top:10px;flex-wrap:wrap">
-<button class="btn" id="rpOne">抽一个</button>
-<button class="btn ghost" id="rpAll">全部排序</button>
-<button class="btn ghost" id="rpClr">清空</button>
-</div>
-<div id="rpOut" style="margin-top:14px;font-size:20px;font-weight:700;color:var(--accent);text-align:center;min-height:28px"></div>
-</div>${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
-const items=()=>$('#rpIn',root).value.split(/\n|,|，/).map(s=>s.trim()).filter(Boolean);
-function pick(arr){
-const i=Math.floor(Math.random()*arr.length);
-return arr[i];
-}
-$('#rpOne',root).onclick=()=>{
-const a=items();
-if(!a.length) return toast('先输入候选项');
-$('#rpOut',root).textContent=pick(a);
-};
-$('#rpAll',root).onclick=()=>{
-const a=items();
-if(!a.length) return toast('先输入候选项');
-for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-$('#rpOut',root).textContent=a.join(' → ');
-};
-$('#rpClr',root).onclick=()=>{ $('#rpIn',root).value=''; $('#rpOut',root).textContent=''; };
-}
+
+
+
 function unitConvTool(root, opt){
 const units=opt.units;
 root.innerHTML=`
