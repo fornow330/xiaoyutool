@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.49">
+<meta name="xyver" content="5.50">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.49</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.50</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -441,8 +441,7 @@ stamp:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h3.5"/>'
 /* ===== i18n ===== */
 const LANG=(function(){
   try{ const v=localStorage.getItem('xy_lang'); if(v==='en'||v==='zh') return v; }catch(e){}
-  const bl=(typeof navigator!=='undefined'&&(navigator.language||''))||'';
-  return /^zh/i.test(bl)?'zh':'en';
+  return 'zh';
 })();
 function L(zh,en){ return LANG==='en'?en:zh; }
 /* ===== EN static labels ===== */
@@ -1491,6 +1490,7 @@ r.readAsDataURL(blob);
 return true;
 }
 function download(blob, name){
+if(!blob || (typeof Blob!=='undefined' && blob instanceof Blob && blob.size===0)) return;
 if(nativeSave(blob,name)) return;
 const url = URL.createObjectURL(blob);
 const a = document.createElement('a'); a.href = url; a.download = name;
@@ -1901,7 +1901,7 @@ try{
   if(!seen[id]){
     const tip=document.createElement('div');
     tip.className='box useTip';
-    tip.innerHTML='<span class="rlbl">'+L('说明','About')+'</span><span>'+L(t.d||'按提示填数值即可', 'Fill the fields, results update live.')+'</span><button id="tipOk" class="btn ghost" style="height:26px;font-size:12px;padding:0 10px;margin-left:auto">'+L('知道了','Got it')+'</button>';
+    tip.innerHTML='<span class="rlbl">'+L('说明','About')+'</span><span>'+L(t.d||'按提示填数值即可', 'Fill the fields, results update live.')+'</span><button id="tipOk" class="btn ghost" style="height:32px;min-width:56px;font-size:12px;padding:0 10px;margin-left:auto">'+L('知道了','Got it')+'</button>';
     body.insertBefore(tip, body.firstChild);
     tip.querySelector('#tipOk').addEventListener('click',function(){ seen[id]=1; lsSet('xy_seen',seen); tip.remove(); });
   }
@@ -1952,7 +1952,7 @@ e.preventDefault();
 toast(L('/ 搜索　Esc 关闭　Enter 下一格　? 帮助','/ search　Esc close　Enter next　? help'));
 return;
 }
-if(e.key==='Escape') closeSheet();
+if(e.key==='Escape'){ const ae=document.activeElement; if(ae && ae.id==='q'){ ae.value=''; ae.dispatchEvent(new Event('input',{bubbles:true})); ae.blur(); return; } closeSheet(); }
 if((e.key==='/'||e.key==='／') && !/input|textarea|select/i.test(document.activeElement.tagName) && !$('#sheet').classList.contains('open')){
 e.preventDefault(); const q=$('#q'); if(q) q.focus();
 }
@@ -2668,7 +2668,7 @@ const out=rows.map(function(cols){
 const vals=[], errs=[];
 for(let i=0;i<keys.length;i++){
  const lb=String(m.f[i]&&m.f[i][1]||''), t=cols[i];
- if(t===undefined){ vals.push(1); continue; }
+ if(t===undefined){ const d0=parseFloat(String(m.f[i]&&m.f[i][2]!=null?m.f[i][2]:'')); if(isFinite(d0)){ vals.push(d0); } else { errs.push((lb||'第'+(i+1)+'列')+'缺一列'); vals.push(0); } continue; }
  const x=parseFloat(t);
  if(!isFinite(x)){ errs.push((lb||'第'+(i+1)+'列')+'不是数字'); vals.push(0); continue; }
  if(x<0) errs.push((lb||'数值')+'不能为负');
@@ -2683,7 +2683,7 @@ try{ r=fnl.apply(null, vals); }catch(err){ return [cols.join(' / '), '—', '超
 if(typeof r!=='number' || !isFinite(r)) return [cols.join(' / '), '—', '结果无效'];
 return [cols.join(' / '), fmtOut(r), String(+r.toPrecision(12))];
 });
-O.innerHTML='<div class="lbl">批量结果（'+m.o[0]+'）</div><p class="hint">列依次对应：'+m.f.map(function(x){return x[1];}).join(' / ')+'（缺列按 1）</p>'
+O.innerHTML='<div class="lbl">批量结果（'+m.o[0]+'）</div><p class="hint">列依次对应：'+m.f.map(function(x){return x[1];}).join(' / ')+'（缺列按默认值）</p>'
 + (cut?'<p class="hint">一次最多算 200 行，本次只算了前 200 行（共 '+allRows.length+' 行）。</p>':'')
 + out.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(x[2]?'<span class="hint" style="display:inline;margin:0 0 0 6px">'+x[2]+'</span>':'')+'</div>';}).join('');
 lastBatch=out; lastM=m;
@@ -2780,7 +2780,7 @@ H.addEventListener('click',function(e){
 if(e.target.closest('#bigHistClear')){ lsSet(BIGHIST,[]); renderHist(); toast('已清空'); return; }
 const hk=e.target.closest('.kv[data-hk]');
 if(hk && !e.target.closest('[data-hd]')){
-  const k=hk.dataset.hk, nm=decodeURIComponent(hk.dataset.hn||''), vs=JSON.parse(decodeURIComponent(hk.dataset.hv||'[]'));
+  const k=hk.dataset.hk, nm=decodeURIComponent(hk.dataset.hn||''); let vs=[]; try{ vs=JSON.parse(decodeURIComponent(hk.dataset.hv||'[]'))||[]; }catch(e){ toast('这条历史已损坏，已忽略'); return; }
   list.forEach(function(x,i){ if(x && x.m && (x.key===k || (x.m.n===nm && x.g===bd.g))) cur=i; });
   if(list[cur] && list[cur].m.n===nm){
     list[cur].m.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el && vs[i2]!=undefined) el.value=vs[i2]; });
@@ -4159,6 +4159,7 @@ const ctx=c.getContext('2d');
 if(fmt!=='image/png'){ ctx.fillStyle=$('#bg',root).value; ctx.fillRect(0,0,c.width,c.height); }
 ctx.drawImage(img,0,0);
 c.toBlob(b=>{
+if(!b){ const o=$('#o1',root); if(o) o.textContent='转换失败：请先选择图片'; return; }
 outBlob=b;
 $('#pv2',root).src=URL.createObjectURL(b);
 $('#o1',root).textContent=(file.type||'未知')+' · '+bytes(file.size);
@@ -14788,9 +14789,9 @@ listTool(root,{ph:'前缀 / 倍数',note:'SI 词头，读图表时常用。',row
 }
 function t_fraction_conv(root){
 convTool(root,{def:'3/8\n0.375\n12.5%',outLabel:'结果',modes:[
-{label:'分数 → 小数',fn:s=>s.split('\n').filter(x=>x.includes('/')).map(x=>{const [a,b]=x.split('/').map(Number);return x+' = '+(a/b).toFixed(4);}).join('\n')},
+{label:'分数 → 小数',fn:s=>s.split('\n').filter(x=>x.includes('/')).map(x=>{const [a,b]=x.split('/').map(Number);if(!isFinite(a)||!isFinite(b)||b===0)return x+' 无法换算';return x+' = '+(a/b).toFixed(4);}).join('\n')},
 {label:'小数 → 分数',fn:s=>s.trim().split(/\s+/).filter(Boolean).map(x=>{const n=+x;if(!isFinite(n))return x+' 无法转换';const neg=n<0,v=Math.abs(n);let h1=1,h0=0,k1=0,k0=1,b=v;for(let i=0;i<24;i++){const a=Math.floor(b),h2=a*h1+h0,k2=a*k1+k0;h0=h1;h1=h2;k0=k1;k1=k2;if(k1>1e6)break;if(Math.abs(v-h1/k1)<1e-9)break;if(k1<=1000&&Math.abs(v-h1/k1)<5e-4)break;const f=b-a;if(f<1e-12)break;b=1/f;}return x+' ≈ '+(neg?'-':'')+h1+'/'+k1;}).join('\n')},
-{label:'百分比互换',fn:s=>s.split('\n').filter(Boolean).map(x=>x.includes('%')?x+' = '+(parseFloat(x)/100):x+' = '+(+x*100).toFixed(2)+'%').join('\n')}
+{label:'百分比互换',fn:s=>s.split('\n').filter(Boolean).map(x=>x.includes('%')?(isFinite(parseFloat(x))?x+' = '+(parseFloat(x)/100):x+' 无法换算'):(isFinite(+x)?x+' = '+(+x*100).toFixed(2)+'%':x+' 无法换算')).join('\n')}
 ],note:'分数、小数、百分比三者互转。'});
 }
 function t_sci_notation(root){
