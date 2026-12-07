@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.56">
+<meta name="xyver" content="5.57">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.56</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.57</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2514,12 +2514,14 @@ else if(r<-1e-9&&POSLBL.test(lb)&&!NEGOK.test(lb)){ r='—'; bigNeg=true; }
 if(typeof r==='number'&&isFinite(r)) raw=String(+r.toPrecision(12));
 return [lb, typeof r==='number'?fmtOut(r):String(r), raw];
 });
-const isU=m.u && m.u.length<=7 && !/[\u4e00-\u9fa5]/.test(m.u);
+const uSp=(m.u&&m.u.indexOf('\u3001')>=0&&m.u.split('\u3001').length===rows.length)?m.u.split('\u3001'):null;
+const isU=!uSp && m.u && m.u.length<=7 && !/[\u4e00-\u9fa5]/.test(m.u);
+const unitOf=function(i){ return uSp?(' '+String(uSp[i]).trim()):(isU?' '+m.u:''); };
 lastRows=rows; lastM=m; lastBad=badD;
-O.innerHTML=rows.map(function(r){
-return '<div class="kv"><span>'+r[0]+'</span><b'+(r[2]?' class="tapraw" data-fmt="'+r[1]+'" data-raw="'+r[2]+'" data-unit="'+(isU?' '+m.u:'')+'" title="原值 '+r[2]+'（点一下切换）"':'')+'>'+r[1]+(isU?' '+m.u:'')+'</b>'
+O.innerHTML=rows.map(function(r,i){
+return '<div class="kv"><span>'+r[0]+'</span><b'+(r[2]?' class="tapraw" data-fmt="'+r[1]+'" data-raw="'+r[2]+'" data-unit="'+unitOf(i)+'" title="原值 '+r[2]+'（点一下切换）"':'')+'>'+r[1]+unitOf(i)+'</b>'
 +(r[2]?'<button class="usebtn" data-use="'+r[2]+'" title="填入第一个参数">→</button>':'')+'</div>';
-}).join('') + (m.u && !isU ? '<p class="hint">'+m.u+'</p>' : '')
+}).join('') + (m.u && !isU && !uSp ? '<p class="hint">'+m.u+'</p>' : '')
 + (badD.length? '<p class="hint" style="color:#D9534F">参数未填或非法：'+badD.join('、')+'</p>' : '')
 + (bigOver? '<p class="hint" style="color:#D9534F">结果超出合理范围（>1e15），请检查单位是否填错，已显示为 —</p>' : '')
 + (bigNeg? '<p class="hint" style="color:#D9534F">出现负的工程量/金额，请检查参数正负，已显示为 —</p>' : '')
