@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.58">
+<meta name="xyver" content="5.59">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.58</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.59</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2336,7 +2336,7 @@ const keys=Object.keys(v), out=[];
 sp.out.forEach(row=>{
 let val='—';
 try{
-val=(new Function(keys.join(','),GX_PRE+'return ('+row[1]+');')).apply(null,keys.map(k=>v[k]));
+const fn=cfn(keys,row[1]); val=fn?fn.apply(null,keys.map(k=>v[k])):'—';
 }catch(e){ val='—'; }
 out.push([row[0], typeof val==='number'?extNum(val):String(val)]);
 });
@@ -2450,7 +2450,7 @@ F.innerHTML=m.f.map(function(x){
 const opts=enumN[x[0]]? Object.keys(enumN[x[0]]).join('/') : '';
 const stepTxt=(opts? '（填 '+opts+'）' : (isPct? '（整数）' : ''));
 return '<div><div class="lbl">'+x[1]+stepTxt+'</div><div style="display:flex;gap:6px;align-items:center">'
-+'<input type="number" inputmode="decimal" id="bigf_'+x[0]+'" value="'+(x[2]||'')+'" step="'+(opts||isPct?'1':'any')+'" inputmode="decimal" style="flex:1;min-width:0">'
++'<input type="number" inputmode="decimal" id="bigf_'+x[0]+'" value="'+(x[2]==null?'':x[2])+'" step="'+(opts||isPct?'1':'any')+'" style="flex:1;min-width:0">'
 +'<select class="umul" data-for="'+x[0]+'" title="输入值乘以倍数后代入公式" style="flex:0 0 74px;width:74px;font-size:12px;padding:0 2px">'
 +'<option value="1">×1</option><option value="0.000001">×10⁻⁶</option><option value="0.0001">×10⁻⁴</option><option value="0.001">×10⁻³</option><option value="0.01">×10⁻²</option><option value="0.1">×10⁻¹</option><option value="10">×10</option><option value="100">×10²</option><option value="1000">×10³</option><option value="1000000">×10⁶</option></select>'
 +'</div></div>';
@@ -2467,6 +2467,13 @@ if(cr && cr.val){
 function curKey(){ return list[cur]? list[cur].key : ''; }
 function isFav(k){ return !!lsGet(BIGFAV,{})[k]; }
 function favBtnState(){ if(FB) FB.textContent = isFav(curKey()) ? '★ 已收藏' : '☆ 收藏口径'; }
+const FC={};
+function cfn(keys,expr,pre){
+const k=(pre||GX_PRE)+"|"+keys.join(",")+"|"+expr;
+let f=FC[k];
+if(f===undefined){ try{ f=FC[k]=new Function(keys.join(","),(pre||GX_PRE)+"return ("+expr+");"); }catch(e){ FC[k]=null; f=null; } }
+return f;
+}
 function run(){
 const e=list[cur];
 const keepTop=(F&&F.parentNode)? (function(){ try{ return document.querySelector('#sheetBody').scrollTop; }catch(_){return 0;} })() : 0;
@@ -2483,7 +2490,7 @@ const txt=el?String(el.value).trim():'';
 const num=parseFloat(txt);
 const bad=(txt==='' || !isFinite(num));
 const lb=String(x[1]);
-const mustPos=/(直径|半径|宽度|宽度|宽|高|厚|长|距|面积|体积|跨度|间距)/.test(lb);
+const mustPos=/(直径|半径|宽度|宽|厚|长|距|面积|体积|跨度|间距|高度)/.test(lb) && !/高差|高程|标高|增长|降低/.test(lb);
 const isRate=/(率|百分比|%)/.test(lb);
 const negErr = isFinite(num) && num<0;
 const rateErr = isFinite(num) && isRate && num>100;
@@ -2501,11 +2508,11 @@ const mult=se?(parseFloat(se.value)||1):1;
 v[x[0]]= (isFinite(num)?num:0)*mult;
 });
 let bigOver=false, bigNeg=false, bigNaN=false;
-const POSLBL=/面积|体积|重量|长度|高度|宽度|厚度|数量|个数|根数|块数|片数|金额|价格|费用|工资|月供|利息|功率|容量|流量|用量|荷载|应力|强度|压力|承载力|挠度/;
+const POSLBL=/面积|体积|重量|长度|高度|宽度|厚度|数量|个数|根数|块数|片数|金额|价格|费用|工资|月供|利息|功率|容量|流量|用量|荷载|应力|强度|压力|承载力|挠度|天数|工时|页数|次数|工期/;
 const NEGOK=/差|变|亏|负|节省|增减|优惠|折|盈亏|涨跌|收益/;
 const rows = hardBad ? m.o.map(function(lb){ return [lb,'—',null]; }) : m.o.map(function(lb,i){
 let r='—', raw=null;
-try{ r=(new Function(keys.join(','), GX_PRE+'return ('+(m.e[i]||'0')+');')).apply(null, keys.map(function(k){return v[k];})); }catch(err){ r='—'; }
+try{ const fn=cfn(keys,(m.e[i]||'0')); r=fn?fn.apply(null, keys.map(function(k){return v[k];})):'—'; }catch(err){ r='—'; }
 if(typeof r==='number'&&!isFinite(r)){ r='—'; bigNaN=true; }
 if(typeof r==='number'&&isFinite(r)){
 if(Math.abs(r)>=1e15){ if(Math.abs(r)>=1e30){ r='—'; bigOver=true; } else { r=r.toExponential(3).replace('+',''); raw=String(r); } }
@@ -2544,11 +2551,11 @@ return '<div class="kv"><span>'+r[0]+'</span><b'+(r[2]?' class="tapraw" data-fmt
 + ([].some.call(F.querySelectorAll('.umul'),function(s){return s.value!=='1';})? '<p class="hint">已按所选倍数换算，注意各参数单位一致</p>' : '')
 + '<p class="hint">'+m.n+'　'+bd.n+'共 '+all.length+' 个口径，可选专业或直接搜索</p>'
 + '<p class="hint" style="margin-top:6px">依据：'+(BASES[e.g]||BASES[m.g]||'行业经验值，仅供估算')+'</p>'
-+ '<button class="btn ghost" id="bigReport" style="height:30px;font-size:12px;padding:0 12px;margin-top:8px"">'+L('结果不对？反馈','Report an issue')+'</button>';
++ '<button class="btn ghost" id="bigReport" style="height:30px;font-size:12px;padding:0 12px;margin-top:8px">'+L('结果不对？反馈','Report an issue')+'</button>';
 favBtnState();
 clearTimeout(histTimer);
 histTimer=setTimeout(function(){
-if(!list[cur]) return;
+if(!list[cur]||hardBad) return;
 const hs=lsGet(BIGHIST,[]);
 hs.unshift({k:bd.k, n:list[cur].g+' · '+m.n, v:keys.map(function(k){return v[k];}), r:rows.length? rows[0][1]:'—', t:Date.now()});
 lsSet(BIGHIST, hs.slice(0,40));
@@ -2557,7 +2564,10 @@ lsSet(BIGHIST, hs.slice(0,40));
 function bump(){
 const k=curKey(); if(!k) return;
 const us=lsGet(BIGUSE,{});
-us[k]=(us[k]||0)+1; lsSet(BIGUSE, us);
+us[k]=(us[k]||0)+1;
+const ks=Object.keys(us);
+if(ks.length>600){ ks.sort(function(a,b){return us[a]-us[b];}).slice(0,ks.length-600).forEach(function(x){ delete us[x]; }); }
+lsSet(BIGUSE, us);
 }
 function renderHist(){
 const hs=lsGet(BIGHIST,[]);
@@ -2632,7 +2642,8 @@ const el=ev.target.closest('[data-p]'); if(!el) return; curP=+el.dataset.p;
 if(curP>=0){ try{ lsSet('xy_biglast',{k:bd.k, g:profs[curP].g}); }catch(e){} }
 chips(); Q.value=''; filt();
 }
-function onQ(){ filt(); }
+let qTimer=null;
+function onQ(){ if(qTimer) clearTimeout(qTimer); qTimer=setTimeout(function(){ qTimer=null; filt(); },130); }
 let prevCur=-1;
 function onSel(){ prevCur=cur; cur=+S.value; try{ if([].some.call(F.querySelectorAll('.umul'),function(x){return x.value!=='1';})) toast('已切换口径，单位倍率重置为 ×1'); }catch(_){} bump(); fields(); run(); }
 
