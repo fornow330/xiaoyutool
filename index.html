@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.81">
+<meta name="xyver" content="5.82">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小羽工具箱">
 <link rel="manifest" href="manifest.json">
-<link rel="preload" href="calcdata.js?v=581" as="script">
+<link rel="preload" href="calcdata.js?v=582" as="script">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232C63F0'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -337,7 +337,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.81</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.82</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -445,6 +445,7 @@ const LANG=(function(){
   return 'zh';
 })();
 function L(zh,en){ return LANG==='en'?en:zh; }
+try{ document.documentElement.lang = LANG==='en'?'en':'zh-CN'; }catch(e){}
 /* ===== EN static labels ===== */
 (function(){ if(LANG!=='en') return; const apply=function(){
  const M={expBtn:'Export favorites',impBtn:'Import favorites',chkUpd:'Check updates',expFav:'Export favorites',impFav:'Import favorites',wipeBtn:'Clear local data',guideOk:'Got it'};
@@ -2978,7 +2979,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=581';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=582';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -3109,7 +3110,7 @@ try{
 }catch(e){}
 const b=$('#themebtn');
 if(b) b.addEventListener('click',function(){
-const next = themeMode==='auto' ? 'light' : (themeMode==='light' ? 'dark' : 'auto');
+const sysD=(function(){try{return matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){return false;}})(); const cur0=themeMode==='auto'?(sysD?'dark':'light'):themeMode; const next = cur0==='dark' ? 'light' : 'dark';
 themeMode=next;
 try{ if(next==='auto') localStorage.removeItem('xy_theme'); else lsw('xy_theme',next); }catch(e){}
 applyTheme();
