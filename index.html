@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.77">
+<meta name="xyver" content="5.78">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小羽工具箱">
 <link rel="manifest" href="manifest.json">
-<link rel="preload" href="calcdata.js?v=577" as="script">
+<link rel="preload" href="calcdata.js?v=578" as="script">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232C63F0'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -337,7 +337,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.77</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.78</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2410,9 +2410,11 @@ function chips(){
 const show=chipAll? profs : profs.slice(0,8);
 C.innerHTML='<button class="chip'+(curP=== -1?' on':'')+'" data-p="-1" style="flex:0 0 auto">全部</button>'
 +'<button class="chip'+(curP=== -2?' on':'')+'" data-p="-2" style="flex:0 0 auto">★ 常用</button>'
++'<button class="chip'+(curP=== -3?' on':'')+'" data-p="-3" style="flex:0 0 auto">最近</button>'
 + show.map(function(o){return '<button class="chip'+(curP===o.i?' on':'')+'" data-p="'+o.i+'" style="flex:0 0 auto">'+o.g+'</button>';}).join('')
 + (profs.length>8? '<button class="chip" data-more="1" style="flex:0 0 auto">'+(chipAll?'收起':'更多 '+(profs.length-8))+'</button>' : '');
 }
+function recentNames(){ try{ const hs=lsGet(BIGHIST,[]); let out=[]; hs.forEach(function(h){ if(h.k===bd.k){ const nm=String(h.n||'').split(' · ').pop(); if(nm && out.indexOf(nm)<0) out.push(nm); } }); return out; }catch(e){ return []; } }
 function filt(){
 const q=(Q.value||'').trim().toLowerCase();
 const qs=q?expandQ(q):[];
@@ -2422,6 +2424,7 @@ const us0=lsGet(BIGUSE,{});
 list=all.filter(function(x){
 if(curP>=0 && x.g!==bd.groups[curP].g) return false;
 if(curP===-2 && !fv[x.key] && !(us0[x.key]>0)) return false;
+if(curP===-3){ const hn=recentNames(); if(hn.indexOf(x.m.n)<0) return false; }
 if(!q) return true;
 let best=0;
 for(let i=0;i<qs.length;i++){
@@ -2449,7 +2452,7 @@ return a._n.length-b._n.length;
 });
 const shown=Math.min(list.length, 200);
 S.innerHTML=list.length? list.slice(0,shown).map(function(x,i){
-return '<option value="'+i+'">'+(fv[x.key]?'★ ':'')+(us[x.key]?'· ':'')+x.g+' · '+x.m.n+'</option>';
+return '<option value="'+i+'">'+(fv[x.key]?'★ ':'')+((us[x.key]&&curP!==-3)?'· ':'')+x.g+' · '+x.m.n+'</option>';
 }).join('') + (list.length>shown? '<option value="-1" disabled>…还有 '+(list.length-shown)+' 个，请用上方搜索缩小</option>' : '') : '<option value="-1">无匹配口径</option>';
 cur=list.length?0:-1;
 if(pendingRestore){ pendingRestore=false; try{ const li=lsGet('xy_biglastitem',{}); if(li&&li.k===bd.k&&li.n){ const idx=list.findIndex(function(x){return x.m.n===li.n;}); if(idx>=0){ S.value=idx; cur=idx; } } }catch(e){} }
@@ -2942,7 +2945,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=577';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=578';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
