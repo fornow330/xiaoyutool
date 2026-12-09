@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.74">
+<meta name="xyver" content="5.75">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.74</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.75</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2366,7 +2366,7 @@ function lsSet(k,v){ try{ lsw(k,JSON.stringify(v)); }catch(e){} }
 function bigRender(root, bd){
 const all=[];
 bd.groups.forEach(function(g){ g.m.forEach(function(m){ all.push({g:g.g, m:m, key:bd.k+'|'+g.g+'|'+m.n}); }); });
-all.forEach(function(x){ x._n=String(x.m.n).toLowerCase(); x._g=String(x.g).toLowerCase(); x._f=(x.m.f||[]).map(function(f){return String(f[1]).toLowerCase();}).join('\u0001'); x._u=String(x.m.u||'').toLowerCase(); });
+all.forEach(function(x){ var nm=String(x.m.n); x._n=nm.toLowerCase(); x._s=x._n.replace(/[（(][^）)]*[）)]/g,'').replace(/[\s·・\-_,，]/g,''); x._g=String(x.g).toLowerCase(); x._f=(x.m.f||[]).map(function(f){return String(f[1]).toLowerCase();}).join('\u0001'); x._u=String(x.m.u||'').toLowerCase(); });
 root.innerHTML='<div class="box">'
 +'<input id="bigQ" type="search" placeholder="搜口径 / 参数 / 单位，如 混凝土 / 壁厚 / kN" style="width:100%;margin-bottom:8px;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)">'
 +'<div id="bigChips" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch"></div>'
@@ -2427,6 +2427,7 @@ for(let i=0;i<qs.length;i++){
 const kl=String(qs[i]).toLowerCase(); let s2=0;
 if(x._n===kl) s2=3;
 else if(x._n.indexOf(kl)>=0) s2=2;
+else if(x._s.indexOf(String(qs[i]).toLowerCase().replace(/[\s·・\-_,，]/g,''))>=0) s2=1.8;
 else if(x._f.indexOf(kl)>=0) s2=1;
 else if(x._u.indexOf(kl)>=0) s2=0.8;
 else if(x._g.indexOf(kl)>=0) s2=0.5;
