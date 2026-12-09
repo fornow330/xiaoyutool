@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.85">
+<meta name="xyver" content="5.86">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小羽工具箱">
 <link rel="manifest" href="manifest.json">
-<link rel="preload" href="calcdata.js?v=585" as="script">
+<link rel="preload" href="calcdata.js?v=586" as="script">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232C63F0'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -337,7 +337,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.85</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.86</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -499,7 +499,7 @@ function lcName(t){ if(NAMELANG!==LANG||!NAMEC){ NAMEC={}; NAMELANG=LANG; } retu
 let SIDXC=null, SIDXLANG='';
 function sidx(t){
   if(SIDXLANG!==LANG||!SIDXC){ SIDXC={}; SIDXLANG=LANG; }
-  return SIDXC[t.id] || (SIDXC[t.id]=(t.n+' '+enBase(t)+' '+lcName(t)+' '+CATNAME[t.c]+' '+cname(t.c)).toLowerCase());
+  return SIDXC[t.id] || (SIDXC[t.id]=(t.n+' '+enBase(t)+' '+lcName(t)+' '+CATNAME[t.c]+' '+cname(t.c)+' '+(t.d||'')).toLowerCase());
 }
 let ENMAP=null;
 function enBase(t){ if(ENN[t.id]) return ENN[t.id]; const k=kwname(t.n); return k||t.n; }
@@ -1625,7 +1625,7 @@ function expandQ(q){
 q=(q||'').trim(); if(!q) return [];
 const out=[q];
 for(const k in ALIAS){
-if(k.length>=2 && (k.indexOf(q)>=0 || k===q)) out.push(...ALIAS[k]);
+if(k.length>=2 && (q.indexOf(k)>=0 || k===q)) out.push(...ALIAS[k]);
 }
 return [...new Set(out)];
 }
@@ -1675,7 +1675,7 @@ function renderList(){
 const qs = expandQ(curQuery); _HLQ=qs;
 const pyq = (curQuery && /^[a-z0-9]+$/i.test(curQuery)) ? curQuery.toLowerCase() : '';
 const ql = curQuery ? qs.map(function(q){return q.toLowerCase();}) : null;
-const list = TOOLS.filter(t=> (curCat==='all'||t.c===curCat) && (!curQuery || ql.some(function(q){return sidx(t).indexOf(q)>=0;}) || (pyq && (PYCACHE[t.id]||'').indexOf(pyq)>=0)));
+const list = TOOLS.filter(t=> (curCat==='all'||t.c===curCat) && (!curQuery || ql.some(function(q){const s2=sidx(t); if(s2.indexOf(q)>=0) return true;const chs=String(q).replace(/[\s·・]/g,''); if(chs.length<3 || !/^[\u4e00-\u9fa5]+$/.test(chs)) return false;let all=true; for(const ch of chs){ if(s2.indexOf(ch)<0){ all=false; break; } } if(!all) return false;for(let i=0;i+1<chs.length;i++){ if(s2.indexOf(chs.slice(i,i+2))>=0) return true; } return false;}) || (pyq && (PYCACHE[t.id]||'').indexOf(pyq)>=0)));
 if(!list.length){
 const qlc=curQuery.toLowerCase();
 const sc=function(t){ let c=0; const nm=t.n.toLowerCase();
@@ -1699,6 +1699,8 @@ const relScore=function(t){
   if(nm===q) return 100;
   if(nm.indexOf(q)===0) return 60;
   if(nm.indexOf(q)>0) return 40;
+  if((t.d||'').toLowerCase().indexOf(q)>=0) return 20;
+  if(/^[\u4e00-\u9fa5]{3,}$/.test(q)) return 15;
   return 10;
 };
 const baseSort = curQuery ? null : (curCat==='all'
@@ -2979,7 +2981,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=585';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=586';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
