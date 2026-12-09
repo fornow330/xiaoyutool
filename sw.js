@@ -1,5 +1,5 @@
-const CACHE = 'xy-toolbox-v32';
-const PRE = ['./', './index.html', './calcdata.js?v=576', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'xy-toolbox-v33';
+const PRE = ['./', './index.html', './calcdata.js?v=577', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
