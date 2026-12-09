@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.72">
+<meta name="xyver" content="5.73">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.72</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.73</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2404,6 +2404,7 @@ const profs=bd.groups.map(function(g,i){return {g:g.g, i:i, n:g.m.length};}).sor
 const lastPos=(function(){try{const l=lsGet('xy_biglast',{}); if(l.k===bd.k && l.g){const pi=profs.findIndex(function(p){return p.g===l.g;}); if(pi>=0) return pi;} }catch(e){} return -1;})();
 let curP=lastPos, cur=-1, list=[], histTimer=null, lastRows=[], lastM=null, lastBad=[], lastBatch=null;
 let chipAll=false;
+let pendingRestore=true;
 function chips(){
 const show=chipAll? profs : profs.slice(0,8);
 C.innerHTML='<button class="chip'+(curP=== -1?' on':'')+'" data-p="-1" style="flex:0 0 auto">全部</button>'
@@ -2448,7 +2449,9 @@ const shown=Math.min(list.length, 200);
 S.innerHTML=list.length? list.slice(0,shown).map(function(x,i){
 return '<option value="'+i+'">'+(fv[x.key]?'★ ':'')+(us[x.key]?'· ':'')+x.g+' · '+x.m.n+'</option>';
 }).join('') + (list.length>shown? '<option value="-1" disabled>…还有 '+(list.length-shown)+' 个，请用上方搜索缩小</option>' : '') : '<option value="-1">无匹配口径</option>';
-cur=list.length?0:-1; fields(); run();
+cur=list.length?0:-1;
+if(pendingRestore){ pendingRestore=false; try{ const li=lsGet('xy_biglastitem',{}); if(li&&li.k===bd.k&&li.n){ const idx=list.findIndex(function(x){return x.m.n===li.n;}); if(idx>=0){ S.value=idx; cur=idx; } } }catch(e){} }
+fields(); run();
 }
 function fields(){
 const m=list[cur]&&list[cur].m; if(!F) return;
@@ -2657,7 +2660,7 @@ chips(); Q.value=''; filt();
 let qTimer=null;
 function onQ(){ if(qTimer) clearTimeout(qTimer); qTimer=setTimeout(function(){ qTimer=null; filt(); },130); }
 let prevCur=-1;
-function onSel(){ prevCur=cur; cur=+S.value; try{ if([].some.call(F.querySelectorAll('.umul'),function(x){return x.value!=='1';})) toast('已切换口径，单位倍率重置为 ×1'); }catch(_){} bump(); fields(); run(); }
+function onSel(){ prevCur=cur; cur=+S.value; try{ const e=list[cur]; if(e) lsSet('xy_biglastitem',{k:bd.k,n:e.m.n}); }catch(_){} try{ if([].some.call(F.querySelectorAll('.umul'),function(x){return x.value!=='1';})) toast('已切换口径，单位倍率重置为 ×1'); }catch(_){} bump(); fields(); run(); }
 
 function onIn(){ run(); }
 if(O && !O.__copyBound){ O.__copyBound=1; O.addEventListener('click',function(ev){
