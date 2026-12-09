@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.78">
+<meta name="xyver" content="5.79">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小羽工具箱">
 <link rel="manifest" href="manifest.json">
-<link rel="preload" href="calcdata.js?v=578" as="script">
+<link rel="preload" href="calcdata.js?v=579" as="script">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232C63F0'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -337,7 +337,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.78</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.79</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2410,7 +2410,7 @@ function chips(){
 const show=chipAll? profs : profs.slice(0,8);
 C.innerHTML='<button class="chip'+(curP=== -1?' on':'')+'" data-p="-1" style="flex:0 0 auto">全部</button>'
 +'<button class="chip'+(curP=== -2?' on':'')+'" data-p="-2" style="flex:0 0 auto">★ 常用</button>'
-+'<button class="chip'+(curP=== -3?' on':'')+'" data-p="-3" style="flex:0 0 auto">最近</button>'
++((recentNames().length||curP===-3)?'<button class="chip'+(curP=== -3?' on':'')+'" data-p="-3" style="flex:0 0 auto">最近</button>':'')
 + show.map(function(o){return '<button class="chip'+(curP===o.i?' on':'')+'" data-p="'+o.i+'" style="flex:0 0 auto">'+o.g+'</button>';}).join('')
 + (profs.length>8? '<button class="chip" data-more="1" style="flex:0 0 auto">'+(chipAll?'收起':'更多 '+(profs.length-8))+'</button>' : '');
 }
@@ -2421,10 +2421,11 @@ const qs=q?expandQ(q):[];
 const fv=lsGet(BIGFAV,{});
 const sc=Object.create(null);
 const us0=lsGet(BIGUSE,{});
+const hnR=(curP===-3)?recentNames():null;
 list=all.filter(function(x){
 if(curP>=0 && x.g!==bd.groups[curP].g) return false;
 if(curP===-2 && !fv[x.key] && !(us0[x.key]>0)) return false;
-if(curP===-3){ const hn=recentNames(); if(hn.indexOf(x.m.n)<0) return false; }
+if(curP===-3 && hnR.indexOf(x.m.n)<0) return false;
 if(!q) return true;
 let best=0;
 for(let i=0;i<qs.length;i++){
@@ -2497,7 +2498,7 @@ return f;
 function run(){
 const e=list[cur];
 const keepTop=(F&&F.parentNode)? (function(){ try{ return document.querySelector('#sheetBody').scrollTop; }catch(_){return 0;} })() : 0;
-if(!e){ if(O) O.innerHTML='<p class="hint">没有匹配的口径，换个关键词试试。</p>'; if(FB) FB.style.display='none'; return; }
+if(!e){ if(O) O.innerHTML='<p class="hint">'+(curP===-3&&recentNames().length===0?'这个计算器还没有使用记录，先算一个口径吧。':'没有匹配的口径，换个关键词试试。')+'</p>'; if(FB) FB.style.display='none'; return; }
 if(FB) FB.style.display='';
 const m=e.m, keys=m.f.map(function(x){return x[0];}), v={};
 const restoreScroll=function(){ try{ const b=document.querySelector('#sheetBody'); if(b && b.scrollTop<keepTop) b.scrollTop=keepTop; }catch(_){} };
@@ -2579,6 +2580,7 @@ if(!list[cur]||hardBad) return;
 const hs=lsGet(BIGHIST,[]);
 hs.unshift({k:bd.k, n:list[cur].g+' · '+m.n, v:keys.map(function(k){return v[k];}), r:rows.length? rows[0][1]:'—', t:Date.now()});
 lsSet(BIGHIST, hs.slice(0,40));
+try{ if(C && !C.querySelector('.chip[data-p="-3"]') && recentNames().length) chips(); }catch(_){}
 }, 600);
 }
 function bump(){
@@ -2693,9 +2695,10 @@ const raw=(BOX.querySelector('#bigBatchIn').value||'').trim();
 if(!raw){ toast('请输入数据'); return; }
 const allRows=raw.split(/\n/).filter(function(l){return l.trim()!=='';});
 const cut=allRows.length>200;
-const rows=allRows.slice(0,200)
-.map(function(l){ return l.split(/[\s,，\t]+/).filter(function(x){return x!=='';}); });
-const fnl=cfn(keys,(m.e[0]||'0'));
+const rows=allRows.slice(0,200).map(function(l){ return l.split(/[\s,，\t]+/).filter(function(x){return x!=='';}); });
+const fns=m.e.map(function(expr){ return cfn(keys,expr); });
+const outs=m.o||[], units=String(m.u||'').split('、');
+const outLabs=outs.map(function(lb,i){ const u=(units[i]||units[0]||'').trim(); return lb+(u?'('+u+')':''); });
 const out=rows.map(function(cols){
 const vals=[], errs=[];
 for(let i=0;i<keys.length;i++){
@@ -2708,17 +2711,23 @@ for(let i=0;i<keys.length;i++){
  else if(/(直径|半径|宽度|宽|厚|长|距|面积|体积|跨度|间距|高度)/.test(lb) && !/高差|高程|标高|增长|降低/.test(lb) && x<=0) errs.push(lb+'应大于 0');
  vals.push(x);
 }
-if(errs.length) return [cols.join(' / '), '—', errs[0]];
-if(!fnl) return [cols.join(' / '), '—', '这个口径算不了'];
-let r='—';
-try{ r=fnl.apply(null, vals); }catch(err){ return [cols.join(' / '), '—', '超出计算范围']; }
-if(typeof r!=='number' || !isFinite(r)) return [cols.join(' / '), '—', '结果无效'];
-return [cols.join(' / '), fmtOut(r), String(+r.toPrecision(12))];
+if(errs.length) return [cols.join(' / '), '—', errs[0], null];
+const rs=[];
+for(let i=0;i<fns.length;i++){
+ const fn=fns[i];
+ if(!fn) return [cols.join(' / '), '—', '这个口径算不了', null];
+ try{ rs.push(fn.apply(null, vals)); }catch(err){ return [cols.join(' / '), '—', '超出计算范围', null]; }
+}
+let bad=-1;
+for(let i=0;i<rs.length;i++){ if(typeof rs[i]!=='number'||!isFinite(rs[i])){ bad=i; break; } }
+if(bad>=0) return [cols.join(' / '), '—', (outLabs[bad]||'结果')+'无效', null];
+return [cols.join(' / '), rs.map(function(r,i){ return (outLabs[i]||'')+' '+fmtOut(r); }).join(' · '), '', rs];
 });
-O.innerHTML='<div class="lbl">批量结果（'+m.o[0]+'）</div><p class="hint">列依次对应：'+m.f.map(function(x){return x[1];}).join(' / ')+'（缺列按默认值）</p>'
+O.innerHTML='<div class="lbl">批量结果（'+outLabs.join(' · ')+'）</div><p class="hint">列依次对应：'+m.f.map(function(x){return x[1];}).join(' / ')+'（缺列按默认值）</p>'
 + (cut?'<p class="hint">一次最多算 200 行，本次只算了前 200 行（共 '+allRows.length+' 行）。</p>':'')
 + out.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(x[2]?'<span class="hint" style="display:inline;margin:0 0 0 6px">'+x[2]+'</span>':'')+'</div>';}).join('');
-lastBatch=out; lastM=m;
+lastBatch={rows:out, ins:m.f.map(function(x){return x[1];}), outs:outLabs};
+lastM=m;
 }
 function onPresetSave(){
 const e=list[cur]; if(!e){ toast('先选一个口径'); return; }
@@ -2767,10 +2776,14 @@ O.innerHTML='<div class="lbl">同级对比 · '+grp.g+'（按各口径默认参�
 + rows.map(function(r){ return '<div class="kv"><span>'+r[0]+'<span class="hint" style="display:inline;margin:0 0 0 6px">'+r[2]+'</span></span><b>'+r[1]+'</b></div>'; }).join('');
 }
 function onCsv(){
-if(!lastBatch){ toast('先跑一次批量计算'); return; }
-const head=lastM.f.map(function(x){return x[1];}).join(',')+','+lastM.o[0];
-const lines=[head].concat(lastBatch.map(function(x){ return x[0].split(' / ').join(',')+','+(x[1]==='—'?'—,'+(x[2]||'无效'):x[1]); }));
-const blob=new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
+if(!lastBatch||!lastBatch.rows){ toast('先跑一次批量计算'); return; }
+const esc=function(v){ const t=String(v==null?'':v); return /[",\n]/.test(t)? '"'+t.replace(/"/g,'""')+'"' : t; };
+const head=lastBatch.ins.concat(lastBatch.outs).map(esc).join(',');
+const lines=[head].concat(lastBatch.rows.map(function(x){
+ return lastBatch.ins.map(function(_,i){ return esc((x[0]||'').split(' / ')[i]||''); }).join(',')
+ + ',' + (x[3]? x[3].map(function(r){ return esc(fmtOut(r)); }).join(',') : esc(x[2]||'—'));
+}));
+const blob=new Blob(['\ufeff'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
 const a=document.createElement('a');
 a.href=URL.createObjectURL(blob); a.download=(lastM.n||'计算结果')+'.csv'; a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
@@ -2916,6 +2929,7 @@ rd.readAsText(f); cF.value='';
 root.querySelector('#bigCsvBtn').addEventListener('click',onCsv);
 root.querySelector('#bigFormulaBtn').addEventListener('click',onFormula);
 F.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); run(); } });
+F.addEventListener('change',function(e){ if(e.target&&e.target.classList&&e.target.classList.contains('umul')) run(); });
 F.addEventListener('focusin',function(e){
 if(e.target.tagName==='INPUT'){ setTimeout(function(){ try{ e.target.scrollIntoView({block:'center',behavior:'smooth'}); }catch(x){} }, 260); }
 });
@@ -2945,7 +2959,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=578';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=579';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
