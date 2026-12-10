@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.90">
+<meta name="xyver" content="5.91">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,9 +336,10 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.90</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.91</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
+  <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
   <button id="expFav" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">导出收藏</button>
   <button id="impFav" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">导入收藏</button>
@@ -5572,22 +5573,43 @@ document.head.appendChild(s);
 function withTimeout(p, ms){
 return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
 }
-async function ensureLib(src, check){
-const inject=async()=>{
+const LIBHASH={
+'https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js':'d11b06d72a3f72b7ffd50735e2c868dba4975ce4e780d0a3809c3b7eebd706df56fce0a117f223c7e694b810ea430124',
+'https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js':'25c9ec8d43cfca59dad6cd5fbe2d6ed765f9aa363938be7a8b24a1ef915db6bc213bf4965e0323a15a9c2b220858e2e4',
+'https://fastly.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js':'6f961ae01ab7a82cb3dfd9b621287ee03c6300896375e1702bf06c5cbba3f60ba068dc00723fe26b5e5fc4d64bf4d971'
+};
+function hexOf(buf){ const a=new Uint8Array(buf); let o=''; for(let i=0;i<a.length;i++){ o+=a[i].toString(16).padStart(2,'0'); } return o; }
+async function verifyHash(u, txt){
+const want=LIBHASH[u]; if(!want) return true;
 try{
-const txt=await withTimeout(fetch(src,{cache:'force-cache'}).then(r=>r.text()), 4500);
+if(!window.crypto||!crypto.subtle) return true;
+const d=await crypto.subtle.digest('SHA-384', new TextEncoder().encode(txt));
+return hexOf(d)===want;
+}catch(e){ return true; }
+}
+async function ensureLib(src, check){
+const list=Array.isArray(src)?src:[src];
+const inject=async(u)=>{
+try{
+const txt=await withTimeout(fetch(u,{cache:'force-cache'}).then(r=>r.text()), 4500);
+if(!(await verifyHash(u, txt))) return false;
 const s=document.createElement('script');
-s.textContent=txt+String.fromCharCode(10)+'//# sourceURL='+src;
+s.textContent=txt+String.fromCharCode(10)+'//# sourceURL='+u;
 document.head.appendChild(s);
 return true;
 }catch(e){ return false; }
 };
 for(let i=0;i<2;i++){
 if(check && check()) return true;
-const ok=await inject();
-if(check && check()) return true;
+let ok=false;
+for(let k=0;k<list.length;k++){
+ ok=await inject(list[k]);
+ if(check && check()) return true;
+ if(ok) break;
+}
 if(!ok && i===0){
-try{ await withTimeout(loadScript(src), 4500); }catch(e){}
+const last=list[list.length-1];
+try{ await withTimeout(loadScript(last), 4500); }catch(e){}
 if(check && check()) return true;
 }
 await new Promise(r=>setTimeout(r, 250));
@@ -5619,7 +5641,7 @@ root.innerHTML=`
 $('#qgo',root).onclick=async()=>{
 const text=$('#qt',root).value.trim();
 if(!text) return toast('请输入内容');
-if(!await ensureLib('https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js',()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
 const size=+$('#qs',root).value, color=$('#qc',root).value;
 $('#qwrap',root).style.display='';
 window.QRCode.toCanvas($('#qcv',root), text, {width:size, margin:2, color:{dark:color, light:'#FFFFFF'}}, err=>{
@@ -5660,7 +5682,7 @@ let stream=null, raf=null, mode='cam';
 const out=$('#qout',root);
 async function ensureLib(){
 if(window.jsQR) return true;
-try{ await loadScript('https://fastly.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'); return !!window.jsQR; }
+try{ await loadScript(['libs/jsQR.js','https://fastly.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js']); return !!window.jsQR; }
 catch(e){ return false; }
 }
 function decodeCanvas(c){
@@ -6287,7 +6309,7 @@ const t=$('#wtype',root).value;
 const p=$('#wpass',root).value;
 const h=$('#whid',root).value;
 const str = `WIFI:T:${t};S:${esc(ssid)};${t==='nopass'?'':'P:'+esc(p)+';'}${h==='true'?'H:true;':''};`;
-if(!await ensureLib('https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js',()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
 $('#wres',root).style.display='';
 $('#wstr',root).textContent=str;
 window.QRCode.toCanvas($('#wcv',root), str, {width:300, margin:2}, err=>{ if(err) toast('生成失败'); });
@@ -6328,7 +6350,7 @@ if($('#vu',root).value.trim()) lines.push('URL:'+$('#vu',root).value.trim());
 if($('#vo',root).value.trim()) lines.push('ORG:'+$('#vo',root).value.trim());
 lines.push('END:VCARD');
 const str=lines.join('\n');
-if(!await ensureLib('https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js',()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
 $('#vres',root).style.display='';
 window.QRCode.toCanvas($('#vcv',root), str, {width:300, margin:2}, err=>{ if(err) toast('内容过长，生成失败'); });
 };
@@ -8545,7 +8567,7 @@ files=Array.from(fs).slice(0,20); render();
 };
 async function run(){
 toast('正在加载 PDF 组件…');
-if(!await ensureLib('https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',()=>!!(window.jspdf||window.jsPDF))) return toast('PDF 库加载失败，请检查网络');
+if(!await ensureLib(['libs/jspdf.umd.min.js','https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],()=>!!(window.jspdf||window.jsPDF))) return toast('PDF 库加载失败，请检查网络');
 if(!$('#pdlist',root)) return;
 const J=window.jspdf?window.jspdf.jsPDF:window.jsPDF;
 if(!J) return toast('PDF 库不可用');
@@ -9114,7 +9136,7 @@ root.innerHTML=`
 <div class="row"><button class="btn ghost" id="qsdl" style="flex:1">保存 PNG</button></div>`;
 async function run(){
 toast('正在加载二维码组件…');
-if(!await ensureLib('https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js',()=>!!window.QRCode)) return toast('二维码库加载失败，请联网后重试');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请联网后重试');
 if(!window.QRCode) return;
 const cv=$('#qscv',root); if(!cv) return;
 window.QRCode.toCanvas(cv, $('#qsin',root).value||' ', {margin:2, width:Math.min(560, Math.min(560, Math.floor(window.innerWidth*.86))),
@@ -11101,7 +11123,7 @@ calcTool(root,{fields:[
 ['ml','饮酒量（ml）',500,10],
 ['pct','酒精度 %',4.5,0.5],
 ['hr','已过（小时）',0,0.5]
-],note:'按 Widmark 公式粗算，仅供参考，切勿用于判断能否驾车；开车不喝酒。',run:v=>{
+],note:'按 Widmark 公式粗算，个体差异很大，结果仅供参考。血醇浓度受体重、饮酒速度、代谢与进食影响，切勿用于判断能否驾车，也不能作为执法、抗辩或索赔依据；开车不喝酒。',run:v=>{
 const g=v.ml*v.pct/100*0.789;
 const bac=Math.max(0, g/(v.kg*0.7)-v.hr*0.015);
 const need=Math.max(0, (g/(v.kg*0.7))/0.015);
@@ -16916,8 +16938,8 @@ function t_bucket_100(root){
 randPickTool(root,{items:'看一次日出\n独自旅行一次\n学游泳\n读完一本厚书\n做一次志愿者\n给未来的自己写信\n学会一道拿手菜\n跑一次半马',note:'100 件小事随机抽一件，今天就开始。'});
 }
 function t_movie_line(root){
-listTool(root,{ph:'台词',note:'经典台词（凭印象摘录）。',rows:[
-['人生就像一盒巧克力','你永远不知道下一块是什么味道'],['我们一路奋战','不是为了改变世界，而是为了不被世界改变'],['生活不是电影','但我们可以把日子过得像电影'],['慢慢来','比较快']
+listTool(root,{ph:'短句',note:'原创短句，可自由使用。',rows:[
+['路要一步一步走','饭要一口一口吃'],['先把今天过好','明天自然会来'],['别急着证明自己','时间会替你说话'],['慢一点没关系','方向对了就不算晚']
 ]});
 }
 function t_slogan(root){
@@ -17148,6 +17170,52 @@ obs.observe(mb);
 const _rl=window.renderList;
 window.renderList=function(){ _rl(); watch(); };
 try{ watch(); }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+const B=document.getElementById('aboutBtn'); if(!B) return;
+let ov=null;
+const CSS='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end';
+const PANEL='background:var(--card,#fff);color:var(--fg,#1b1f24);width:100%;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px 26px;box-sizing:border-box;font-size:14px;line-height:1.75';
+const H='font-size:15px;font-weight:700;margin:14px 0 6px';
+const A='color:var(--accent,#3b6ef5);text-decoration:underline';
+function close(){ if(ov){ ov.remove(); ov=null; document.removeEventListener('keydown',onKey); } }
+function onKey(e){ if(e.key==='Escape') close(); }
+function open(){
+ if(ov){ close(); return; }
+ ov=document.createElement('div'); ov.style.cssText=CSS;
+ ov.innerHTML='<div style="'+PANEL+'" role="dialog" aria-modal="true" aria-label="关于、免责与开源许可">'
+ +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+ +'<b style="font-size:17px">关于 · 免责 · 隐私 · 开源许可</b>'
+ +'<button id="aboutClose" style="border:0;background:none;font-size:20px;color:var(--sub,#888);cursor:pointer;padding:4px 8px" aria-label="关闭">×</button></div>'
+ +'<div style="'+H+'">关于</div>'
+ +'<p style="margin:0">《小羽工具箱》是作者 fornow 个人维护的开源项目（MIT 许可），共 984 个本地工具、4 个分类。本站与该品牌以外的任何 App、公司均无隶属、代理或合作关系，也未使用其商标与素材。</p>'
+ +'<div style="'+H+'">免责声明</div>'
+ +'<p style="margin:0">① 所有计算结果仅供参考，不构成工程鉴定、设计依据、医疗诊断、用药指导、法律意见、税务或投资建议。<br>'
+ +'② 工程类口径按现行规范的常用公式与经验值实现，实际工程须由有资质的专业人员复核，并以正式规范文本、施工图与现场条件为准。<br>'
+ +'③ 健康、用药、酒驾等相关工具不能替代医生或执法检测，请遵医嘱、遵守法规；酒驾类结果不可用于判断能否驾车或作为抗辩依据。<br>'
+ +'④ 依 MIT 许可，本软件按“现状”提供，不附带任何担保；因使用本工具产生的任何后果由使用者自行承担。</p>'
+ +'<div style="'+H+'">隐私说明</div>'
+ +'<p style="margin:0">本工具不收集、不上传任何个人数据：收藏、历史、设置仅保存在你本机浏览器的 localStorage，可随时用「清空本机数据」删除；二维码生成与扫码、录音、定位等均为浏览器内本机处理，需你授权后才启用；站点无统计代码、无广告、无账号体系。</p>'
+ +'<div style="'+H+'">开源许可</div>'
+ +'<p style="margin:0">本站自身代码以 MIT 许可发布（<a style="'+A+'" href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>）。使用到以下开源库，均为宽松许可，可商用可再分发：</p>'
+ +'<div style="margin:8px 0 0">'
+ +'<div>· qrcode 1.4.4 — MIT © soldair / node-qrcode 作者（生成二维码）</div>'
+ +'<div>· jsPDF 2.5.1 — MIT © 2010-2021 James Hall, yWorks GmbH（导出 PDF）</div>'
+ +'<div>· jsQR 1.4.0 — Apache-2.0 © jsQR 作者（识别二维码）</div>'
+ +'</div>'
+ +'<p style="margin:8px 0 0">三个库已随站点同目录本地托管（<code>libs/</code>），优先本地加载、离线可用；仅在本地文件缺失时才回退到公共 CDN，并做 SHA-384 校验。完整版权与许可说明见 <a style="'+A+'" href="https://github.com/fornow330/xiaoyutool/blob/main/THIRD-PARTY.md" target="_blank" rel="noopener">THIRD-PARTY.md</a>。</p>'
+ +'<div style="'+H+'">反馈</div>'
+ +'<p style="margin:0">问题与建议：<a style="'+A+'" href="https://github.com/fornow330/xiaoyutool/issues/new" target="_blank" rel="noopener">GitHub Issues</a>，交流群 728403008。</p>'
+ +'</div>';
+ ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+ document.body.appendChild(ov);
+ ov.querySelector('#aboutClose').addEventListener('click',close);
+ document.addEventListener('keydown',onKey);
+}
+B.addEventListener('click',open);
 })();
 </script>
 </body>

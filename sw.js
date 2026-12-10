@@ -1,5 +1,5 @@
-const CACHE = 'xy-toolbox-v46';
-const PRE = ['./', './index.html', './calcdata.js?v=590', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'xy-toolbox-v47';
+const PRE = ['./', './index.html', './calcdata.js?v=590', './manifest.json', './icon-192.png', './icon-512.png', './libs/qrcode.min.js', './libs/jspdf.umd.min.js', './libs/jsQR.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
