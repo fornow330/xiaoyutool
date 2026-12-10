@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.87">
+<meta name="xyver" content="5.88">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小羽工具箱">
 <link rel="manifest" href="manifest.json">
-<link rel="preload" href="calcdata.js?v=587" as="script">
+<link rel="preload" href="calcdata.js?v=588" as="script">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232C63F0'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -337,7 +337,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.87</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.88</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="chkUpd" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">检查更新</button>
@@ -2919,15 +2919,7 @@ if(bca) bca.addEventListener('click',function(){
   copyText(ls2.join('\n')); toast('已复制 '+ls2.length+' 项');
 });
 const bx=root.querySelector('#bigBatchExp');
-if(bx) bx.addEventListener('click',function(){
-  if(!lastBatch||!lastBatch.length){ toast(L('先跑一次批量','Run batch first')); return; }
-  const head=lastM.f.map(function(x){return x[1];}).join(',')+','+lastM.o[0];
-  const csv='\ufeff'+[head].concat(lastBatch.map(function(r){return r[0].split(' / ').join(',')+','+(r[1]==='—'?'—,'+(r[2]||'无效'):(r[2]||r[1]));})).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='batch-result.csv'; a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-  toast(L('已导出批量结果','Batch exported'));
-});
+if(bx) bx.addEventListener('click',function(){ if(!lastBatch||!lastBatch.rows){ toast(L('先跑一次批量','Run batch first')); return; } onCsv(); });
 const cIn=root.querySelector('#bigCsvIn'), cF=root.querySelector('#bigCsvFile');
 if(cIn&&cF){
 cIn.addEventListener('click',function(){ cF.click(); });
@@ -2982,7 +2974,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=587';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=588';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -17098,7 +17090,7 @@ const SAN={
  xy_toolrank:function(v){ const o=JSON.parse(v); if(!o||typeof o!=='object'||Array.isArray(o)) return null; const r={}; Object.keys(o).forEach(function(k){ if(okId(k)&&typeof o[k]==='number'&&isFinite(o[k])&&o[k]>0) r[k]=Math.min(o[k],1e6); }); return JSON.stringify(r); },
  xy_bigfav:function(v){ return SAN.mapObj(v); },
  xy_biguse:function(v){ return SAN.mapObj(v); },
- xy_bighist:function(v){ const a=JSON.parse(v); return Array.isArray(a)?JSON.stringify(a.filter(h=>h&&typeof h.n==='string'&&typeof h.k==='string'&&h.n.length<200).slice(0,8)):null; },
+ xy_bighist:function(v){ const a=JSON.parse(v); return Array.isArray(a)?JSON.stringify(a.filter(h=>h&&typeof h.n==='string'&&typeof h.k==='string'&&h.n.length<200&&(!h.t||typeof h.t==='number')).slice(0,40)):null; },
  xy_bigpresets:function(v){ const a=JSON.parse(v); return Array.isArray(a)?JSON.stringify(a.filter(pp=>pp&&typeof pp.n==='string'&&Array.isArray(pp.v)).slice(0,20)):null; },
  xy_bigprec:function(v){ return /^(auto|2|3|sig|raw)$/.test(v)?v:null; },
  xy_bigcomma:function(v){ return (v==='1'||v==='0')?v:null; },
@@ -17108,8 +17100,7 @@ const SAN={
 let n=0, skip=0;
 Object.keys(d).forEach(function(k){ const isX=KEYS.indexOf(k)>=0, isE=/^(xy_|tb_|pb_|ct_)/.test(k); if(!isX && !isE) return; const h=SAN[k]; let val=null; if(h){ try{ val=h(d[k]); }catch(err){ val=null; } } else { val=(typeof d[k]==='string' && d[k].length<200000 && d[k].indexOf('<script')<0)?d[k]:null; } if(val===null){ skip++; return; } try{ lsw(k,val); n++; }catch(err){ skip++; } });
 if(!n){ toast('这个文件里没有可用设置'); return; }
-if(skip) toast('已导入 '+n+' 项，跳过 '+skip+' 项无效数据'); else toast('已导入，正在刷新');
-toast('已导入，正在刷新');
+toast(skip?('已导入 '+n+' 项，跳过 '+skip+' 项无效数据'):'已导入，正在刷新');
 setTimeout(function(){ location.reload(); }, 800);
 }catch(e){ toast('文件格式不对'); }
 };
