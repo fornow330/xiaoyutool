@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.91">
+<meta name="xyver" content="5.92">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.91</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.92</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -5565,9 +5565,17 @@ show(ALL.filter(x=>x.n.includes(kw)||kw.includes(x.n.replace(/（.*）/,''))), k
 $('#tres',root).innerHTML='<p class="hint m0">输入物品名开始查询</p>';
 }
 function loadScript(src){
+const list=Array.isArray(src)?src.slice():[src];
 return new Promise((res,rej)=>{
-const s=document.createElement('script'); s.src=src; s.onload=()=>res(); s.onerror=()=>rej(new Error('加载失败'));
+let i=0;
+function next(){
+if(i>=list.length){ rej(new Error('加载失败')); return; }
+const s=document.createElement('script'); s.src=list[i++];
+s.onload=()=>res();
+s.onerror=()=>{ s.remove(); next(); };
 document.head.appendChild(s);
+}
+next();
 });
 }
 function withTimeout(p, ms){
