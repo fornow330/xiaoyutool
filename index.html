@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.3">
+<meta name="xyver" content="6.4">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.3</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.4</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2525,7 +2525,9 @@ return '<option value="'+i+'">'+(fv[x.key]?'★ ':'')+((us[x.key]&&curP!==-3)?'�
 cur=list.length?0:-1;
 if(pendingRestore){ pendingRestore=false; try{ const li=lsGet('xy_biglastitem',{}); if(li&&li.k===bd.k&&li.n){ const idx=list.findIndex(function(x){return x.m.n===li.n;}); if(idx>=0){ S.value=idx; cur=idx; } } }catch(e){} }
 fields();
-try{ const sd=window.__bigSeed; if(sd&&sd.k===bd.k&&sd.n){ window.__bigSeed=null; const idx=list.findIndex(function(x){return x.m.n===sd.n;}); if(idx>=0){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } try{ toast('已按链接参数恢复'); }catch(_){} } } }catch(e){}
+try{ const sd=window.__bigSeed; if(sd&&sd.k===bd.k&&sd.n){ window.__bigSeed=null; let idx=list.findIndex(function(x){return x.m.n===sd.n;}); const cap=Math.min(list.length,200);
+if(idx<0||idx>=cap){ try{ Q.value=sd.n; if(Q&&typeof Q.oninput!=='function'){} filt(); }catch(_){ } idx=list.findIndex(function(x){return x.m.n===sd.n;}); }
+if(idx>=0&&idx<Math.min(list.length,200)){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
 run();
 }
 function fields(){
@@ -2650,7 +2652,11 @@ clearTimeout(histTimer);
 histTimer=setTimeout(function(){
 if(!list[cur]||hardBad) return;
 const hs=lsGet(BIGHIST,[]);
-hs.unshift({k:bd.k, n:list[cur].g+' · '+m.n, v:keys.map(function(k){return v[k];}), r:rows.length? rows[0][1]:'—', t:Date.now()});
+const __nm=list[cur].g+' · '+m.n, __vv=keys.map(function(k){return v[k];});
+const __same=hs.findIndex(function(x){ return x.k===bd.k && x.n===__nm && JSON.stringify(x.v)===JSON.stringify(__vv); });
+if(__same===0){ return; }
+if(__same>0) hs.splice(__same,1);
+hs.unshift({k:bd.k, n:__nm, v:__vv, r:rows.length? rows[0][1]:'—', t:Date.now()});
 lsSet(BIGHIST, hs.slice(0,40));
 try{ if(C && !C.querySelector('.chip[data-p="-3"]') && recentNames().length) chips(); }catch(_){}
 }, 600);
