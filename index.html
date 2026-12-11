@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.99">
+<meta name="xyver" content="6.0">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.99</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.0</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -9973,14 +9973,22 @@ ${opt.modes.map((m,i)=>`<button class="btn${i?' ghost':''}" data-cm="${i}">${m.l
 </div>
 ${txtOut(opt.outLabel||'结果','cvOut')}
 ${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
-root.addEventListener('click',e=>{
-const b=e.target.closest('[data-cm]'); if(!b) return;
-const m=opt.modes[+b.dataset.cm];
+let cur=0, tm=0;
+function run(quiet){
+const m=opt.modes[cur]; if(!m) return;
 try{
 const r=m.fn($('#cvIn',root).value);
-{const empty=(r==null||r===''); if(empty) toast('没解析出内容，检查一下输入格式'); $('#cvOut',root).textContent=empty?'—':r;}
+const empty=(r==null||r===''); if(empty&&!quiet) toast('没解析出内容，检查一下输入格式'); $('#cvOut',root).textContent=empty?'—':r;
 }catch(err){ console.warn('[convTool]',err); const msg=String(err&&err.message||''); toast(/Cannot|undefined|null|not a function|is not|SyntaxError|JSON/i.test(msg)?'没解析出来，检查一下输入格式':'转换失败：'+msg); }
+}
+root.addEventListener('click',e=>{
+const b=e.target.closest('[data-cm]'); if(!b) return;
+cur=+b.dataset.cm;
+root.querySelectorAll('[data-cm]').forEach(x=>x.classList.toggle('ghost',x!==b));
+run(0);
 });
+root.addEventListener('input',e=>{ if(!e.target||e.target.id!=='cvIn') return; clearTimeout(tm); tm=setTimeout(()=>run(1),150); });
+return ()=>clearTimeout(tm);
 }
 let CN_MAP=null, CN_LOADING=false;
 function cnMap(){
