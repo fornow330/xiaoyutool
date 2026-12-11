@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.93">
+<meta name="xyver" content="5.94">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -336,7 +336,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.93</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.94</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1498,6 +1498,38 @@ const url = URL.createObjectURL(blob);
 const a = document.createElement('a'); a.href = url; a.download = name;
 document.body.appendChild(a); a.click(); a.remove();
 setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+async function zipStore(items){
+const enc=new TextEncoder();
+const tab=new Uint32Array(256);
+for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):(c>>>1);tab[i]=c>>>0;}
+const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=tab[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+const parts=[],dirs=[];let off=0;
+const DT=0x5A21, DD=0x5A21;
+for(const it of items){
+const data=new Uint8Array(await it.blob.arrayBuffer());
+const name=enc.encode(it.name);
+const c=crc(data);
+const lh=new DataView(new ArrayBuffer(30));
+lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true);
+lh.setUint16(8,0,true); lh.setUint16(10,DT,true); lh.setUint16(12,DD,true);
+lh.setUint32(14,c,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true);
+lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+parts.push(new Uint8Array(lh.buffer),name,data);
+const dh=new DataView(new ArrayBuffer(46));
+dh.setUint32(0,0x02014b50,true); dh.setUint16(4,20,true); dh.setUint16(6,20,true);
+dh.setUint16(8,0x0800,true); dh.setUint16(10,0,true); dh.setUint16(12,DT,true); dh.setUint16(14,DD,true);
+dh.setUint32(16,c,true); dh.setUint32(20,data.length,true); dh.setUint32(24,data.length,true);
+dh.setUint16(28,name.length,true); dh.setUint16(30,0,true); dh.setUint16(32,0,true);
+dh.setUint16(34,0,true); dh.setUint16(36,0,true); dh.setUint32(38,0,true); dh.setUint32(42,off,true);
+dirs.push(new Uint8Array(dh.buffer),name);
+off += 30+name.length+data.length;
+}
+const dirSize=dirs.reduce((a,b)=>a+b.length,0);
+const cd=new DataView(new ArrayBuffer(22));
+cd.setUint32(0,0x06054b50,true); cd.setUint16(8,items.length,true); cd.setUint16(10,items.length,true);
+cd.setUint32(12,dirSize,true); cd.setUint32(16,off,true); cd.setUint16(20,0,true);
+return new Blob([...parts,...dirs,new Uint8Array(cd.buffer)],{type:'application/zip'});
 }
 function downloadDataUrl(url, name){
 if(window.AndroidSaver && typeof window.AndroidSaver.save==='function' && /^data:/.test(url)){
@@ -4276,7 +4308,7 @@ root.innerHTML=`
 <div class="box" style="display:none" id="gwrap">
 <div class="grid9" id="grid9"></div>
 <div class="row mt12">
-<button class="btn" id="all">下载全部（9 张）</button>
+<button class="btn" id="all">打包下载 ZIP（9 张）</button>
 <button class="btn ghost" id="one">下载单张</button>
 </div>
 <p class="hint" id="gh">点任意一格可单独保存那一块。</p>
@@ -4299,12 +4331,20 @@ c.onclick=()=>{ c.toBlob(b=>{ download(b,'九宫格_'+(i+1)+'.jpg'); toast('已�
 }
 $('#gwrap',root).style.display='';
 };
-$('#all',root).onclick=()=>{
+$('#all',root).onclick=async()=>{
 if(!pieces.length) return toast('请先选图');
-pieces.forEach((c,i)=>setTimeout(()=>{
-c.toBlob(b=>download(b,'九宫格_'+(i+1)+'.jpg'),'image/jpeg',.94);
-}, i*350));
-toast('开始依次保存 9 张');
+try{
+const items=[];
+for(let i=0;i<pieces.length;i++){
+const b=await new Promise(r=>pieces[i].toBlob(r,'image/jpeg',.94));
+items.push({name:'九宫格_'+(i+1)+'.jpg',blob:b});
+}
+download(await zipStore(items),'九宫格_'+items.length+'张.zip');
+toast('已打包 '+items.length+' 张');
+}catch(e){
+pieces.forEach((c,i)=>setTimeout(()=>{c.toBlob(b=>download(b,'九宫格_'+(i+1)+'.jpg'),'image/jpeg',.94);}, i*350));
+toast('打包失败，改为逐张保存');
+}
 };
 $('#one',root).onclick=()=>{
 const n=parseInt(prompt('要保存第几张（1-9）','1'));
@@ -8457,7 +8497,7 @@ root.innerHTML=`
 <p class="hint">输出为 JPG，逐张二分调质量逼近目标大小；透明背景会变成白底。</p>
 </div>
 <div class="box" id="bblist"><p class="hint m0">还没有图片</p></div>
-<div class="box" style="display:none" id="bball"><button class="btn block" id="bbdl">全部下载</button></div>`;
+<div class="box" style="display:none" id="bball"><button class="btn block" id="bbdl">打包下载 ZIP</button></div>`;
 const done=[];
 $('#bbt',root).addEventListener('input',e=>$('#bbtv',root).textContent=e.target.value+' KB');
 $('#bbm',root).addEventListener('input',e=>$('#bbmv',root).textContent=e.target.value+' px');
@@ -8510,9 +8550,14 @@ toast('已处理 '+done.length+' 张');
 root.addEventListener('click',e=>{
 const b=e.target.closest('[data-dl]'); if(b){ const x=done[+b.dataset.dl]; download(x.blob,x.name); toast('已保存'); }
 });
-$('#bbdl',root).onclick=()=>{
-done.forEach((x,i)=>setTimeout(()=>download(x.blob,x.name), i*260));
-if(done.length>3) toast('浏览器可能提示「允许多个下载」');
+$('#bbdl',root).onclick=async()=>{
+if(!done.length) return;
+try{
+const items=done.map((x,i)=>({name:x.name||('图片'+(i+1)+'.jpg'),blob:x.blob}));
+const zb=await zipStore(items);
+download(zb,'压缩结果_'+items.length+'张.zip');
+toast('已打包 '+items.length+' 张');
+}catch(e){ done.forEach((x,i)=>setTimeout(()=>download(x.blob,x.name), i*260)); toast('打包失败，已逐张下载'); }
 };
 render();
 }
@@ -10626,16 +10671,22 @@ $('#slSave',root).onclick=async ()=>{
 if(!img) return toast('先选择长图');
 const seg=Math.max(200,+$('#slH',root).value||1200);
 const n=Math.ceil(img.naturalHeight/seg);
+const items=[];
 for(let i=0;i<n;i++){
 const cv=document.createElement('canvas');
 cv.width=img.naturalWidth;
 cv.height=Math.min(seg, img.naturalHeight-i*seg);
 cv.getContext('2d').drawImage(img,0,-i*seg);
 const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
-download(blob,'长图_'+String(i+1).padStart(2,'0')+'.jpg');
-await new Promise(r=>setTimeout(r,450));
+items.push({name:'长图_'+String(i+1).padStart(2,'0')+'.jpg',blob:blob});
 }
-toast('已保存 '+n+' 张');
+try{
+download(await zipStore(items),'长图切段_'+n+'张.zip');
+toast('已打包 '+n+' 张');
+}catch(e){
+for(let i=0;i<items.length;i++){ download(items[i].blob,items[i].name); await new Promise(r=>setTimeout(r,450)); }
+toast('打包失败，已逐张保存');
+}
 };
 }
 function t_ratio(root){
