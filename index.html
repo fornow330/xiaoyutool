@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.1">
+<meta name="xyver" content="6.2">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.1</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.2</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1891,7 +1891,14 @@ let groupMode=!!lsGet('xy_group',false);
 let qTimer=null;
 function recentQs(){ return lsGet('xy_recentq',[]); }
 function pushRecentQ(v){ if(!v) return; const l=recentQs().filter(function(x){return x!==v;}); l.unshift(v); lsSet('xy_recentq', l.slice(0,6)); }
+let qComp=false;
+$('#q').addEventListener('compositionstart',()=>{ qComp=true; });
+$('#q').addEventListener('compositionend', e=>{
+  qComp=false; clearTimeout(qTimer);
+  const v=e.target.value.trim(); curQuery=v; try{ loadBig(); }catch(e){} renderList(); if(v.length>=2) pushRecentQ(v);
+});
 $('#q').addEventListener('input', e=>{
+  if(qComp) return;
   const v=e.target.value.trim();
   clearTimeout(qTimer);
   qTimer=setTimeout(function(){ curQuery=v; try{ loadBig(); }catch(e){} renderList(); if(v.length>=2) pushRecentQ(v); }, 80);
@@ -2451,8 +2458,8 @@ root.innerHTML='<div class="box">'
 +'<button class="btn ghost" id="bigShare" style="height:36px;font-size:13px;padding:0 12px;flex:0 0 auto">'+L('分享','Share')+'</button>'
 +'</div></div>'
 +'<div class="box" id="bigOut" aria-live="polite" aria-atomic="true"></div>'
-+'<div class="box" id="bigBatch" style="display:none"><div class="lbl">'+L('批量计算（每行一个数，套用第一个参数）','Batch calculate (one value per line)')+'</div>'
-+'<textarea id="bigBatchIn" rows="5" placeholder="'+L('每行一个数，例如 250 / 300 / 400','One value per line, e.g. 250')+'"></textarea>'
++'<div class="box" id="bigBatch" style="display:none"><div class="lbl">'+L('批量计算（每行一组参数，逗号/空格/Tab 分隔，缺列按默认值）','Batch calculate (one param set per line, comma/space/Tab separated)')+'</div>'
++'<textarea id="bigBatchIn" rows="5" placeholder="'+L('每行一组参数，如 250,1,360；只填一个数时套用第一个参数','One param set per line, e.g. 250,1,360')+'"></textarea>'
 +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="bigBatchRun" style="flex:1">'+L('开始批量','Run batch')+'</button><button class="btn ghost" id="bigBatchTpl" style="flex:0 0 auto;padding:0 12px">'+L('下载模板','Template')+'</button><button class="btn ghost" id="bigBatchExp" style="flex:0 0 auto;padding:0 12px">'+L('导出结果','Export')+'</button><button class="btn ghost" id="bigCsvIn" style="flex:0 0 auto;padding:0 12px">'+L('导入 CSV','Import CSV')+'</button><input type="file" id="bigCsvFile" accept=".csv,.txt,text/csv" hidden></div></div>'
 +'<div class="box" id="bigPreset" style="display:none"></div>'
 +'<div class="box" id="bigForm" style="display:none"></div>'
@@ -2568,18 +2575,21 @@ const badD=[]; let hardBad=false;
 m.f.forEach(function(x){
 const el=F.querySelector('#bigf_'+x[0]);
 const se=F.querySelector('.umul[data-for="'+x[0]+'"]');
-const txt=el?String(el.value).trim():'';
+const txt0=el?String(el.value).trim():'';
+const txt=txt0.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/．/g,'.').replace(/[－−﹣]/g,'-');
 const num=parseFloat(txt);
 const bad=(txt==='' || !isFinite(num));
 const lb=String(x[1]);
 const mustPos=/(直径|半径|宽度|宽|厚|长|距|面积|体积|跨度|间距|高度)/.test(lb) && !/高差|高程|标高|增长|降低/.test(lb);
 const isRate=/(%|百分比)/.test(lb) || /概率|占比/.test(lb);
-const negErr = isFinite(num) && num<0;
+const negOk = /差|变|亏|负值|节省|增减|优惠|折|盈亏|涨跌|收益|温度|海拔|位移|挠度|倾斜/.test(lb);
+const negErr = isFinite(num) && num<0 && !negOk;
+const negHard = negErr && /本金|金额|总额|存款|贷款|数量|个数|根数|块数|片数|面积|体积|长度|宽度|高度|厚度|直径|重量|质量|单价|价格|费用|工资|月供|收入|支出|成本|容量|流量|用量|天数|工时|次数|年数|月数|人数|人口|利率|税率|利率|百分比|系数/.test(lb);
 const rateErr = isFinite(num) && isRate && num>100;
 const ratioErr = isFinite(num) && !/%/.test(lb) && /比例|占比|折扣/.test(lb) && num>1;
 const posErr = isFinite(num) && mustPos && num<=0 && !/增量|变化/.test(lb);
 if(el) el.classList.toggle('bad', bad || negErr || rateErr || posErr || ratioErr);
-if(bad||posErr||ratioErr) hardBad=true;
+if(bad||posErr||ratioErr||negHard) hardBad=true;
 if(bad) badD.push(lb);
 else if(negErr) badD.push(lb+'（不能为负）');
 else if(rateErr) badD.push(lb+'（应在 0–100）');
