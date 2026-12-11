@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.95">
+<meta name="xyver" content="5.96">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.95</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.96</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3805,7 +3805,7 @@ return stop;
 function t_textstat(root){
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="tx" placeholder="粘贴或输入文字，统计结果实时更新" style="border:0;border-radius:14px;min-height:180px;background:#fff;padding:14px"></textarea>
+<textarea id="tx" placeholder="粘贴或输入文字，统计结果实时更新" style="border:0;border-radius:14px;min-height:180px;background:var(--card);padding:14px"></textarea>
 </div>
 <div class="box">
 <div class="kv"><span>字符数（含空格）</span><b id="s1">0</b></div>
@@ -3884,7 +3884,7 @@ const b=e.target.closest('[data-copy]'); if(b) copyText(b.dataset.copy);
 function t_texttool(root){
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="tt" placeholder="把要处理的文本放进来" style="border:0;border-radius:14px;min-height:170px;background:#fff;padding:14px"></textarea>
+<textarea id="tt" placeholder="把要处理的文本放进来" style="border:0;border-radius:14px;min-height:170px;background:var(--card);padding:14px"></textarea>
 </div>
 <div class="box">
 <p class="lbl">一键处理</p>
@@ -3947,7 +3947,7 @@ const M={'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','
 const R={}; Object.keys(M).forEach(k=>R[M[k]]=k);
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="mi" placeholder="输入英文、数字或摩斯码（. - /）" style="border:0;border-radius:14px;min-height:120px;background:#fff;padding:14px"></textarea>
+<textarea id="mi" placeholder="输入英文、数字或摩斯码（. - /）" style="border:0;border-radius:14px;min-height:120px;background:var(--card);padding:14px"></textarea>
 </div>
 <div class="row" style="margin-bottom:12px">
 <button class="btn" id="enc">文字转摩斯</button>
@@ -4005,7 +4005,7 @@ root.innerHTML=`
 <button data-m="dec">解码</button>
 </div>
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="bi" placeholder="输入内容" style="border:0;border-radius:14px;min-height:130px;background:#fff;padding:14px"></textarea>
+<textarea id="bi" placeholder="输入内容" style="border:0;border-radius:14px;min-height:130px;background:var(--card);padding:14px"></textarea>
 </div>
 <button class="btn block" id="run">转换</button>
 <div class="box mt12">
@@ -4044,7 +4044,7 @@ $('#swap',root).onclick=()=>{ ta.value=out.textContent; };
 function t_urlcode(root){
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="ui" placeholder="粘贴网址或参数值" style="border:0;border-radius:14px;min-height:120px;background:#fff;padding:14px"></textarea>
+<textarea id="ui" placeholder="粘贴网址或参数值" style="border:0;border-radius:14px;min-height:120px;background:var(--card);padding:14px"></textarea>
 </div>
 <div class="box">
 <p class="lbl">操作</p>
@@ -4128,7 +4128,7 @@ root.innerHTML=`
 <button data-alg="SHA-512">SHA-512</button>
 </div>
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="hv" placeholder="输入要计算哈希的文本" style="border:0;border-radius:14px;min-height:110px;background:#fff;padding:14px"></textarea>
+<textarea id="hv" placeholder="输入要计算哈希的文本" style="border:0;border-radius:14px;min-height:110px;background:var(--card);padding:14px"></textarea>
 </div>
 <button class="btn block" id="ht">计算文本哈希</button>
 <div class="box mt12">
@@ -4446,7 +4446,7 @@ root.innerHTML=`
 <div class="box" style="display:none" id="cwrap">
 <canvas id="cc" style="width:100%;cursor:crosshair"></canvas>
 <div style="display:flex;align-items:center;gap:12px;margin-top:14px">
-<div id="sw" style="width:52px;height:52px;border-radius:12px;border:1px solid var(--line);flex:none;background:#fff"></div>
+<div id="sw" style="width:52px;height:52px;border-radius:12px;border:1px solid var(--line);flex:none;background:var(--card)"></div>
 <div style="min-width:0">
 <div id="hex" style="font-size:19px;font-weight:700;font-family:ui-monospace,monospace">#FFFFFF</div>
 <div id="rgb" style="font-size:12.5px;color:var(--sub)">rgb(255,255,255)</div>
@@ -5830,7 +5830,7 @@ gen();
 function t_jsonfmt(root){
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="jin" placeholder="粘贴 JSON" style="border:0;border-radius:14px;min-height:150px;background:#fff;padding:14px;font-family:ui-monospace,monospace;font-size:14px"></textarea>
+<textarea id="jin" placeholder="粘贴 JSON" style="border:0;border-radius:14px;min-height:150px;background:var(--card);padding:14px;font-family:ui-monospace,monospace;font-size:14px"></textarea>
 </div>
 <div class="row" style="margin-bottom:12px">
 <button class="btn" id="jf">格式化</button>
@@ -6157,7 +6157,7 @@ root.innerHTML=`
 </div>`;
 $('#sgo',root).onclick=()=>{
 const colors=['#FFFFFF','#000000','#FF0000','#00FF00','#0000FF','#808080','#FFFF00','#00FFFF','#FF00FF'];
-const layer=fullscreenLayer('<div id="sst" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff"><div id="sname" style="position:absolute;bottom:40px;color:rgba(128,128,128,.9);font-size:14px">点击切换颜色</div></div>');
+const layer=fullscreenLayer('<div id="sst" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card)"><div id="sname" style="position:absolute;bottom:40px;color:rgba(128,128,128,.9);font-size:14px">点击切换颜色</div></div>');
 const st=layer.querySelector('#sst'), nm=layer.querySelector('#sname');
 let i=0;
 function paint(){ st.style.background=colors[i]; nm.textContent=colors[i]+'  ('+(i+1)+'/'+colors.length+') 轻点切换'; }
@@ -6171,7 +6171,7 @@ i=(i+1)%colors.length; paint();
 function t_speech(root){
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="sp" placeholder="输入要朗读的文字" style="border:0;border-radius:14px;min-height:130px;background:#fff;padding:14px">今天天气不错，适合出门走走。</textarea>
+<textarea id="sp" placeholder="输入要朗读的文字" style="border:0;border-radius:14px;min-height:130px;background:var(--card);padding:14px">今天天气不错，适合出门走走。</textarea>
 </div>
 <div class="box">
 <p class="lbl">语音</p>
@@ -7660,7 +7660,7 @@ $('#tgo',root).click();
 function t_note(root){
 root.innerHTML=`
 <div class="box" style="padding:0;overflow:hidden">
-<textarea id="nt" placeholder="随手记点什么，自动保存到本机" style="min-height:300px;border:0;border-radius:14px;padding:16px;font-size:15.5px;line-height:1.75;background:#fff"></textarea>
+<textarea id="nt" placeholder="随手记点什么，自动保存到本机" style="min-height:300px;border:0;border-radius:14px;padding:16px;font-size:15.5px;line-height:1.75;background:var(--card)"></textarea>
 </div>
 <div class="box">
 <div class="row">
