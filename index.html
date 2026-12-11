@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.4">
+<meta name="xyver" content="6.5">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -323,7 +323,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
   </div>
   <div class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-    <input id="q" type="search" placeholder="搜索工具，如 二维码 / 单位换算" autocomplete="off">
+    <input id="q" type="search" aria-label="搜索工具" placeholder="搜索工具，如 二维码 / 单位换算" autocomplete="off">
   </div>
   <div class="recent" id="favbar" hidden></div>
   <div class="recent" id="recent" hidden></div>
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.4</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.5</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1470,6 +1470,10 @@ const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 let toastTimer;
 const TOASTEN={'已复制':'Copied','已复制全部':'Copied all','已恢复默认值':'Defaults restored','已收藏口径':'Saved','已取消收藏':'Removed','先选一个口径':'Pick a metric first','先选图片':'Choose an image first','先写点内容':'Enter some text first','上限要大于下限':'Max must exceed min','全部完成':'Done','已切换到深色':'Dark mode','已切换到浅色':'Light mode','已清空':'Cleared','没有可复制的结果':'Nothing to copy','已复制到剪贴板':'Copied','保存成功':'Saved','导入成功':'Imported','已导出设置':'Settings exported','已导入，正在刷新':'Imported, reloading','设置包太大，没导入':'File too large','这个文件里没有可用设置':'No usable settings'};
+window.addEventListener('unhandledrejection',function(e){
+try{ const m=(e.reason&&(e.reason.message||e.reason.name))||''; if(m) toast(m.indexOf('图片')>=0?m:'处理失败：'+m); }catch(_){ }
+if(e.preventDefault) e.preventDefault();
+},true);
 function toast(msg){ if(LANG==='en' && TOASTEN[msg]) msg=TOASTEN[msg];
 const t = $('#toast'); t.textContent = msg; t.classList.add('on');
 clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('on'), 1900);
@@ -1560,7 +1564,7 @@ inp.click();
 }
 function loadImg(file){
 return new Promise((res,rej)=>{
-const img=new Image(); img.onload=()=>res(img); img.onerror=rej;
+const img=new Image(); img.onload=()=>res(img); img.onerror=()=>rej(new Error('文件不是有效图片，请换 JPG/PNG/WebP'));
 img.src=URL.createObjectURL(file);
 });
 }
@@ -1570,6 +1574,7 @@ const img=new Image(); img.crossOrigin='anonymous'; img.onload=()=>res(img); img
 });
 }
 let curCat='all', curQuery='';
+function nq(v){ v=String(v==null?'':v); try{ v=v.normalize('NFKC'); }catch(_){ } return v.replace(/\u3000/g,' ').trim(); }
 const RCKEY='xy_recent';
 function getRecent(){ try{ const v=JSON.parse(localStorage.getItem(RCKEY)||'[]'); return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]; }catch(e){ return []; } }
 function pushRecent(id){ try{ const a=getRecent().filter(x=>x!==id); a.unshift(id); lsw(RCKEY, JSON.stringify(a.slice(0,8))); RECENT_IDS=new Set(a.slice(0,8)); }catch(e){} }
@@ -1687,9 +1692,10 @@ let data=null;
 if(!BIGCALC_){ try{ loadBig(function(){ bigTipFix(); }); }catch(e){} return ''; }
 data=BIGCALC_;
 const hits=[];
+const qs=String(curQuery).toLowerCase().split(/[\s·・]+/).filter(Boolean);
 data.forEach(function(bd,bi){
 let n=0;
-bd.groups.forEach(function(g){ g.m.forEach(function(mm){ if(mm.n.indexOf(curQuery)>=0) n++; }); });
+bd.groups.forEach(function(g){ g.m.forEach(function(mm){ const nm=String(mm.n).toLowerCase(); let ok=qs.length>0; for(let i=0;i<qs.length;i++){ if(nm.indexOf(qs[i])<0){ ok=false; break; } } if(ok) n++; }); });
 if(n) hits.push({i:bi, n:n, name:bd.n});
 });
 if(!hits.length) return '';
@@ -1867,7 +1873,7 @@ if(fm){ const box=$('#favbar'); const ts=[...getFav()].map(i=>TOOLS.find(t=>t.id
 if(e.target.closest('#favLess')){ renderFav(); return; }
 if(e.target.closest('#clearRQ')){ lsSet('xy_recentq',[]); const b=document.getElementById('recentQ'); if(b) b.remove(); return; }
 const rq=e.target.closest('[data-rq]');
-if(rq){ const v=decodeURIComponent(rq.dataset.rq); $('#q').value=v; curQuery=v; const b=document.getElementById('recentQ'); if(b) b.remove(); renderList(); return; }
+if(rq){ const v=nq(decodeURIComponent(rq.dataset.rq)); $('#q').value=v; curQuery=v; const b=document.getElementById('recentQ'); if(b) b.remove(); renderList(); return; }
 const pf=e.target.closest('[data-prof]');
 if(pf){ const raw=pf.dataset.prof.split('|'); const bi=+raw[0]; const g=decodeURIComponent(raw[1]);
   if(!BIGCALC_){ lsSet('xy_biglast',{g:g}); loadBig(function(){ try{ openTool('big'+bi); }catch(e){} }); return; }
@@ -1895,11 +1901,11 @@ let qComp=false;
 $('#q').addEventListener('compositionstart',()=>{ qComp=true; });
 $('#q').addEventListener('compositionend', e=>{
   qComp=false; clearTimeout(qTimer);
-  const v=e.target.value.trim(); curQuery=v; try{ loadBig(); }catch(e){} renderList(); if(v.length>=2) pushRecentQ(v);
+  const v=nq(e.target.value); curQuery=v; try{ loadBig(); }catch(e){} renderList(); if(v.length>=2) pushRecentQ(v);
 });
 $('#q').addEventListener('input', e=>{
   if(qComp) return;
-  const v=e.target.value.trim();
+  const v=nq(e.target.value);
   clearTimeout(qTimer);
   qTimer=setTimeout(function(){ curQuery=v; try{ loadBig(); }catch(e){} renderList(); if(v.length>=2) pushRecentQ(v); }, 80);
 });
@@ -2773,7 +2779,8 @@ const raw=(BOX.querySelector('#bigBatchIn').value||'').trim();
 if(!raw){ toast('请输入数据'); return; }
 const allRows=raw.split(/\n/).filter(function(l){return l.trim()!=='';});
 const cut=allRows.length>200;
-const rows=allRows.slice(0,200).map(function(l){ return l.split(/[\s,，\t]+/).filter(function(x){return x!=='';}); });
+let rows=allRows.slice(0,200).map(function(l){ return l.split(/[\s,，\t]+/).filter(function(x){return x!=='';}); });
+if(rows.length>1){ const f0=rows[0]; const nn=f0.filter(function(x){ return !isFinite(parseFloat(x)); }).length; if(nn>=Math.ceil(f0.length/2)) rows=rows.slice(1); }
 const fns=m.e.map(function(expr){ return cfn(keys,expr); });
 const outs=m.o||[], units=String(m.u||'').split('、');
 const outLabs=outs.map(function(lb,i){ const u=(units[i]||units[0]||'').trim(); return lb+(u?'('+u+')':''); });
