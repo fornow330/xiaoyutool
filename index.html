@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.98">
+<meta name="xyver" content="5.99">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.98</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.99</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -10102,7 +10102,9 @@ $('#sgsave',root).onclick=()=>{
 if(!strokes.length) return toast('先手写一个签名');
 cv.toBlob(b=>{ download(b,'签名_'+Date.now()+'.png'); toast('已保存透明 PNG'); },'image/png');
 };
-setTimeout(fit,30); window.addEventListener('resize',fit);
+const t0=setTimeout(fit,30);
+window.addEventListener('resize',fit);
+return ()=>{ clearTimeout(t0); window.removeEventListener('resize',fit); };
 }
 function t_qrbatch(root){
 root.innerHTML=`
@@ -10185,9 +10187,8 @@ root.innerHTML=`
 <button class="btn block mt10" id="moSave">保存图片</button>
 <p class="hint" id="mometa"></p>
 </div>`;
-const cv=$('#mocv',root); let ctx=null, img=null, drawing=false, snaps=[], base=null;
-function dab(x,y){
-const r=+$('#mob',root).value/2, b=+$('#mol',root).value;
+const cv=$('#mocv',root); let ctx=null, img=null, drawing=false, hist=[], base=null;
+function applyDab(x,y,r,b){
 const sx=Math.round(x-r), sy=Math.round(y-r);
 const w=Math.min(cv.width-sx, r*2), h=Math.min(cv.height-sy, r*2);
 if(w<=1||h<=1||sx<0||sy<0) return;
@@ -10198,6 +10199,16 @@ ctx.imageSmoothingEnabled=false;
 ctx.drawImage(tmp,0,0,tw,th,sx,sy,w,h);
 ctx.imageSmoothingEnabled=true;
 }
+function dab(x,y){
+const r=+$('#mob',root).value/2, b=+$('#mol',root).value;
+if(drawing && hist.length) hist[hist.length-1].push([x,y,r,b]);
+applyDab(x,y,r,b);
+}
+function replay(){
+if(!base) return;
+ctx.putImageData(base,0,0);
+hist.forEach(st=>st.forEach(d=>applyDab(d[0],d[1],d[2],d[3])));
+}
 $('#moPick',root).onclick=async()=>{
 const f=await pickFile('image/*'); if(!f) return;
 img=await loadImg(f);
@@ -10207,18 +10218,17 @@ cv.style.height='auto';
 ctx=cv.getContext('2d');
 ctx.drawImage(img,0,0,cv.width,cv.height);
 base=ctx.getImageData(0,0,cv.width,cv.height);
-snaps=[]; $('#moWrap',root).style.display='';
+hist=[]; $('#moWrap',root).style.display='';
 $('#mometa',root).textContent='尺寸 '+img.naturalWidth+' × '+img.naturalHeight+'（预览按比例缩放）';
 };
 function pos(e){ const r=cv.getBoundingClientRect(); const k=cv.width/r.width; return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]; }
-function snap(){ try{ snaps.push(ctx.getImageData(0,0,cv.width,cv.height)); if(snaps.length>5) snaps.shift(); }catch(e){} }
-cv.addEventListener('pointerdown',e=>{ if(!ctx) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; snap(); dab(...pos(e)); });
+cv.addEventListener('pointerdown',e=>{ if(!ctx) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; hist.push([]); dab(...pos(e)); });
 cv.addEventListener('pointermove',e=>{ if(!drawing) return; dab(...pos(e)); });
 ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false;}));
 $('#mob',root).addEventListener('input',e=>$('#mobv',root).textContent=e.target.value+' px');
 $('#mol',root).addEventListener('input',e=>$('#molv',root).textContent=e.target.value+' px');
-$('#moUndo',root).onclick=()=>{ if(!snaps.length) return toast('没有可撤销的操作'); ctx.putImageData(snaps.pop(),0,0); };
-$('#moReset',root).onclick=()=>{ if(!base) return; ctx.putImageData(base,0,0); snaps=[]; toast('已还原'); };
+$('#moUndo',root).onclick=()=>{ if(!hist.length) return toast('没有可撤销的操作'); hist.pop(); replay(); };
+$('#moReset',root).onclick=()=>{ if(!base) return; ctx.putImageData(base,0,0); hist=[]; toast('已还原'); };
 $('#moSave',root).onclick=()=>{ if(!ctx) return toast('先选择图片'); cv.toBlob(b=>{ download(b,'打码_'+Date.now()+'.jpg'); toast('已保存'); },'image/jpeg',0.92); };
 }
 
