@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="5.96">
+<meta name="xyver" content="5.97">
 <title>小羽工具箱 · 本地工具集合</title>
-<meta name="description" content="小羽工具箱：984 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
+<meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="小羽工具箱 · 984 个本地小工具">
-<meta property="og:description" content="工程、财务、文本、生活四大类 984 个工具，含 1215 个计算口径，离线可用。">
+<meta property="og:title" content="小羽工具箱 · 989 个本地小工具">
+<meta property="og:description" content="工程、财务、文本、生活四大类 989 个工具，含 1215 个计算口径，离线可用。">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="var(--accent)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -310,7 +310,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 </head>
 <body>
 <div id="boot" aria-hidden="true">
-  <div class="bootbox"><div class="spin"></div><p>正在加载 984 个工具…</p></div>
+  <div class="bootbox"><div class="spin"></div><p>正在加载 989 个工具…</p></div>
 </div>
 <header class="topbar">
   <div class="brand">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">5.96</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">5.97</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -562,6 +562,11 @@ const TOOLS = [
 {id:'kinship', n:'亲戚关系', d:'算出两人是什么关系', c:'qry', col:'var(--accent)', ic:'person'},
 {id:'trashclass', n:'垃圾分类', d:'按名称查投放类别', c:'qry', col:'#17A673', ic:'trash'},
 {id:'qrgen', n:'二维码生成', d:'文本转二维码，可下载保存', c:'qry', col:'#15181D', ic:'qr'},
+{id:'signpad', n:'手写签名', d:'手写后导出透明底 PNG，贴到合同或报销单', c:'img', col:'#111317', ic:'stamp'},
+{id:'zhconv', n:'简繁转换', d:'简体与繁体互转，单字一对一', c:'txt', col:'#7A5AF8', ic:'type'},
+{id:'pinyin', n:'汉字转拼音', d:'带声调、数字声调或无声调', c:'txt', col:'#17A673', ic:'text'},
+{id:'qrbatch', n:'批量二维码', d:'每行一条内容，批量出图并打包', c:'qry', col:'#15181D', ic:'batch'},
+{id:'mosaic', n:'图片马赛克', d:'涂抹打码，发图前遮住隐私', c:'img', col:'#5B7CFA', ic:'marquee'},
 {id:'qrscan', n:'扫码识别', d:'扫二维码读出内容', c:'qry', col:'#E2543B', ic:'scan'},
 {id:'imgcrop', n:'裁剪旋转', d:'按比例裁切并转正', c:'img', col:'#5B7CFA', ic:'frame'},
 {id:'imgbw', n:'图片滤镜', d:'调色、复古、灰度', c:'img', col:'#8A94A6', ic:'sun'},
@@ -1449,7 +1454,7 @@ document.title=LANG==='en'?('Xiaoyu Toolbox · '+TOOLS.length+' tools'):('小羽
 const h1=document.querySelector('.brand h1'); if(h1) h1.textContent=LANG==='en'?'Xiaoyu Toolbox':'小羽工具箱';
 const ct=document.getElementById('copytool'); if(ct&&LANG==='en') ct.textContent='Copy result';
 const q0=document.getElementById('q'); if(q0) q0.placeholder=L('搜索工具，如 二维码 / 单位换算','Search tools, e.g. QR / unit');
-const bt=document.querySelector('#boot .bootbox p:last-child'); if(bt) bt.textContent=L('正在加载 984 个工具…','Loading 984 tools…');
+const bt=document.querySelector('#boot .bootbox p:last-child'); if(bt) bt.textContent=L('正在加载 989 个工具…','Loading 989 tools…');
 });
 const CATS = [
 {k:'all', n:'全部'},
@@ -1992,7 +1997,7 @@ document.addEventListener('click', function(ev){
     const a=kv.querySelector('span'), b=kv.querySelector('b');
     if(a&&b) lines.push(a.textContent.trim()+'  '+b.textContent.trim());
   });
-  const txt=lines.length? L('来自小羽工具箱：','From Xiaoyu Toolbox: ')+'\n'+lines.join('\n') : L('小羽工具箱 · 984 个本地工具','Xiaoyu Toolbox');
+  const txt=lines.length? L('来自小羽工具箱：','From Xiaoyu Toolbox: ')+'\n'+lines.join('\n') : L('小羽工具箱 · 989 个本地工具','Xiaoyu Toolbox');
   if(navigator.share){ navigator.share({title:L('小羽工具箱','Xiaoyu Toolbox'), text:txt}).catch(function(){}); }
   else { copyText(txt); toast(L('已复制，可粘贴分享','Copied')); }
 });
@@ -9977,6 +9982,246 @@ const r=m.fn($('#cvIn',root).value);
 }catch(err){ console.warn('[convTool]',err); const msg=String(err&&err.message||''); toast(/Cannot|undefined|null|not a function|is not|SyntaxError|JSON/i.test(msg)?'没解析出来，检查一下输入格式':'转换失败：'+msg); }
 });
 }
+let CN_MAP=null, CN_LOADING=false;
+function cnMap(){
+if(CN_MAP) return CN_MAP;
+const M={s:new Map(),t:new Map(),p:new Map()};
+const T=window.CN_TAB||{};
+const S=T.s||'';
+for(let i=0;i+1<S.length;i+=2){ M.s.set(S[i],S[i+1]); if(!M.t.has(S[i+1])) M.t.set(S[i+1],S[i]); }
+const P=T.p||''; let i=0;
+while(i<P.length){ const ch=P[i++]; let j=i; while(j<P.length && /[a-z0-9]/.test(P[j])) j++; if(j>i) M.p.set(ch,P.slice(i,j)); i=j; }
+CN_MAP=M; return M;
+}
+function loadCN(cb){
+if(window.CN_TAB){ cb(); return; }
+if(CN_LOADING) return;
+CN_LOADING=true; toast('正在加载中文数据…');
+ensureLib(['cn-data.js?v=597'], function(){ return !!window.CN_TAB; }).then(function(ok){
+CN_LOADING=false;
+if(ok && window.CN_TAB) cb();
+else toast('中文数据加载失败，请联网后重试');
+});
+}
+const TONEM={a:['ā','á','ǎ','à','a'],e:['ē','é','ě','è','e'],i:['ī','í','ǐ','ì','i'],o:['ō','ó','ǒ','ò','o'],u:['ū','ú','ǔ','ù','u'],v:['ǖ','ǘ','ǚ','ǜ','ü']};
+function toneMark(raw){
+const m=/^([a-z]+)([1-5])?$/.exec(raw||''); if(!m) return raw||'';
+const b=m[1], t=m[2]?+m[2]:0;
+if(!t) return b.replace(/v/g,'ü');
+let idx=-1;
+if(b.indexOf('a')>=0) idx=b.indexOf('a');
+else if(b.indexOf('e')>=0) idx=b.indexOf('e');
+else if(b.indexOf('ou')>=0) idx=b.indexOf('o');
+else if(b.indexOf('iu')>=0) idx=b.indexOf('u');
+else if(b.indexOf('ui')>=0) idx=b.indexOf('i');
+else { for(let k=b.length-1;k>=0;k--){ if(/[aeiouv]/.test(b[k])){ idx=k; break; } } }
+if(idx<0) return b.replace(/v/g,'ü');
+const rep=TONEM[b[idx]][t-1];
+return (b.slice(0,idx)+rep+b.slice(idx+1)).replace(/v/g,'ü');
+}
+function pySyll(ch){ const M=cnMap(); return M.p.get(ch)||''; }
+function t_zhconv(root){
+root.innerHTML='<div class="box"><p class="hint m0">正在加载中文数据…</p></div>';
+loadCN(function(){
+convTool(root,{def:'软件开发和数据结构的标准化，让程序运行更稳定。',outLabel:'转换结果',modes:[
+{label:'简体 → 繁体',fn:s=>{const M=cnMap();return s.replace(/[\u3400-\u9fff]/g,c=>M.s.get(c)||c);}},
+{label:'繁体 → 简体',fn:s=>{const M=cnMap();return s.replace(/[\u3400-\u9fff]/g,c=>M.t.get(c)||c);}}
+],note:'按单字一对一转换；一个简体对应多个繁体（如「发」→「發/髮」）时取常用写法，正式出版请再人工校对。'});
+});
+}
+function t_pinyin(root){
+root.innerHTML='<div class="box"><p class="hint m0">正在加载拼音数据…</p></div>';
+loadCN(function(){
+const M=cnMap();
+const conv=(s,fn)=>[...s].map(fn).join('');
+const toMark=s=>conv(s,c=>{const y=M.p.get(c); return y?toneMark(y):c;});
+const toNum=s=>conv(s,c=>{const y=M.p.get(c); return y?y:c;});
+const noMark=s=>conv(s,c=>{const y=M.p.get(c); return y?y.replace(/[1-5]/g,'').replace(/v/g,'ü'):c;});
+convTool(root,{def:'小羽工具箱 989 个工具',outLabel:'拼音',modes:[
+{label:'带声调 · 逐字',fn:s=>{const out=[];let latin='';
+const flush=()=>{ if(latin){ out.push(latin); latin=''; } };
+for(const c of s){
+if(/[\u3400-\u9fff]/.test(c)){ flush(); const y=M.p.get(c); out.push(y?toneMark(y):c); }
+else if(/[A-Za-z0-9]/.test(c)){ latin+=c; }
+else if(/\s/.test(c)){ flush(); }
+else { flush(); out.push(c); }
+}
+flush(); return out.join(' ');}},
+{label:'带声调 · 连写',fn:s=>toMark(s)},
+{label:'数字声调',fn:s=>toNum(s)},
+{label:'不带声调',fn:s=>noMark(s)}
+],note:'多音字按常用读音；生僻字与符号原样保留。「逐字」按字符加空格，长句建议用「连写」。'});
+});
+}
+function t_signpad(root){
+root.innerHTML=`
+<div class="box" style="padding:0;overflow:hidden">
+<canvas id="sgcv" style="width:100%;height:220px;display:block;touch-action:none;background:var(--card)"></canvas>
+</div>
+<div class="box">
+<div class="lbl" style="display:flex;justify-content:space-between"><span>笔宽</span><b id="sgwv" style="color:var(--ink)">3 px</b></div>
+<input type="range" id="sgw" min="1" max="16" step="1" value="3">
+<div class="row mt10">
+<button class="btn ghost" data-sgc="#111317">黑</button>
+<button class="btn ghost" data-sgc="#1D4ED8">蓝</button>
+<button class="btn ghost" data-sgc="#B42318">红</button>
+</div>
+<div class="row mt10"><button class="btn ghost" id="sgundo">撤销一笔</button><button class="btn ghost" id="sgclear">清空</button></div>
+<button class="btn block mt10" id="sgsave">保存透明 PNG</button>
+<p class="hint">背景透明，可直接贴到合同、报销单、审批单。签名请仅用于本人确认的文件。</p>
+</div>`;
+const cv=$('#sgcv',root), ctx=cv.getContext('2d');
+let dpr=1, color='#111317', drawing=false, strokes=[];
+function fit(){
+const r=cv.getBoundingClientRect(); if(!r.width) return;
+dpr=Math.min(2,window.devicePixelRatio||1);
+cv.width=Math.round(r.width*dpr); cv.height=Math.round(220*dpr);
+ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineCap='round'; ctx.lineJoin='round';
+redraw();
+}
+function redraw(){
+ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);
+strokes.forEach(st=>{
+ctx.strokeStyle=st.c; ctx.lineWidth=st.w; ctx.beginPath();
+st.pts.forEach((p,i)=>{ if(i===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); });
+ctx.stroke();
+});
+}
+function pos(e){ const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; strokes.push({c:color,w:+$('#sgw',root).value,pts:[pos(e)]}); redraw(); });
+cv.addEventListener('pointermove',e=>{ if(!drawing) return; const st=strokes[strokes.length-1]; st.pts.push(pos(e)); redraw(); });
+const stop=()=>{ drawing=false; };
+cv.addEventListener('pointerup',stop); cv.addEventListener('pointercancel',stop); cv.addEventListener('pointerleave',stop);
+$('#sgw',root).addEventListener('input',e=>$('#sgwv',root).textContent=e.target.value+' px');
+root.addEventListener('click',e=>{ const b=e.target.closest('[data-sgc]'); if(!b) return;
+color=b.dataset.sgc; [...root.querySelectorAll('[data-sgc]')].forEach(x=>x.style.outline=x===b?'2px solid var(--accent)':'none');
+});
+$('#sgundo',root).onclick=()=>{ if(!strokes.length) return toast('没有可撤销的笔画'); strokes.pop(); redraw(); };
+$('#sgclear',root).onclick=()=>{ if(!strokes.length) return; strokes=[]; redraw(); toast('已清空'); };
+$('#sgsave',root).onclick=()=>{
+if(!strokes.length) return toast('先手写一个签名');
+cv.toBlob(b=>{ download(b,'签名_'+Date.now()+'.png'); toast('已保存透明 PNG'); },'image/png');
+};
+setTimeout(fit,30); window.addEventListener('resize',fit);
+}
+function t_qrbatch(root){
+root.innerHTML=`
+<div class="box">
+<p class="lbl">每行一条内容，最多 200 条</p>
+<textarea id="qbi" style="min-height:140px;font-family:ui-monospace,Menlo,monospace">https://fornow330.github.io/xiaoyutool/
+小羽工具箱 v5.97
+工具编号 001</textarea>
+<button class="btn block mt10" id="qbgo">生成二维码</button>
+</div>
+<div class="box" id="qbg" style="display:none">
+<div id="qblist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px"></div>
+<div class="row mt10"><button class="btn" id="qbzip">打包下载 ZIP</button><button class="btn ghost" id="qbpdf">导出 PDF</button></div>
+<p class="hint" id="qbmeta"></p>
+</div>`;
+let items=[], ready=false;
+function lib(cb){
+ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],function(){return !!window.QRCode;}).then(function(ok){ if(ok&&window.QRCode){ ready=true; cb(); } else toast('二维码库加载失败，请检查网络'); });
+}
+function build(){
+const lines=$('#qbi',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,200);
+if(!lines.length) return toast('先输入内容，每行一条');
+if(!ready) return lib(build);
+items=[]; const host=$('#qblist',root); host.innerHTML='';
+lines.forEach((txt,i)=>{
+const wrap=document.createElement('div'); wrap.style.cssText='background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center';
+const cv=document.createElement('canvas'); cv.style.cssText='width:100%;height:auto;display:block;background:#fff;border-radius:8px';
+wrap.appendChild(cv);
+const lab=document.createElement('div'); lab.style.cssText='font-size:11px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+lab.textContent=(i+1)+'. '+txt; wrap.appendChild(lab);
+const btn=document.createElement('button'); btn.className='btn ghost'; btn.style.cssText='height:28px;font-size:12px;padding:0 8px'; btn.textContent='保存这张';
+btn.onclick=()=>cv.toBlob(b=>download(b,'二维码_'+(i+1)+'.png'), 'image/png');
+wrap.appendChild(btn);
+host.appendChild(wrap);
+try{
+new QRCode(cv,{text:txt,width:256,height:256,colorDark:'#111317',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}catch(err){ lab.textContent=(i+1)+'. '+txt+'（内容太长，无法生成）'; }
+items.push({name:'二维码_'+(i+1)+'.png',cv:cv,txt:txt});
+});
+$('#qbg',root).style.display='';
+$('#qbmeta',root).textContent='共 '+items.length+' 条，点单张可单独保存。';
+}
+$('#qbgo',root).onclick=()=>build();
+$('#qbzip',root).onclick=async()=>{
+if(!items.length) return toast('先生成二维码');
+try{
+const z=[];
+for(const it of items){ const b=await new Promise(r=>it.cv.toBlob(r,'image/png')); z.push({name:it.name,blob:b}); }
+download(await zipStore(z),'批量二维码_'+z.length+'张.zip'); toast('已打包 '+z.length+' 张');
+}catch(e){ toast('打包失败，请单张保存'); }
+};
+$('#qbpdf',root).onclick=()=>{
+if(!items.length) return toast('先生成二维码');
+ensureLib(['libs/jspdf.umd.min.js','https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],function(){return !!window.jspdf;}).then(function(ok){
+if(!ok||!window.jspdf) return toast('PDF 库加载失败，请检查网络');
+const PDF=window.jspdf.jsPDF; const doc=new PDF({unit:'mm',format:'a4'});
+const n=items.length, cell=42, gap=6, per=4, rows=5, perPage=per*rows;
+for(let i=0;i<n;i++){
+const page=Math.floor(i/perPage);
+if(page>0 && i%perPage===0) doc.addPage();
+const k=i%perPage, r=Math.floor(k/per), c=k%per;
+const x=10+c*(cell+gap), y=12+r*(cell+gap+6);
+try{ doc.addImage(items[i].cv.toDataURL('image/png'),'PNG',x,y,cell,cell); doc.setFontSize(7); doc.text(items[i].txt.slice(0,22),x,y+cell+3); }catch(e){}
+}
+doc.save('批量二维码_'+n+'张.pdf'); toast('已导出 PDF');
+});
+};
+}
+function t_mosaic(root){
+root.innerHTML=`
+<div class="box"><button class="btn block" id="moPick">选择图片</button>
+<p class="hint">在图上按住拖动即可打码；先看效果再保存，原图不会被上传。</p></div>
+<div class="box" id="moWrap" style="display:none">
+<canvas id="mocv" style="width:100%;display:block;touch-action:none;border-radius:12px"></canvas>
+<div class="lbl mt12" style="display:flex;justify-content:space-between"><span>笔刷大小</span><b id="mobv" style="color:var(--ink)">26 px</b></div>
+<input type="range" id="mob" min="8" max="80" step="2" value="26">
+<div class="lbl" style="display:flex;justify-content:space-between"><span>马赛克粗细</span><b id="molv" style="color:var(--ink)">12 px</b></div>
+<input type="range" id="mol" min="6" max="28" step="2" value="12">
+<div class="row mt10"><button class="btn ghost" id="moUndo">撤销一步</button><button class="btn ghost" id="moReset">还原</button></div>
+<button class="btn block mt10" id="moSave">保存图片</button>
+<p class="hint" id="mometa"></p>
+</div>`;
+const cv=$('#mocv',root); let ctx=null, img=null, drawing=false, snaps=[], base=null;
+function dab(x,y){
+const r=+$('#mob',root).value/2, b=+$('#mol',root).value;
+const sx=Math.round(x-r), sy=Math.round(y-r);
+const w=Math.min(cv.width-sx, r*2), h=Math.min(cv.height-sy, r*2);
+if(w<=1||h<=1||sx<0||sy<0) return;
+const tw=Math.max(1,Math.round(w/b)), th=Math.max(1,Math.round(h/b));
+const tmp=document.createElement('canvas'); tmp.width=tw; tmp.height=th;
+tmp.getContext('2d').drawImage(cv,sx,sy,w,h,0,0,tw,th);
+ctx.imageSmoothingEnabled=false;
+ctx.drawImage(tmp,0,0,tw,th,sx,sy,w,h);
+ctx.imageSmoothingEnabled=true;
+}
+$('#moPick',root).onclick=async()=>{
+const f=await pickFile('image/*'); if(!f) return;
+img=await loadImg(f);
+const maxW=1600; const scale=Math.min(1,maxW/img.naturalWidth);
+cv.width=Math.round(img.naturalWidth*scale); cv.height=Math.round(img.naturalHeight*scale);
+cv.style.height='auto';
+ctx=cv.getContext('2d');
+ctx.drawImage(img,0,0,cv.width,cv.height);
+base=ctx.getImageData(0,0,cv.width,cv.height);
+snaps=[]; $('#moWrap',root).style.display='';
+$('#mometa',root).textContent='尺寸 '+img.naturalWidth+' × '+img.naturalHeight+'（预览按比例缩放）';
+};
+function pos(e){ const r=cv.getBoundingClientRect(); const k=cv.width/r.width; return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]; }
+function snap(){ try{ snaps.push(ctx.getImageData(0,0,cv.width,cv.height)); if(snaps.length>5) snaps.shift(); }catch(e){} }
+cv.addEventListener('pointerdown',e=>{ if(!ctx) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; snap(); dab(...pos(e)); });
+cv.addEventListener('pointermove',e=>{ if(!drawing) return; dab(...pos(e)); });
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false;}));
+$('#mob',root).addEventListener('input',e=>$('#mobv',root).textContent=e.target.value+' px');
+$('#mol',root).addEventListener('input',e=>$('#molv',root).textContent=e.target.value+' px');
+$('#moUndo',root).onclick=()=>{ if(!snaps.length) return toast('没有可撤销的操作'); ctx.putImageData(snaps.pop(),0,0); };
+$('#moReset',root).onclick=()=>{ if(!base) return; ctx.putImageData(base,0,0); snaps=[]; toast('已还原'); };
+$('#moSave',root).onclick=()=>{ if(!ctx) return toast('先选择图片'); cv.toBlob(b=>{ download(b,'打码_'+Date.now()+'.jpg'); toast('已保存'); },'image/jpeg',0.92); };
+}
+
 function t_miclevel(root){
 root.innerHTML=`
 <div class="box tac">
@@ -17259,7 +17504,7 @@ function open(){
  +'<b style="font-size:17px">关于 · 免责 · 隐私 · 开源许可</b>'
  +'<button id="aboutClose" style="border:0;background:none;font-size:20px;color:var(--sub,#888);cursor:pointer;padding:4px 8px" aria-label="关闭">×</button></div>'
  +'<div style="'+H+'">关于</div>'
- +'<p style="margin:0">《小羽工具箱》是作者 fornow 个人维护的开源项目（MIT 许可），共 984 个本地工具、4 个分类。本站与该品牌以外的任何 App、公司均无隶属、代理或合作关系，也未使用其商标与素材。</p>'
+ +'<p style="margin:0">《小羽工具箱》是作者 fornow 个人维护的开源项目（MIT 许可），共 989 个本地工具、4 个分类。本站与该品牌以外的任何 App、公司均无隶属、代理或合作关系，也未使用其商标与素材。</p>'
  +'<div style="'+H+'">免责声明</div>'
  +'<p style="margin:0">① 所有计算结果仅供参考，不构成工程鉴定、设计依据、医疗诊断、用药指导、法律意见、税务或投资建议。<br>'
  +'② 工程类口径按现行规范的常用公式与经验值实现，实际工程须由有资质的专业人员复核，并以正式规范文本、施工图与现场条件为准。<br>'
@@ -17273,6 +17518,7 @@ function open(){
  +'<div>· qrcode 1.4.4 — MIT © soldair / node-qrcode 作者（生成二维码）</div>'
  +'<div>· jsPDF 2.5.1 — MIT © 2010-2021 James Hall, yWorks GmbH（导出 PDF）</div>'
  +'<div>· jsQR 1.4.0 — Apache-2.0 © jsQR 作者（识别二维码）</div>'
+ +'<div>· 简繁、拼音单字表 — 由 zhconv 1.4.3（MIT）与 pypinyin 0.55（MIT）数据生成，已随站点本地托管于 cn-data.js</div>'
  +'</div>'
  +'<p style="margin:8px 0 0">三个库已随站点同目录本地托管（<code>libs/</code>），优先本地加载、离线可用；仅在本地文件缺失时才回退到公共 CDN，并做 SHA-384 校验。完整版权与许可说明见 <a style="'+A+'" href="https://github.com/fornow330/xiaoyutool/blob/main/THIRD-PARTY.md" target="_blank" rel="noopener">THIRD-PARTY.md</a>。</p>'
  +'<div style="'+H+'">反馈</div>'
