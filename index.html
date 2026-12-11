@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.0">
+<meta name="xyver" content="6.1">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.0</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.1</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1658,6 +1658,7 @@ const ALIAS={
 '二维码':['二维码','QR','扫码'],'字体':['字体','字号','行高','排版'],
 '发票':['发票','报销','含税','报价'],'工时':['工时','人工','工期','排期'],
 '热量表':['热量','嘌呤','GI','营养'],'血压':['血压','心率','体征'],
+'刷墙':['墙面','涂料','乳胶漆','墙漆','刷漆'],'墙面':['墙面','刷墙','涂料','乳胶漆','墙纸'],'地砖':['地砖','瓷砖','铺贴','地板'],
 '单位':['单位','换算','转换'],'钢':['钢','型钢','钢板','螺纹钢','重量']
 };
 function expandQ(q){
@@ -1736,7 +1737,8 @@ const sc=function(t){ let c=0; const nm=t.n.toLowerCase();
 const near = TOOLS.map(function(t){return [sc(t),t];}).filter(function(x){return x[0]>=0.3;})
 .sort(function(a,b){return b[0]-a[0];}).slice(0,5)
 .map(function(x){return '<button class="rchip" data-rid="'+x[1].id+'">'+x[1].n+'</button>';}).join('');
-$('#list').innerHTML = bigTipHTML() + '<div class="empty">'+L('没有找到相关工具','No tools found')+'<div class="recent" style="justify-content:center;margin-top:8px;gap:6px">'+CATS.filter(function(c){return c.k!=='all';}).map(function(c){return '<button class="rchip" data-cat2="'+c.k+'">'+cname(c.k)+'</button>';}).join('')+'</div>'+(near?'<div class="recent" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><span class="rlbl">'+L('试试','Try')+'</span>'+near+'</div>':'')+'</div>';
+const bt=bigTipHTML();
+$('#list').innerHTML = bt + '<div class="empty">'+L(bt?'没有工具卡片，点上方口径直接计算':'没有找到相关工具',bt?'No tool cards — tap a formula above':'No tools found')+'<div class="recent" style="justify-content:center;margin-top:8px;gap:6px">'+CATS.filter(function(c){return c.k!=='all';}).map(function(c){return '<button class="rchip" data-cat2="'+c.k+'">'+cname(c.k)+'</button>';}).join('')+'</div>'+(near&&!bt?'<div class="recent" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><span class="rlbl">'+L('试试','Try')+'</span>'+near+'</div>':'')+'</div>';
 return;
 }
 const order = CATS.map(c=>c.k); const CIM={}; order.forEach(function(k,i){ CIM[k]=i; });
@@ -3036,6 +3038,13 @@ sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
 function getBig(){ if(!BIGCALC_) BIGCALC_=JSON.parse(BIGCALC_S); return BIGCALC_; }
+(function(){
+const c=(navigator.connection||{});
+if(c.saveData||c.effectiveType==='slow-2g'||c.effectiveType==='2g') return;
+const go=function(){ try{ loadBig(); }catch(e){} };
+document.addEventListener('focusin',function(e){ if(e.target&&e.target.id==='q') go(); },{passive:true});
+document.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('[data-id^="big"]')) go(); },{passive:true});
+})();
 try{
   let _wd=false; const _warm=function(){ if(_wd) return; _wd=true; try{ loadBig(); }catch(e){} };
   ['pointerdown','keydown'].forEach(function(ev){ addEventListener(ev,_warm,{once:true,passive:true}); });
