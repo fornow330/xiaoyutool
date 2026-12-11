@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.2">
+<meta name="xyver" content="6.3">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.2</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.3</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1941,7 +1941,8 @@ let __tvScope=false; const __toolTimers=new Set();
 function __toolTimerFlush(){ __toolTimers.forEach(function(id){ try{ clearInterval(id); }catch(e){} }); __toolTimers.clear(); }
 var currentToolId='';
 function openTool(id){
-const t = TOOLS.find(x=>x.id===id); if(!t) return;
+const t = TOOLS.find(x=>x.id===id);
+if(!t){ try{ toast(L('这个工具不存在或已下线，回首页看看别的','Tool not found')); }catch(e){} try{ if(location.hash.indexOf('tool=')>=0) history.replaceState(null,'',location.pathname+location.search); }catch(e){} return; }
 try{ window.__listScroll=window.scrollY; currentToolId=id; prevCur=-1; }catch(e){}
 let body = $('#sheetBody');
 if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
@@ -5945,7 +5946,7 @@ root.innerHTML=`
 <div class="box">
 <p class="lbl">输入任意一种格式</p>
 <div class="row">
-<input type="text" id="cin" value="var(--accent)">
+<input type="text" id="cin" value="#2C63F0">
 <input type="color" id="cpick" value="#2c63f0" style="flex:0 0 60px;height:46px;padding:4px;border-radius:10px">
 </div>
 <div style="height:60px;border-radius:12px;margin-top:12px" id="cswatch"></div>
@@ -5964,9 +5965,12 @@ root.innerHTML=`
 function parseColor(v){
 v=v.trim();
 let m=/^#?([a-f\d]{3,8})$/i.exec(v.replace(/^#/,''));
-if(/^#?[a-f0-9]{6}$/i.test(v.replace(/^#/,''))){
-const h=v.replace(/^#/,'');
-return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+const hv0=v.replace(/^#/,'');
+if(/^[a-f0-9]{6}$/i.test(hv0)){
+return [parseInt(hv0.slice(0,2),16),parseInt(hv0.slice(2,4),16),parseInt(hv0.slice(4,6),16)];
+}
+if(/^[a-f0-9]{3}$/i.test(hv0)){
+return [parseInt(hv0[0]+hv0[0],16),parseInt(hv0[1]+hv0[1],16),parseInt(hv0[2]+hv0[2],16)];
 }
 m=/rgb\((\d+),\s*(\d+),\s*(\d+)\)/i.exec(v);
 if(m) return [+m[1],+m[2],+m[3]];
@@ -7175,6 +7179,7 @@ if(/[1-9]/.test(group)) out+=bigs[pos/4];
 }
 out+='元';
 }
+if(ints===0) out='零元';
 if(frac===0){ out+='整'; }
 else{
 const j=Math.floor(frac/10), f=frac%10;
