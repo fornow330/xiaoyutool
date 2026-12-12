@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.11">
+<meta name="xyver" content="6.12">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.11</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.12</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2550,7 +2550,7 @@ F.innerHTML=m.f.map(function(x){
 const opts=enumN[x[0]]? Object.keys(enumN[x[0]]).join('/') : '';
 const stepTxt=(opts? '（填 '+opts+'）' : (isPct? '（整数）' : ''));
 return '<div><div class="lbl">'+x[1]+stepTxt+'</div><div style="display:flex;gap:6px;align-items:center">'
-+'<input type="number" inputmode="decimal" id="bigf_'+x[0]+'" value="'+(x[2]==null?'':x[2])+'" step="'+(opts||isPct?'1':'any')+'" style="flex:1;min-width:0">'
++'<input type="text" inputmode="decimal" autocomplete="off" id="bigf_'+x[0]+'" value="'+(x[2]==null?'':x[2])+'" style="flex:1;min-width:0">'
 +'<select class="umul" data-for="'+x[0]+'" title="输入值乘以倍数后代入公式" style="flex:0 0 74px;width:74px;font-size:12px;padding:0 2px">'
 +'<option value="1">×1</option><option value="0.000001">×10⁻⁶</option><option value="0.0001">×10⁻⁴</option><option value="0.001">×10⁻³</option><option value="0.01">×10⁻²</option><option value="0.1">×10⁻¹</option><option value="10">×10</option><option value="100">×10²</option><option value="1000">×10³</option><option value="1000000">×10⁶</option></select>'
 +'</div></div>';
@@ -2587,7 +2587,7 @@ m.f.forEach(function(x){
 const el=F.querySelector('#bigf_'+x[0]);
 const se=F.querySelector('.umul[data-for="'+x[0]+'"]');
 const txt0=el?String(el.value).trim():'';
-const txt=txt0.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/．/g,'.').replace(/[－−﹣]/g,'-');
+const txt=txt0.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/．/g,'.').replace(/[－−﹣]/g,'-').replace(/[,\s，]/g,'').replace(/[^0-9.eE+\-]/g,'');
 const num=parseFloat(txt);
 const bad=(txt==='' || !isFinite(num));
 const lb=String(x[1]);
@@ -3015,7 +3015,7 @@ const f=cF.files&&cF.files[0]; if(!f) return;
 const rd=new FileReader();
 rd.onload=function(){
   const txt=String(rd.result).replace(/\r/g,'');
-  const lines=txt.split('\n').filter(function(l){return l.trim()!=='';});
+  const lines=txt.split(/\r?\n/).filter(function(l){return l.trim()!=='';});
   const first=(lines[0]||'').replace(/^\ufeff/,'');
   const cells=first.split(/,|\t/).map(function(x){return x.trim().replace(/^"|"$/g,'');});
   const isNum=cells.every(function(c){ return c===''||/^[-+]?\.?\d/.test(c); });
@@ -3969,16 +3969,16 @@ history.push(ta.value);
 ta.value=fn(ta.value);
 }
 const ops={
-trim:v=>v.split('\n').map(s=>s.trim()).join('\n'),
-blank:v=>v.split('\n').filter(s=>s.trim()).join('\n'),
-dup:v=>Array.from(new Set(v.split('\n'))).join('\n'),
+trim:v=>v.split(/\r?\n/).map(s=>s.trim()).join('\n'),
+blank:v=>v.split(/\r?\n/).filter(s=>s.trim()).join('\n'),
+dup:v=>Array.from(new Set(v.split(/\r?\n/))).join('\n'),
 space:v=>v.replace(/[ \t\u3000]/g,''),
-one:v=>v.split('\n').map(s=>s.trim()).filter(Boolean).join(' '),
-num:v=>v.split('\n').map((s,i)=>(i+1)+'. '+s).join('\n'),
+one:v=>v.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join(' '),
+num:v=>v.split(/\r?\n/).map((s,i)=>(i+1)+'. '+s).join('\n'),
 full:v=>v.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' '),
 half:v=>v.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'  '),
-sort:v=>v.split('\n').sort((a,b)=>a.localeCompare(b,'zh')).join('\n'),
-rev:v=>v.split('\n').reverse().join('\n')
+sort:v=>v.split(/\r?\n/).sort((a,b)=>a.localeCompare(b,'zh')).join('\n'),
+rev:v=>v.split(/\r?\n/).reverse().join('\n')
 };
 root.addEventListener('click', e=>{
 const b=e.target.closest('[data-op]'); if(b){ apply(ops[b.dataset.op]); toast('已处理'); }
@@ -5077,7 +5077,7 @@ background:#F7F9FC;border:1px dashed #D7DDE6;font-size:22px;font-weight:700;min-
 </div>`;
 const pick=$('#pick',root);
 $('#go',root).onclick=()=>{
-const list=$('#opts',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const list=$('#opts',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 if(list.length<2) return toast('至少写两个候选项');
 let i=0;
 const timer=setInterval(()=>{
@@ -5963,7 +5963,7 @@ while(j<m){ out.push({t:'+', s:b[j++]}); }
 return out;
 }
 $('#dgo',root).onclick=()=>{
-const a=$('#dt1',root).value.split('\n'), b=$('#dt2',root).value.split('\n');
+const a=$('#dt1',root).value.split(/\r?\n/), b=$('#dt2',root).value.split(/\r?\n/);
 if(a.length>600||b.length>600) return toast('文本太长，建议分段对比');
 const rows=lcsDiff(a,b);
 const add=rows.filter(r=>r.t==='+').length, del=rows.filter(r=>r.t==='-').length;
@@ -7068,8 +7068,8 @@ ${txtOut('清理结果','cout')}`;
 $('#cgo',root).onclick=()=>{
 let t=$('#cin',root).value;
 const on=k=>{ const c=root.querySelector(`[data-op="${k}"]`); return c&&c.checked; };
-if(on('trim')) t=t.split('\n').map(l=>l.trim()).join('\n');
-if(on('blank')) t=t.split('\n').filter(l=>l.trim()!=='').join('\n');
+if(on('trim')) t=t.split(/\r?\n/).map(l=>l.trim()).join('\n');
+if(on('blank')) t=t.split(/\r?\n/).filter(l=>l.trim()!=='').join('\n');
 if(on('space')) t=t.replace(/[ \t]{2,}/g,' ');
 if(on('punct')) t=t.replace(/,/g,'，').replace(/;/g,'；').replace(/:/g,'：').replace(/!/g,'！').replace(/\?/g,'？');
 $('#cout',root).textContent=t||'—';
@@ -7124,7 +7124,7 @@ function run(){
 const t=$('#rin',root).value;
 let out='';
 if(mode==='all') out=Array.from(t).reverse().join('');
-else if(mode==='line') out=t.split('\n').map(l=>Array.from(l).reverse().join('')).join('\n');
+else if(mode==='line') out=t.split(/\r?\n/).map(l=>Array.from(l).reverse().join('')).join('\n');
 else out=Array.from(t.replace(/\n/g,'')).join('\n');
 $('#rout',root).textContent=out||'—';
 $('#rstat',root).textContent='原字數 '+t.length+' 字 · 倒序不改变字符总数';
@@ -7347,8 +7347,8 @@ if(!t) return [];
 let d=sep;
 if(d==='auto'){
 if(t.includes('\t')) d='\t';
-else if(t.split('\n')[0].split(',').length>1) d=',';
-else if(t.split('\n')[0].split(';').length>1) d=';';
+else if(t.split(/\r?\n/)[0].split(',').length>1) d=',';
+else if(t.split(/\r?\n/)[0].split(';').length>1) d=';';
 else d=',';
 }
 return csvRows(t,d);
@@ -7383,7 +7383,7 @@ ${txtOut('结果','dout')}`;
 let opt='uniq';
 segBind(root,'#dopt',v=>opt=v);
 function run(sort){
-let lines=$('#din',root).value.split('\n').map(l=>l.trim()).filter(l=>l!=='');
+let lines=$('#din',root).value.split(/\r?\n/).map(l=>l.trim()).filter(l=>l!=='');
 const map=new Map();
 lines.forEach(l=>map.set(l,(map.get(l)||0)+1));
 let out=[];
@@ -7764,7 +7764,7 @@ root.innerHTML=`
 </div>`;
 const COL=['var(--accent)','#17A673','#E2543B','#F0A22B','#7A5AF8','#0E9AA7','#D9822B','#5B7CFA'];
 let items=['火锅','烧烤','日料','炒菜','外卖'], ang=0, spinning=false;
-function read(){ return $('#witems',root).value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12); }
+function read(){ return $('#witems',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,12); }
 function draw(){
 const cv=$('#wcv',root), w=cv.clientWidth||320, h=300, dpr=Math.min(2,window.devicePixelRatio||1);
 cv.width=w*dpr; cv.height=h*dpr; const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -7827,7 +7827,7 @@ root.innerHTML=`
 <div id="nnmeta" style="font-size:12.5px;color:var(--sub);margin-top:6px">—</div>
 </div>`;
 let pool=[], used=[];
-function all(){ return $('#nml',root).value.split('\n').map(s=>s.trim()).filter(Boolean); }
+function all(){ return $('#nml',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); }
 function reset(){ pool=all(); used=[]; $('#nres2',root).textContent='—'; $('#nnmeta',root).textContent='名单 '+pool.length+' 人'; }
 $('#nreset',root).onclick=reset;
 $('#npick',root).onclick=()=>{
@@ -8382,7 +8382,7 @@ function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/
 function render(src){
 const cbs=[];
 src=src.replace(/```([\s\S]*?)```/g, (m,c)=>{ cbs.push(c.replace(/^\n/,'')); return '@@CB'+(cbs.length-1)+'@@'; });
-const lines=esc(src).split('\n');
+const lines=esc(src).split(/\r?\n/);
 let out='', inList=false;
 const closeList=()=>{ if(inList){ out+='</ul>'; inList=false; } };
 lines.forEach(line=>{
@@ -9489,7 +9489,7 @@ $('#t2go',root).onclick=()=>{
 const text=$('#t2t',root).value||' ';
 const size=Math.max(12,+$('#t2s',root).value||64);
 const pad=Math.max(0,+$('#t2p',root).value||0);
-const lines=text.split('\n');
+const lines=text.split(/\r?\n/);
 const m=document.createElement('canvas').getContext('2d');
 m.font=size+'px system-ui,-apple-system,sans-serif';
 const w=Math.ceil(Math.max.apply(null, lines.map(l=>m.measureText(l).width)));
@@ -9541,7 +9541,7 @@ root.innerHTML=`
 </div>
 ${txtOut('排序结果','tsout')}`;
 function run(kind){
-let arr=$('#tsin',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+let arr=$('#tsin',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 if(!arr.length) return toast('没有内容');
 if(kind==='len') arr.sort((a,b)=>a.length-b.length);
 else if(kind==='num') arr.sort((a,b)=>(parseFloat(a.replace(/[^\d.-]/g,''))||0)-(parseFloat(b.replace(/[^\d.-]/g,''))||0));
@@ -9603,7 +9603,7 @@ const lv=t.match(/^#+/)[0].length;
 out.push('<h'+lv+'>'+esc(t.replace(/^#+\s*/,''))+'</h'+lv+'>');
 return;
 }
-const items=t.split('\n').filter(l=>/^[-*]\s+/.test(l));
+const items=t.split(/\r?\n/).filter(l=>/^[-*]\s+/.test(l));
 if(items.length){
 out.push('<ul>'+items.map(l=>'<li>'+inline(esc(l.replace(/^[-*]\s+/,''))) +'</li>').join('')+'</ul>');
 return;
@@ -9963,7 +9963,7 @@ $('#upOut',root).innerHTML=rows.map(([k,v])=>`<div class="kv"><span>${k}</span><
 + (params.length?`<p class="lbl mt10">查询参数</p>`+params.map(([k,v])=>`<div class="kv"><span>${escHtml(k)}</span><b style="font-weight:500">${escHtml(v)}</b></div>`).join(''):'');
 };
 $('#upMake',root).onclick=()=>{
-const lines=$('#upBuild',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const lines=$('#upBuild',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const sp=new URLSearchParams();
 lines.forEach(l=>{ const i=l.indexOf('='); if(i<0){ sp.append(l,''); } else sp.append(l.slice(0,i).trim(), l.slice(i+1).trim()); });
 $('#upRes',root).textContent=sp.toString()||'—';
@@ -11130,9 +11130,9 @@ convTool(root,{def:'他说:"今天,天气不错!我们去公园吧?"',outLabel:'
 }
 function t_blanklines(root){
 convTool(root,{def:'第一段\n\n\n\n第二段\n\n第三段',outLabel:'结果',modes:[
-{label:'删除空行',fn:s=>s.split('\n').filter(l=>l.trim()).join('\n')},
+{label:'删除空行',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).join('\n')},
 {label:'空行压成一行',fn:s=>s.replace(/\n{2,}/g,'\n\n')},
-{label:'删除行首尾空格',fn:s=>s.split('\n').map(l=>l.trim()).join('\n')},
+{label:'删除行首尾空格',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).join('\n')},
 {label:'合并为一段',fn:s=>s.split(/\n+/).map(l=>l.trim()).filter(Boolean).join(' ')}
 ]});
 }
@@ -11151,7 +11151,7 @@ root.innerHTML=`
 ${txtOut('结果','laOut')}`;
 $('#laGo',root).onclick=()=>{
 const p=$('#laP',root).value, q=$('#laS',root).value;
-const out=$('#laIn',root).value.split('\n').map(l=>p+l+q).join('\n');
+const out=$('#laIn',root).value.split(/\r?\n/).map(l=>p+l+q).join('\n');
 $('#laOut',root).textContent=out;
 };
 }
@@ -11172,7 +11172,7 @@ function cnNum(n){ if(n<=10) return cn[n]; if(n<20) return '十'+cn[n-10]; if(n<
 segBind(root,'#nbF',v=>fmt=v);
 $('#nbGo',root).onclick=()=>{
 let i=Math.max(0,+$('#nbS',root).value||1);
-const out=$('#nbIn',root).value.split('\n').filter(l=>l.trim()).map(l=>{
+const out=$('#nbIn',root).value.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
 const k = fmt==='cn'?cnNum(i)+'、' : fmt==='paren'?i+') ' : i+'. ';
 i++; return k+l.trim();
 }).join('\n');
@@ -11225,7 +11225,7 @@ $('#alGo',root).onclick=()=>{
 const t=$('#alIn',root).value.trim(); if(!t) return toast('没有内容');
 let d = sep==='auto' ? (t.includes('\t')?'\t':'|') : sep==='tab'?'\t':sep;
 if(sep==='auto' && !t.includes('\t') && !t.includes('|')) d=',';
-const rows=t.split('\n').map(l=>l.split(d).map(c=>c.trim()));
+const rows=t.split(/\r?\n/).map(l=>l.split(d).map(c=>c.trim()));
 const cols=maxOf(rows,r=>r.length);
 const widths=Array.from({length:cols},(_,i)=>maxOf(rows,r=>(r[i]||'').length));
 const out=rows.map(r=>Array.from({length:cols},(_,i)=>padEnd(r[i]||'',widths[i],Math.max(1,widths[i])))  .join('  ')).join('\n');
@@ -11248,7 +11248,7 @@ root.innerHTML=`
 ${txtOut('结果','tpOut')}`;
 $('#tpGo',root).onclick=()=>{
 const map={};
-$('#tpVals',root).value.split('\n').forEach(l=>{ const i=l.indexOf('='); if(i>0) map[l.slice(0,i).trim()]=l.slice(i+1).trim(); });
+$('#tpVals',root).value.split(/\r?\n/).forEach(l=>{ const i=l.indexOf('='); if(i>0) map[l.slice(0,i).trim()]=l.slice(i+1).trim(); });
 const out=$('#tpTpl',root).value.replace(/\{([^{}]+)\}/g,(m,k)=>map[k]!=null?map[k]:m);
 $('#tpOut',root).textContent=out;
 };
@@ -11257,7 +11257,7 @@ function t_mdtable2csv(root){
 convTool(root,{def:'| 姓名 | 部门 | 金额 |\n| --- | --- | --- |\n| 张三 | 技术部 | 1200 |',outLabel:'CSV',modes:[
 {label:'转 CSV',fn:s=>{
 if(!/\|/.test(s)){const rr=csvRows(s); if(!rr.length||rr[0].length<2) throw new Error('没找到表格，把 Markdown 表格或 CSV 粘进来再试');return rr.map(x=>x.map(c=>/[\",\n]/.test(c)?'\"'+c.replace(/\"/g,'\"\"')+'\"':c).join(',')).join('\n');}
-return s.split('\n').filter(l=>l.trim()).filter(l=>!/^[\s|:-]+$/.test(l))
+return s.split(/\r?\n/).filter(l=>l.trim()).filter(l=>!/^[\s|:-]+$/.test(l))
 .map(l=>{
 const BS=String.fromCharCode(92);
 let t=l.trim();
@@ -11284,9 +11284,9 @@ convTool(root,{def:'<p>你好 <b>世界</b></p>',outLabel:'结果',modes:[
 }
 function t_list2md(root){
 convTool(root,{def:'苹果\n香蕉\n橙子',outLabel:'Markdown',modes:[
-{label:'无序列表',fn:s=>s.split('\n').filter(l=>l.trim()).map(l=>'- '+l.trim()).join('\n')},
-{label:'有序列表',fn:s=>s.split('\n').filter(l=>l.trim()).map((l,i)=>(i+1)+'. '+l.trim()).join('\n')},
-{label:'表格两列',fn:s=>{const rows=s.split('\n').filter(l=>l.trim()); return '| 序号 | 内容 |\n| --- | --- |\n'+rows.map((l,i)=>`| ${i+1} | ${l.trim()} |`).join('\n');}}
+{label:'无序列表',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'- '+l.trim()).join('\n')},
+{label:'有序列表',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>(i+1)+'. '+l.trim()).join('\n')},
+{label:'表格两列',fn:s=>{const rows=s.split(/\r?\n/).filter(l=>l.trim()); return '| 序号 | 内容 |\n| --- | --- |\n'+rows.map((l,i)=>`| ${i+1} | ${l.trim()} |`).join('\n');}}
 ]});
 }
 function t_dedupws(root){
@@ -11568,7 +11568,7 @@ root.innerHTML=`
 </div>
 <div class="box"><div id="rgOut" style="font-size:14px;line-height:1.8">—</div></div>`;
 $('#rgGo',root).onclick=()=>{
-const names=$('#rgIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const names=$('#rgIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const n=Math.max(2,+$('#rgN',root).value||2);
 if(names.length<n) return toast('人数少于组数');
 for(let i=names.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [names[i],names[j]]=[names[j],names[i]]; }
@@ -11784,7 +11784,7 @@ root.innerHTML=`
 </div>
 <div class="box"><div id="roOut" style="font-size:13.5px;line-height:1.9">—</div></div>`;
 $('#roGo',root).onclick=()=>{
-const names=$('#roIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const names=$('#roIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const n=Math.min(52,Math.max(1,+$('#roN',root).value||6));
 if(!names.length) return toast('请填写人员');
 const rows=Array.from({length:n},(_,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F1F3F7;padding:6px 0"><span>第 ${i+1} 期</span><b style="font-weight:600">${names[i%names.length]}</b></div>`);
@@ -11802,7 +11802,7 @@ root.innerHTML=`
 </div>
 <p class="hint">选择困难时用，每行一个选项。</p>`;
 $('#dcGo',root).onclick=()=>{
-const ops=$('#dcIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const ops=$('#dcIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 if(!ops.length) return toast('先写选项');
 let i=0; const timer=setInterval(()=>{
 $('#dcOut',root).textContent=ops[Math.floor(Math.random()*ops.length)];
@@ -11838,7 +11838,7 @@ root.innerHTML=`
 ${txtOut('周报文本','wkOut')}`;
 $('#wkGo',root).onclick=()=>{
 const sect=(title,txt)=>{
-const items=txt.split('\n').map(s=>s.trim()).filter(Boolean);
+const items=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 return items.length?`【${title}】\n`+items.map((x,i)=>(i+1)+'. '+x).join('\n'):'';
 };
 const d=new Date(); const mon=new Date(d.getTime()-((d.getDay()||7)-1)*86400000);
@@ -11858,7 +11858,7 @@ root.innerHTML=`
 <div class="out" id="lunOut" style="margin-top:12px;font-size:24px;font-weight:700;text-align:center">—</div>
 </div>`;
 $('#lunGo',root).onclick=()=>{
-const ops=$('#lunIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const ops=$('#lunIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 if(!ops.length) return toast('先写几个选项');
 $('#lunOut',root).textContent='…';
 let i=0; const t=setInterval(()=>{ $('#lunOut',root).textContent=ops[Math.floor(Math.random()*ops.length)]; if(++i>8) clearInterval(t); },90);
@@ -11898,7 +11898,7 @@ root.innerHTML=`
 <div class="box" style="overflow-x:auto"><table id="fgTb" style="border-collapse:collapse;font-size:13px;width:100%"></table></div>
 <p class="hint">横向可滑动，适合打印前截图或直接对着屏幕打卡。</p>`;
 $('#fgGo',root).onclick=()=>{
-const names=$('#fgNames',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const names=$('#fgNames',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const days=Math.min(31,Math.max(1,+$('#fgDays',root).value||7));
 if(!names.length) return toast('请填写姓名');
 let html='<tr><th style="border:1px solid #E5E8EC;padding:6px;background:#FAFBFD">姓名</th>';
@@ -12412,7 +12412,7 @@ root.innerHTML=`
 </div>
 ${txtOut('转换结果','tbOut')}`;
 $('#tbGo',root).onclick=()=>{
-const lines=$('#tbIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const lines=$('#tbIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const out=lines.map(l=>{
 if(/^\d{10,13}$/.test(l)){
 const ms=l.length===13?+l:+l*1000;
@@ -13426,44 +13426,44 @@ convTool(root,{def:'小羽工具箱 Toolbox 中文提取 2024',outLabel:'结果'
 }
 function t_txttrim(root){
 convTool(root,{def:'  第一行有空格  \n\t第二行制表符\n   第三行',outLabel:'结果',modes:[
-{label:'去首尾空格',fn:s=>s.split('\n').map(l=>l.trim()).join('\n')},
+{label:'去首尾空格',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).join('\n')},
 {label:'压缩空格',fn:s=>s.replace(/\s+/g,' ').trim()},
-{label:'清空行',fn:s=>s.split('\n').filter(l=>l.trim()).join('\n')}
+{label:'清空行',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).join('\n')}
 ],note:'整理从表格、PDF 复制过来的脏文本。'});
 }
 function t_txtcomma(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'行尾加逗号',fn:s=>s.split('\n').map(l=>l.trim()?l.trim()+',':'').join('\n')},
-{label:'转一行逗号',fn:s=>s.split('\n').map(l=>l.trim()).filter(Boolean).join('，')},
-{label:'行尾加分号',fn:s=>s.split('\n').map(l=>l.trim()?l.trim()+';':'').join('\n')}
+{label:'行尾加逗号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?l.trim()+',':'').join('\n')},
+{label:'转一行逗号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).join('，')},
+{label:'行尾加分号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?l.trim()+';':'').join('\n')}
 ]});
 }
 function t_txtquote(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'每行加双引号',fn:s=>s.split('\n').map(l=>l.trim()?`"${l.trim()}"`:'').filter(Boolean).join(',\n')},
-{label:'每行加单引号',fn:s=>s.split('\n').map(l=>l.trim()?`'${l.trim()}'`:'').filter(Boolean).join(',\n')},
-{label:'加书名号',fn:s=>s.split('\n').map(l=>l.trim()?`《${l.trim()}》`:'').filter(Boolean).join('\n')}
+{label:'每行加双引号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`"${l.trim()}"`:'').filter(Boolean).join(',\n')},
+{label:'每行加单引号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`'${l.trim()}'`:'').filter(Boolean).join(',\n')},
+{label:'加书名号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`《${l.trim()}》`:'').filter(Boolean).join('\n')}
 ]});
 }
 function t_txtjsonarr(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'转为 JSON 数组',fn:s=>JSON.stringify(s.split('\n').map(l=>l.trim()).filter(Boolean),null,2)},
-{label:'转为 JSON 对象',fn:s=>{const arr=s.split('\n').map(l=>l.trim()).filter(Boolean);return JSON.stringify(Object.fromEntries(arr.map((k,i)=>[k,i+1])),null,2);}},
-{label:'转为换行数组',fn:s=>{const arr=s.split('\n').map(l=>l.trim()).filter(Boolean);return '[\n'+arr.map(a=>'  "'+a+'",').join('\n')+'\n]';}}
+{label:'转为 JSON 数组',fn:s=>JSON.stringify(s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),null,2)},
+{label:'转为 JSON 对象',fn:s=>{const arr=s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);return JSON.stringify(Object.fromEntries(arr.map((k,i)=>[k,i+1])),null,2);}},
+{label:'转为换行数组',fn:s=>{const arr=s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);return '[\n'+arr.map(a=>'  "'+a+'",').join('\n')+'\n]';}}
 ],note:'把清单快速转成代码里的数组。'});
 }
 function t_txtsqlin(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'转 SQL IN',fn:s=>'IN ('+s.split('\n').map(l=>l.trim()).filter(Boolean).map(x=>`'${x}'`).join(', ')+')'},
-{label:'转列值',fn:s=>s.split('\n').map(l=>l.trim()).filter(Boolean).map((x,i)=>`(${i+1}, '${x}')`).join(',\n')},
-{label:'转 WHERE 条件',fn:s=>s.split('\n').map(l=>l.trim()).filter(Boolean).map(x=>`name = '${x}'`).join(' OR ')}
+{label:'转 SQL IN',fn:s=>'IN ('+s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(x=>`'${x}'`).join(', ')+')'},
+{label:'转列值',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((x,i)=>`(${i+1}, '${x}')`).join(',\n')},
+{label:'转 WHERE 条件',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(x=>`name = '${x}'`).join(' OR ')}
 ]});
 }
 function t_txtcenter(root){
 convTool(root,{def:'小羽工具箱\n作者 fornow\n交流群 728403008',outLabel:'结果',modes:[
-{label:'居中排版（24 宽）',fn:s=>{const w=24;return s.split('\n').map(l=>{const n=dw(l);const pad=Math.max(0,Math.floor((w-n)/2));return ' '.repeat(pad)+l;}).join('\n');}},
-{label:'右侧对齐',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>dw(l));return arr.map(l=>' '.repeat(w-dw(l))+l).join('\n');}},
-{label:'两侧加框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>dw(l));return arr.map(l=>'| '+l+' '.repeat(w-dw(l))+' |').join('\n');}}
+{label:'居中排版（24 宽）',fn:s=>{const w=24;return s.split(/\r?\n/).map(l=>{const n=dw(l);const pad=Math.max(0,Math.floor((w-n)/2));return ' '.repeat(pad)+l;}).join('\n');}},
+{label:'右侧对齐',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>dw(l));return arr.map(l=>' '.repeat(w-dw(l))+l).join('\n');}},
+{label:'两侧加框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>dw(l));return arr.map(l=>'| '+l+' '.repeat(w-dw(l))+' |').join('\n');}}
 ],note:'做纯文本排版、公告栏或代码注释。'});
 }
 function t_txtv(root){
@@ -13482,51 +13482,51 @@ convTool(root,{def:'小羽工具箱',outLabel:'田字格',modes:[
 }
 function t_txtbox(root){
 convTool(root,{def:'小羽工具箱\n本地工具集合',outLabel:'结果',modes:[
-{label:'星号框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>[...l].length)+2;const line='*'+'*'.repeat(w)+'*';return [line,...arr.map(l=>'* '+l+' '.repeat(w-[...l].length-1)+'*'),line].join('\n');}},
-{label:'等号框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>[...l].length)+2;const line='+'+'-'.repeat(w)+'+';return [line,...arr.map(l=>'| '+l+' '.repeat(w-[...l].length-1)+'|'),line].join('\n');}},
-{label:'井号标题框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>[...l].length)+4;return '#'.repeat(w)+'\n# '+arr.join('\n# ')+'\n'+'#'.repeat(w);}}
+{label:'星号框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>[...l].length)+2;const line='*'+'*'.repeat(w)+'*';return [line,...arr.map(l=>'* '+l+' '.repeat(w-[...l].length-1)+'*'),line].join('\n');}},
+{label:'等号框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>[...l].length)+2;const line='+'+'-'.repeat(w)+'+';return [line,...arr.map(l=>'| '+l+' '.repeat(w-[...l].length-1)+'|'),line].join('\n');}},
+{label:'井号标题框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>[...l].length)+4;return '#'.repeat(w)+'\n# '+arr.join('\n# ')+'\n'+'#'.repeat(w);}}
 ]});
 }
 function t_txtgroup(root){
 convTool(root,{def:'A1\nA2\nA3\nA4\nA5\nA6\nA7',outLabel:'结果',modes:[
-{label:'每 3 条一组',fn:s=>{const a=s.split('\n').map(x=>x.trim()).filter(Boolean);const g=[];for(let i=0;i<a.length;i+=3)g.push(a.slice(i,i+3).join(' | '));return g.join('\n');}},
-{label:'每 5 条一组',fn:s=>{const a=s.split('\n').map(x=>x.trim()).filter(Boolean);const g=[];for(let i=0;i<a.length;i+=5)g.push(a.slice(i,i+5).join(' / '));return g.join('\n');}},
-{label:'两两配对',fn:s=>{const a=s.split('\n').map(x=>x.trim()).filter(Boolean);const g=[];for(let i=0;i+1<a.length;i+=2)g.push(a[i]+' – '+a[i+1]);return g.join('\n');}}
+{label:'每 3 条一组',fn:s=>{const a=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const g=[];for(let i=0;i<a.length;i+=3)g.push(a.slice(i,i+3).join(' | '));return g.join('\n');}},
+{label:'每 5 条一组',fn:s=>{const a=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const g=[];for(let i=0;i<a.length;i+=5)g.push(a.slice(i,i+5).join(' / '));return g.join('\n');}},
+{label:'两两配对',fn:s=>{const a=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const g=[];for(let i=0;i+1<a.length;i+=2)g.push(a[i]+' – '+a[i+1]);return g.join('\n');}}
 ],note:'把长清单拆成小组，方便排班、分发。'});
 }
 function t_txtrevlines(root){
 convTool(root,{def:'第一行\n第二行\n第三行',outLabel:'结果',modes:[
-{label:'行倒序',fn:s=>s.split('\n').reverse().join('\n')},
-{label:'去空行后倒序',fn:s=>s.split('\n').filter(l=>l.trim()).reverse().join('\n')},
-{label:'首尾互换',fn:s=>{const a=s.split('\n').filter(l=>l.trim());if(a.length<2)return a.join('');[a[0],a[a.length-1]]=[a[a.length-1],a[0]];return a.join('\n');}}
+{label:'行倒序',fn:s=>s.split(/\r?\n/).reverse().join('\n')},
+{label:'去空行后倒序',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).reverse().join('\n')},
+{label:'首尾互换',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim());if(a.length<2)return a.join('');[a[0],a[a.length-1]]=[a[a.length-1],a[0]];return a.join('\n');}}
 ]});
 }
 function t_txtshuffle(root){
 convTool(root,{def:'张三\n李四\n王五\n赵六',outLabel:'结果',modes:[
-{label:'随机打乱行序',fn:s=>{const a=s.split('\n').filter(l=>l.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.join('\n');}},
-{label:'随机取 1 条',fn:s=>{const a=s.split('\n').filter(l=>l.trim());return a[Math.floor(Math.random()*a.length)]||'';}},
-{label:'随机选 3 条',fn:s=>{const a=s.split('\n').filter(l=>l.trim());const r=[];const c=[...a];while(r.length<Math.min(3,c.length)){r.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);}return r.join('\n');}}
+{label:'随机打乱行序',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.join('\n');}},
+{label:'随机取 1 条',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim());return a[Math.floor(Math.random()*a.length)]||'';}},
+{label:'随机选 3 条',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim());const r=[];const c=[...a];while(r.length<Math.min(3,c.length)){r.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);}return r.join('\n');}}
 ],note:'抽人、抽奖、随机点名都靠它。'});
 }
 function t_txtnumlines(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'前缀 1. 2.',fn:s=>s.split('\n').filter(l=>l.trim()).map((l,i)=>(i+1)+'. '+l.trim()).join('\n')},
-{label:'前缀 01 02',fn:s=>s.split('\n').filter(l=>l.trim()).map((l,i)=>String(i+1).padStart(2,'0')+'  '+l.trim()).join('\n')},
-{label:'添加 Markdown 列表',fn:s=>s.split('\n').filter(l=>l.trim()).map(l=>'- '+l.trim()).join('\n')}
+{label:'前缀 1. 2.',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>(i+1)+'. '+l.trim()).join('\n')},
+{label:'前缀 01 02',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>String(i+1).padStart(2,'0')+'  '+l.trim()).join('\n')},
+{label:'添加 Markdown 列表',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'- '+l.trim()).join('\n')}
 ]});
 }
 function t_txtcsvcol(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'CSV',modes:[
-{label:'生成单列 CSV',fn:s=>'名称\n'+s.split('\n').filter(l=>l.trim()).map(l=>'"'+l.trim().replace(/"/g,'""')+'"').join('\n')},
-{label:'两列（序号+名称）',fn:s=>'序号,名称\n'+s.split('\n').filter(l=>l.trim()).map((l,i)=>`${i+1},"${l.trim()}"`).join('\n')},
-{label:'分号分隔',fn:s=>s.split('\n').filter(l=>l.trim()).join(';')}
+{label:'生成单列 CSV',fn:s=>'名称\n'+s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'"'+l.trim().replace(/"/g,'""')+'"').join('\n')},
+{label:'两列（序号+名称）',fn:s=>'序号,名称\n'+s.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>`${i+1},"${l.trim()}"`).join('\n')},
+{label:'分号分隔',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).join(';')}
 ],note:'复制结果存成 .csv 就能用表格打开。'});
 }
 function t_txtmd(root){
 convTool(root,{def:'第一句\n第二句\n第三句',outLabel:'Markdown',modes:[
-{label:'转引用块',fn:s=>s.split('\n').filter(l=>l.trim()).map(l=>'> '+l.trim()).join('\n> \n')},
+{label:'转引用块',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'> '+l.trim()).join('\n> \n')},
 {label:'转代码块',fn:s=>'```\n'+s+'\n```'},
-{label:'转标题 + 列表',fn:s=>'## 清单\n'+s.split('\n').filter(l=>l.trim()).map(l=>'- '+l.trim()).join('\n')}
+{label:'转标题 + 列表',fn:s=>'## 清单\n'+s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'- '+l.trim()).join('\n')}
 ]});
 }
 function t_txtcodeblock(root){
@@ -13568,7 +13568,7 @@ function t_txtrepeat(root){
 convTool(root,{def:'小羽',outLabel:'结果',modes:[
 {label:'重复 3 次',fn:s=>Array(3).fill(s).join('')},
 {label:'重复 10 次',fn:s=>Array(10).fill(s).join('')},
-{label:'按行重复 3 次',fn:s=>s.split('\n').map(l=>Array(3).fill(l).join(' ')).join('\n')}
+{label:'按行重复 3 次',fn:s=>s.split(/\r?\n/).map(l=>Array(3).fill(l).join(' ')).join('\n')}
 ],note:'生成占位文本、分隔线或测试数据。'});
 }
 function t_txtbetween(root){
@@ -13587,16 +13587,16 @@ convTool(root,{def:'今天天气不错。我们去公园吧！你觉得呢？',o
 }
 function t_txtjoin(root){
 convTool(root,{def:'第一段\n第二段\n第三段',outLabel:'结果',modes:[
-{label:'合并为一行',fn:s=>s.split('\n').map(x=>x.trim()).filter(Boolean).join(' ')},
-{label:'合并成一段（不加空格）',fn:s=>s.split('\n').map(x=>x.trim()).filter(Boolean).join('')},
-{label:'合并成句子（加句号）',fn:s=>{const a=s.split('\n').map(x=>x.trim()).filter(Boolean);return a.map(x=>/[。！？]$/.test(x)?x:x+'。').join('');}}
+{label:'合并为一行',fn:s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join(' ')},
+{label:'合并成一段（不加空格）',fn:s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join('')},
+{label:'合并成句子（加句号）',fn:s=>{const a=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return a.map(x=>/[。！？]$/.test(x)?x:x+'。').join('');}}
 ],note:'把换行很多的文本重新拼成正常段落。'});
 }
 function t_txtrename(root){
 convTool(root,{def:'IMG_001.jpg\nIMG_002.jpg\nIMG_003.jpg',outLabel:'新文件名',modes:[
-{label:'统一加前缀',fn:s=>s.split('\n').filter(l=>l.trim()).map(l=>'小羽_'+l.trim()).join('\n')},
-{label:'统一改扩展名 .png',fn:s=>s.split('\n').filter(l=>l.trim()).map(l=>l.replace(/\.\w+$/,'')+'.png').join('\n')},
-{label:'批量编号 001 起',fn:s=>{const a=s.split('\n').filter(l=>l.trim());const ext=(a[0].match(/\.(\w+)$/)||[,'jpg'])[1];return a.map((l,i)=>'file_'+String(i+1).padStart(3,'0')+'.'+ext).join('\n');}}
+{label:'统一加前缀',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'小羽_'+l.trim()).join('\n')},
+{label:'统一改扩展名 .png',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.replace(/\.\w+$/,'')+'.png').join('\n')},
+{label:'批量编号 001 起',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim());const ext=(a[0].match(/\.(\w+)$/)||[,'jpg'])[1];return a.map((l,i)=>'file_'+String(i+1).padStart(3,'0')+'.'+ext).join('\n');}}
 ],note:'整理素材文件名，生成后手动改名即可。'});
 }
 function t_creditinstallment(root){
@@ -13811,9 +13811,9 @@ return [['累计收益率',total.toFixed(2)+' %'],['年化收益率',cagr.toFixe
 function dw(s){let w=0;for(const ch of s){w+=/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]/.test(ch)?2:1;}return w;}
 function t_txttable(root){
 convTool(root,{def:'姓名,年龄,城市\n张三,28,宜昌\n李四,32,武汉',outLabel:'表格',modes:[
-{label:'逗号列转 Markdown 表',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，\t]/).map(x=>x.trim()));if(!a.length)return '';const head=a[0];return '| '+head.join(' | ')+' |\n| '+head.map(()=>'---').join(' | ')+' |\n'+a.slice(1).map(r=>'| '+r.join(' | ')+' |').join('\n');}},
-{label:'对齐显示',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));const w=[];a.forEach(r=>r.forEach((c,i)=>w[i]=Math.max(w[i]||0,dw(c))));return a.map(r=>r.map((c,i)=>c+' '.repeat(w[i]-dw(c))).join('  |  ')).join('\n');}},
-{label:'转 HTML 表格',fn:s=>{const a=s.split('\n').filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));return '<table>\n'+a.map((r,i)=>'  <tr>'+r.map(c=>`<${i?'td':'th'}>${c}</${i?'td':'th'}>`).join('')+'</tr>').join('\n')+'\n</table>';}}
+{label:'逗号列转 Markdown 表',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/[,，\t]/).map(x=>x.trim()));if(!a.length)return '';const head=a[0];return '| '+head.join(' | ')+' |\n| '+head.map(()=>'---').join(' | ')+' |\n'+a.slice(1).map(r=>'| '+r.join(' | ')+' |').join('\n');}},
+{label:'对齐显示',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));const w=[];a.forEach(r=>r.forEach((c,i)=>w[i]=Math.max(w[i]||0,dw(c))));return a.map(r=>r.map((c,i)=>c+' '.repeat(w[i]-dw(c))).join('  |  ')).join('\n');}},
+{label:'转 HTML 表格',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/[,，]/).map(x=>x.trim()));return '<table>\n'+a.map((r,i)=>'  <tr>'+r.map(c=>`<${i?'td':'th'}>${c}</${i?'td':'th'}>`).join('')+'</tr>').join('\n')+'\n</table>';}}
 ],note:'把逗号分隔的文本快速排版成表。'});
 }
 function t_txtfreq(root){
@@ -13991,7 +13991,7 @@ root.innerHTML=`
 <button class="btn ghost block" id="roCopy" style="margin-top:10px">复制结果</button></div>
 <p class="hint">抽奖顺序、发言顺序一键打乱。</p>`;
 $('#roGo',root).onclick=()=>{
-const a=$('#roIn',root).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const a=$('#roIn',root).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
 $('#roOut',root).innerHTML=a.map((n,i)=>`<div><b style="color:var(--accent)">${i+1}.</b> ${n}</div>`).join('');
 };
@@ -14008,7 +14008,7 @@ root.innerHTML=`
 <div class="box"><div id="smOut"></div></div>
 <p class="hint">按顺序排座，超出座位的会空着。</p>`;
 $('#smGo',root).onclick=()=>{
-const names=$('#smIn',root).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const names=$('#smIn',root).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 const cols=Math.max(2,+$('#smCol',root).value||4), rows=Math.max(1,+$('#smRow',root).value||3);
 let idx=0; const out=[];
 for(let r=0;r<rows;r++){
@@ -14256,7 +14256,7 @@ return emit(o,0);}}],note:'把接口返回的 JSON 转成配置文件写法。'}
 function t_yaml2json(root){
 convTool(root,{def:'name: 小羽工具箱\nversion: 1.7\ntags:\n  - 本地\n  - 离线',outLabel:'JSON',modes:[{label:'YAML → JSON',
 fn:s=>{
-const L=s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#')).map(r=>({ind:r.match(/^ */)[0].length,c:r.trim()}));
+const L=s.split(/\r?\n/).filter(l=>l.trim()&&!l.trim().startsWith('#')).map(r=>({ind:r.match(/^ */)[0].length,c:r.trim()}));
 if(!L.length) return '{}';
 let pos=0;
 const sc=t=>{ let v=t.trim(); if((v[0]==='"'&&v.endsWith('"'))||(v[0]==="'"&&v.endsWith("'"))) return v.slice(1,-1); if(v==='true') return true; if(v==='false') return false; if(v==='null'||v==='~'||v==='') return null; if(/^-?\d+(\.\d+)?$/.test(v)) return Number(v); return v; };
@@ -14477,7 +14477,7 @@ $('#cbOut',root).textContent=p.join(' ');
 function t_tsdiff(root){
 convTool(root,{def:'1700000000\n1735689600',outLabel:'结果',modes:[{label:'时间戳差（秒）',
 fn:s=>{const a=s.trim().split(/\s+/).map(Number);if(a.length<2)throw new Error('两行各一个时间戳');if(!a.slice(0,2).every(x=>isFinite(x)))throw new Error('这里是时间戳（秒），要比日期请点「两个日期差」');const d=Math.abs(a[0]-a[1]);return `${d} 秒 = ${(d/60).toFixed(1)} 分钟 = ${(d/3600).toFixed(2)} 小时 = ${(d/86400).toFixed(2)} 天`;}},
-{label:'两个日期差',fn:s=>{const a=s.trim().split('\n');if(a.length<2)throw new Error('两行各一个日期');const t0=new Date(a[0].trim()),t1=new Date(a[1].trim());if(isNaN(t0)||isNaN(t1))throw new Error('日期看不懂，例：2026-01-05 或 2026-01-05 08:00');const d=Math.abs(t0-t1);return `${Math.round(d/86400000)} 天`;}},
+{label:'两个日期差',fn:s=>{const a=s.trim().split(/\r?\n/);if(a.length<2)throw new Error('两行各一个日期');const t0=new Date(a[0].trim()),t1=new Date(a[1].trim());if(isNaN(t0)||isNaN(t1))throw new Error('日期看不懂，例：2026-01-05 或 2026-01-05 08:00');const d=Math.abs(t0-t1);return `${Math.round(d/86400000)} 天`;}},
 {label:'时间戳转日期',fn:s=>s.trim().split(/\s+/).filter(Boolean).map(x=>{const t=new Date(+x*1000);return isNaN(t)?`${x} 不是时间戳`:t.toLocaleString('zh-CN');}).join('\n')}
 ]});
 }
@@ -14497,7 +14497,7 @@ return `网段 ${toIp(net)}/${bits}\n掩码 ${toIp(mask)}\n可用范围 ${toIp(n
 }
 function t_cidr(root){
 convTool(root,{def:'192.168.0.0/16\n10.0.0.0/8',outLabel:'结果',modes:[{label:'CIDR 汇总',
-fn:s=>s.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
 const [ip,bits]=l.split('/');
 if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||!/^\d{1,2}$/.test(bits||'')||+bits>32)throw new Error('格式应为 192.168.0.0/16');
 const total=Math.pow(2,32-(+bits));
@@ -14524,9 +14524,9 @@ return `系统 ${os}\n浏览器 ${br}（${v}）\n设备 ${mobile?'移动端':'�
 }
 function t_httphdr(root){
 convTool(root,{def:'Content-Type: application/json\nCache-Control: no-cache\nSet-Cookie: uid=abc; Path=/\nAuthorization: Bearer xxx',outLabel:'解析',modes:[{label:'解析请求头',
-fn:s=>s.split('\n').filter(l=>l.includes(':')).map(l=>{const i=l.indexOf(':');const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();return `${k}\n  ${v}`;}).join('\n')},
-{label:'生成对象',fn:s=>{const o={};s.split('\n').filter(l=>l.includes(':')).forEach(l=>{const i=l.indexOf(':');o[l.slice(0,i).trim()]=l.slice(i+1).trim();});return JSON.stringify(o,null,2);}},
-{label:'转小写名',fn:s=>s.split('\n').filter(l=>l.includes(':')).map(l=>l.toLowerCase()).join('\n')}
+fn:s=>s.split(/\r?\n/).filter(l=>l.includes(':')).map(l=>{const i=l.indexOf(':');const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();return `${k}\n  ${v}`;}).join('\n')},
+{label:'生成对象',fn:s=>{const o={};s.split(/\r?\n/).filter(l=>l.includes(':')).forEach(l=>{const i=l.indexOf(':');o[l.slice(0,i).trim()]=l.slice(i+1).trim();});return JSON.stringify(o,null,2);}},
+{label:'转小写名',fn:s=>s.split(/\r?\n/).filter(l=>l.includes(':')).map(l=>l.toLowerCase()).join('\n')}
 ]});
 }
 function t_cookie(root){
@@ -14538,9 +14538,9 @@ fn:s=>s.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf('=
 }
 function t_envparse(root){
 convTool(root,{def:'APP_NAME=小羽工具箱\nVERSION=1.7\nDEBUG=false\n# 注释行\nGREETING="hello world"',outLabel:'结果',modes:[
-{label:'转 JSON',fn:s=>{const o={};s.split('\n').forEach(l=>{const t=l.trim();if(!t||t.startsWith('#'))return;const i=t.indexOf('=');if(i<0)return;o[t.slice(0,i).trim()]=t.slice(i+1).trim().replace(/^[""]|[""]$/g,'');});return JSON.stringify(o,null,2);}},
-{label:'转 export 语句',fn:s=>s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#')).map(l=>'export '+l.trim()).join('\n')},
-{label:'提取变量名',fn:s=>s.split('\n').filter(l=>l.includes('=')&&!l.trim().startsWith('#')).map(l=>l.split('=')[0].trim()).join('\n')}
+{label:'转 JSON',fn:s=>{const o={};s.split(/\r?\n/).forEach(l=>{const t=l.trim();if(!t||t.startsWith('#'))return;const i=t.indexOf('=');if(i<0)return;o[t.slice(0,i).trim()]=t.slice(i+1).trim().replace(/^[""]|[""]$/g,'');});return JSON.stringify(o,null,2);}},
+{label:'转 export 语句',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()&&!l.trim().startsWith('#')).map(l=>'export '+l.trim()).join('\n')},
+{label:'提取变量名',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('=')&&!l.trim().startsWith('#')).map(l=>l.split('=')[0].trim()).join('\n')}
 ]});
 }
 function t_cssvar(root){
@@ -14552,9 +14552,9 @@ fn:s=>[...s.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map(m=>m[1]+' = '+m[2].trim(
 }
 function t_mdtable(root){
 convTool(root,{def:'| 名称 | 数量 |\n| --- | --- |\n| 工具 | 255 |\n| 分类 | 7 |',outLabel:'结果',modes:[
-{label:'表格转文本',fn:s=>s.split('\n').filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).join('  |  ')).join('\n')},
-{label:'表格转 CSV',fn:s=>s.split('\n').filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).join(',')).join('\n')},
-{label:'压缩列宽',fn:s=>s.split('\n').filter(l=>l.includes('|')).map(l=>'|'+l.split('|').slice(1,-1).map(x=>x.trim()).join('|')+'|').join('\n')}
+{label:'表格转文本',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).join('  |  ')).join('\n')},
+{label:'表格转 CSV',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).join(',')).join('\n')},
+{label:'压缩列宽',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')).map(l=>'|'+l.split('|').slice(1,-1).map(x=>x.trim()).join('|')+'|').join('\n')}
 ]});
 }
 function t_json2env(root){
@@ -14567,9 +14567,9 @@ const q=v=>{const x=v==null?'':String(v); return /[\s#"'=\\]/.test(x)||x===''?'"
 return out.map(([k,v])=>k+'='+q(v)).join('\n');}}]});
 }
 function t_codecount(root){
-convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b(){}',outLabel:'统计',modes:[{label:'统计行数',fn:s=>{const total=s.split('\n').length;const code=s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('//')).length;const blank=s.split('\n').filter(l=>!l.trim()).length;return `总行 ${total}\n有效代码 ${code}\n空行 ${blank}`;}},
+convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b(){}',outLabel:'统计',modes:[{label:'统计行数',fn:s=>{const total=s.split(/\r?\n/).length;const code=s.split(/\r?\n/).filter(l=>l.trim()&&!l.trim().startsWith('//')).length;const blank=s.split(/\r?\n/).filter(l=>!l.trim()).length;return `总行 ${total}\n有效代码 ${code}\n空行 ${blank}`;}},
 {label:'估算字符',fn:s=>`${s.length} 个字符（含空白）`},
-{label:'查看最长行',fn:s=>{const a=s.split('\n');const m=maxOf(a,l=>l.length);return '最长 '+m+' 字符：'+(a.find(l=>l.length===m)||'').slice(0,80);}}
+{label:'查看最长行',fn:s=>{const a=s.split(/\r?\n/);const m=maxOf(a,l=>l.length);return '最长 '+m+' 字符：'+(a.find(l=>l.length===m)||'').slice(0,80);}}
 ],note:'快速看代码规模，不含注释统计精度。'});
 }
 function t_filesize(root){
@@ -14661,7 +14661,7 @@ root.innerHTML=`
 <div id="rpOut" style="font-size:24px;font-weight:700;min-height:44px;display:grid;place-items:center">—</div>
 </div>
 ${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
-const list=()=>$('#rpIn',root).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const list=()=>$('#rpIn',root).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 $('#rpOne',root).onclick=()=>{
 const a=list(); if(!a.length) return toast('先填候选');
 $('#rpOut',root).textContent=a[Math.floor(Math.random()*a.length)];
@@ -15283,13 +15283,13 @@ listTool(root,{ph:'前缀 / 倍数',note:'SI 词头，读图表时常用。',row
 }
 function t_fraction_conv(root){
 convTool(root,{def:'3/8\n0.375\n12.5%',outLabel:'结果',modes:[
-{label:'分数 → 小数',fn:s=>s.split('\n').filter(x=>x.includes('/')).map(x=>{const [a,b]=x.split('/').map(Number);if(!isFinite(a)||!isFinite(b)||b===0)return x+' 无法换算';return x+' = '+(a/b).toFixed(4);}).join('\n')},
+{label:'分数 → 小数',fn:s=>s.split(/\r?\n/).filter(x=>x.includes('/')).map(x=>{const [a,b]=x.split('/').map(Number);if(!isFinite(a)||!isFinite(b)||b===0)return x+' 无法换算';return x+' = '+(a/b).toFixed(4);}).join('\n')},
 {label:'小数 → 分数',fn:s=>s.trim().split(/\s+/).filter(Boolean).map(x=>{const n=+x;if(!isFinite(n))return x+' 无法转换';const neg=n<0,v=Math.abs(n);let h1=1,h0=0,k1=0,k0=1,b=v;for(let i=0;i<24;i++){const a=Math.floor(b),h2=a*h1+h0,k2=a*k1+k0;h0=h1;h1=h2;k0=k1;k1=k2;if(k1>1e6)break;if(Math.abs(v-h1/k1)<1e-9)break;if(k1<=1000&&Math.abs(v-h1/k1)<5e-4)break;const f=b-a;if(f<1e-12)break;b=1/f;}return x+' ≈ '+(neg?'-':'')+h1+'/'+k1;}).join('\n')},
-{label:'百分比互换',fn:s=>s.split('\n').filter(Boolean).map(x=>x.includes('%')?(isFinite(parseFloat(x))?x+' = '+(parseFloat(x)/100):x+' 无法换算'):(isFinite(+x)?x+' = '+(+x*100).toFixed(2)+'%':x+' 无法换算')).join('\n')}
+{label:'百分比互换',fn:s=>s.split(/\r?\n/).filter(Boolean).map(x=>x.includes('%')?(isFinite(parseFloat(x))?x+' = '+(parseFloat(x)/100):x+' 无法换算'):(isFinite(+x)?x+' = '+(+x*100).toFixed(2)+'%':x+' 无法换算')).join('\n')}
 ],note:'分数、小数、百分比三者互转。'});
 }
 function t_sci_notation(root){
-convTool(root,{def:'0.00042\n5230000',outLabel:'结果',modes:[{label:'转科学计数法',fn:s=>s.split('\n').filter(Boolean).map(x=>{const n=+x;if(!n)return '0';const e=Math.floor(Math.log10(Math.abs(n)));return x+' = '+(n/Math.pow(10,e)).toFixed(3)+' × 10^'+e;}).join('\n')}]});
+convTool(root,{def:'0.00042\n5230000',outLabel:'结果',modes:[{label:'转科学计数法',fn:s=>s.split(/\r?\n/).filter(Boolean).map(x=>{const n=+x;if(!n)return '0';const e=Math.floor(Math.log10(Math.abs(n)));return x+' = '+(n/Math.pow(10,e)).toFixed(3)+' × 10^'+e;}).join('\n')}]});
 }
 function t_pi_digits(root){
 listTool(root,{ph:'圆周率',note:'常用记忆位数。',rows:[
@@ -15482,8 +15482,8 @@ listTool(root,{ph:'论文要素',note:'常见论文结构要素。',rows:[
 }
 function t_hex_convert(root){
 convTool(root,{def:'255\n1010\n777',outLabel:'结果',modes:[
-{label:'十 → 二/八/十六进制',fn:s=>s.split('\n').filter(Boolean).map(x=>{const n=parseInt(x,10);return `${x} → 二进制 ${n.toString(2)}，八进制 ${n.toString(8)}，十六进制 ${n.toString(16).toUpperCase()}`;}).join('\n')},
-{label:'任意进制 → 十进制',fn:s=>s.split('\n').filter(Boolean).map(x=>{const v=(x.match(/(\d+)\s*\(\s*(\d+)\s*\)/)||[]);if(v)return x+' = '+parseInt(v[1],+v[2]).toString(10);const n=parseInt(x,2);return x+'（按二进制） = '+n;}).join('\n')}
+{label:'十 → 二/八/十六进制',fn:s=>s.split(/\r?\n/).filter(Boolean).map(x=>{const n=parseInt(x,10);return `${x} → 二进制 ${n.toString(2)}，八进制 ${n.toString(8)}，十六进制 ${n.toString(16).toUpperCase()}`;}).join('\n')},
+{label:'任意进制 → 十进制',fn:s=>s.split(/\r?\n/).filter(Boolean).map(x=>{const v=(x.match(/(\d+)\s*\(\s*(\d+)\s*\)/)||[]);if(v)return x+' = '+parseInt(v[1],+v[2]).toString(10);const n=parseInt(x,2);return x+'（按二进制） = '+n;}).join('\n')}
 ],note:'需要带进制时写成 1010(2) 这种格式。'});
 }
 function t_percent_calc(root){
@@ -17253,7 +17253,7 @@ root.innerHTML=`<div class="box">
 <div id="wpOut" style="margin-top:14px;text-align:center;font-size:24px;font-weight:800;color:var(--accent);min-height:34px">—</div>
 </div><p class="hint">文字版转盘，快速做决定。</p>`;
 $('#wpGo',root).onclick=()=>{
-const a=$('#wpIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const a=$('#wpIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 if(!a.length) return toast('先输入候选项');
 $('#wpOut',root).textContent=a[Math.floor(Math.random()*a.length)];
 };
@@ -17266,7 +17266,7 @@ root.innerHTML=`<div class="box">
 </div>
 <div class="box"><div id="gsOut" style="font-size:14px;line-height:1.9"></div></div>`;
 $('#gsGo',root).onclick=()=>{
-const a=$('#gsIn',root).value.split('\n').map(s=>s.trim()).filter(Boolean);
+const a=$('#gsIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 if(a.length<2) return toast('至少两个人');
 for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
 const per=Math.max(1,+$('#gsN',root).value||1);
@@ -17454,7 +17454,7 @@ return [['每分钟字数',wpm.toFixed(0)+' 字'],['每分钟字符',(wpm*1.6).t
 }});
 }
 function t_mirror_text(root){
-convTool(root,{def:'小羽工具箱',outLabel:'结果',modes:[{label:'倒序文字',fn:s=>s.split('\n').map(l=>[...l].reverse().join('')).join('\n')},{label:'倒序 + 标记',fn:s=>s.split('\n').map(l=>[...l].reverse().join('')+'（镜像）').join('\n')}]});
+convTool(root,{def:'小羽工具箱',outLabel:'结果',modes:[{label:'倒序文字',fn:s=>s.split(/\r?\n/).map(l=>[...l].reverse().join('')).join('\n')},{label:'倒序 + 标记',fn:s=>s.split(/\r?\n/).map(l=>[...l].reverse().join('')+'（镜像）').join('\n')}]});
 }
 function t_acrostic(root){
 tmplTool(root,{fields:[['w','藏头字','小羽工具箱'],['t','主题','一个离线可用的工具集']],tpl:'小处也能做成事，\n羽翼未丰也在飞。\n工具很多，路还长，\n箱底放着初心。\n\n——{t}',note:'藏头诗模板，可自己改写每行。'});
