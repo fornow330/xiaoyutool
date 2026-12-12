@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.5">
+<meta name="xyver" content="6.6">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.5</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.6</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3057,7 +3057,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=590';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=591';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -4003,10 +4003,15 @@ root.innerHTML=`
 const ta=$('#mi',root), out=$('#mo',root);
 function enc(){
 const t=ta.value.toUpperCase();
-out.textContent = t.split(/\s+/).filter(Boolean).map(w=>{
+let dropped=0;
+const parts=t.split(/\s+/).filter(Boolean).map(w=>{
 if(w==='/') return '/';
-return Array.from(w).map(ch=>M[ch]||'?').join(' ');
-}).join(' / ');
+const arr=Array.from(w).filter(ch=>M[ch]);
+dropped += Array.from(w).length-arr.length;
+return arr.length? arr.map(ch=>M[ch]).join(' ') : null;
+}).filter(Boolean);
+out.textContent = parts.length? parts.join(' / ') : '—';
+if(dropped) toast('已忽略 '+dropped+' 个不支持的字符（仅支持 A–Z、0–9）');
 }
 function dec(){
 out.textContent = ta.value.trim().split(/\s*\/\s*/).map(word=>{
@@ -4947,15 +4952,19 @@ if(isNaN(a)||isNaN(b)) return;
 const days=Math.round((b-a)/864e5);
 $('#gap',root).textContent=(days>=0?'':'−')+Math.abs(days)+' 天';
 const months=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());
-$('#gap2',root).textContent='约 '+Math.abs(months)+' 个月 · '+Math.abs(days/7).toFixed(1)+' 周';
+const ad=Math.abs(days);
+let span=ad<28? '不足 1 个月' : (ad<365? Math.round(ad/30.44)+' 个月' : (ad/365.25).toFixed(1)+' 年');
+$('#gap2',root).textContent=(ad>=28?'约 ':'')+span+' · '+Math.abs(days/7).toFixed(1)+' 周';
 }
 function shift(){
 const base=new Date($('#base',root).value);
 const n=parseInt($('#n',root).value)||0;
 if(isNaN(base)) return;
-if(Math.abs(n)>100000){ $('#after',root).textContent='—'; $('#week',root).textContent='—'; return; }
+const uNow=$('#unit',root).value;
+const lim={d:100000,w:14000,m:1200,y:120}[uNow]||100000;
+if(Math.abs(n)>lim){ $('#after',root).textContent='—'; $('#week',root).textContent='—'; return; }
 const d=new Date(base);
-const u=$('#unit',root).value;
+const u=uNow;
 if(u==='d') d.setDate(d.getDate()+n);
 else if(u==='w') d.setDate(d.getDate()+n*7);
 else if(u==='m'){ const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); const last=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); d.setDate(Math.min(day, last)); }
@@ -10184,10 +10193,9 @@ const btn=document.createElement('button'); btn.className='btn ghost'; btn.style
 btn.onclick=()=>cv.toBlob(b=>download(b,'二维码_'+(i+1)+'.png'), 'image/png');
 wrap.appendChild(btn);
 host.appendChild(wrap);
-try{
-new QRCode(cv,{text:txt,width:256,height:256,colorDark:'#111317',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-}catch(err){ lab.textContent=(i+1)+'. '+txt+'（内容太长，无法生成）'; }
-items.push({name:'二维码_'+(i+1)+'.png',cv:cv,txt:txt});
+const rec={name:'二维码_'+(i+1)+'.png',cv:cv,txt:txt}; items.push(rec);
+const fail=function(){ lab.textContent=(i+1)+'. '+txt+'（内容太长或含非法字符，无法生成）'; cv.style.background='#F5F6F8'; const k=items.indexOf(rec); if(k>=0) items.splice(k,1); };
+try{ window.QRCode.toCanvas(cv, txt, {width:256, margin:2, color:{dark:'#111317', light:'#FFFFFF'}}, function(err){ if(err) fail(); }); }catch(err){ fail(); }
 });
 $('#qbg',root).style.display='';
 $('#qbmeta',root).textContent='共 '+items.length+' 条，点单张可单独保存。';
@@ -10969,6 +10977,11 @@ const seg=Math.max(200,+$('#slH',root).value||1200);
 $('#slN',root).textContent=Math.ceil(img.naturalHeight/seg);
 $('#slMeta',root).textContent='原图 '+img.naturalWidth+' × '+img.naturalHeight+' px';
 };
+$('#slH',root).addEventListener('change',function(){
+const me=this, v=Math.max(200, +me.value||1200);
+if(+me.value!==v) me.value=v;
+if(img){ $('#slN',root).textContent=Math.ceil(img.naturalHeight/v); $('#slMeta',root).textContent='原图 '+img.naturalWidth+' × '+img.naturalHeight+' px · 每段 '+v+' px'; }
+});
 $('#slSave',root).onclick=async ()=>{
 if(!img) return toast('先选择长图');
 const seg=Math.max(200,+$('#slH',root).value||1200);
