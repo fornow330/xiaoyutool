@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.7">
+<meta name="xyver" content="6.8">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.7</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.8</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1470,6 +1470,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 let toastTimer;
 const TOASTEN={'已复制':'Copied','已复制全部':'Copied all','已恢复默认值':'Defaults restored','已收藏口径':'Saved','已取消收藏':'Removed','先选一个口径':'Pick a metric first','先选图片':'Choose an image first','先写点内容':'Enter some text first','上限要大于下限':'Max must exceed min','全部完成':'Done','已切换到深色':'Dark mode','已切换到浅色':'Light mode','已清空':'Cleared','没有可复制的结果':'Nothing to copy','已复制到剪贴板':'Copied','保存成功':'Saved','导入成功':'Imported','已导出设置':'Settings exported','已导入，正在刷新':'Imported, reloading','设置包太大，没导入':'File too large','这个文件里没有可用设置':'No usable settings'};
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 window.addEventListener('unhandledrejection',function(e){
 try{ const m=(e.reason&&(e.reason.message||e.reason.name))||''; if(m) toast(m.indexOf('图片')>=0?m:'处理失败：'+m); }catch(_){ }
 if(e.preventDefault) e.preventDefault();
@@ -3067,7 +3068,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=592';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=593';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -8484,8 +8485,8 @@ catch(e){ $('#ures',root).innerHTML='<p class="hint">地址格式不对</p>'; re
 const qs=[...u.searchParams.entries()];
 $('#ures',root).innerHTML=`
 <div class="kv"><span>协议</span><b>${u.protocol.replace(':','')}</b></div>
-<div class="kv"><span>域名 / 端口</span><b>${u.hostname}${u.port?' : '+u.port:''}</b></div>
-<div class="kv"><span>路径</span><b>${u.pathname}</b></div>
+<div class="kv"><span>域名 / 端口</span><b>${esc(u.hostname)}${u.port?' : '+u.port:''}</b></div>
+<div class="kv"><span>路径</span><b>${esc(u.pathname)}</b></div>
 <div class="kv"><span>锚点</span><b>${u.hash||'无'}</b></div>
 <p class="lbl mt12">查询参数（${qs.length}）</p>
 ${qs.map(([k,v])=>`<div class="kv"><span style="min-width:0;word-break:break-all">${k.replace(/</g,'&lt;')}</span><b style="max-width:60%;text-align:right;word-break:break-all">${v.replace(/</g,'&lt;')||'—'}</b></div>`).join('')||'<p class="hint m0">没有参数</p>'}`;
@@ -8585,7 +8586,7 @@ function render(){
 $('#bblist',root).innerHTML=done.length? done.map((x,i)=>`
 <div style="padding:10px 0;border-bottom:1px dashed var(--line)">
 <div style="display:flex;align-items:center;gap:8px">
-<b style="flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.name}</b>
+<b style="flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b>
 <span style="font-size:12px;color:var(--sub)">${x.outW}×${x.outH}</span>
 <button data-dl="${i}" style="border:0;background:#EEF1F5;border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer">下载</button>
 </div>
@@ -8680,7 +8681,7 @@ root.innerHTML=`
 let files=[], mode='a4';
 segBind(root,'#pdsize',v=>mode=v);
 function render(){
-$('#pdlist',root).innerHTML=files.length? files.map((f,i)=>`<div class="kv"><span>第 ${i+1} 页</span><b style="max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name}</b></div>`).join('')
+$('#pdlist',root).innerHTML=files.length? files.map((f,i)=>`<div class="kv"><span>第 ${i+1} 页</span><b style="max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b></div>`).join('')
 +`<button class="btn block" id="pdgo" style="margin-top:12px">生成 PDF</button>` : '<p class="hint m0">还没有图片</p>';
 if(files.length) $('#pdgo',root).onclick=run;
 }
@@ -11709,7 +11710,7 @@ function save(){ try{ lsw('xy_shopping', JSON.stringify(items)); }catch(e){} }
 function render(){
 $('#shList',root).innerHTML=items.length?items.map((it,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1F3F7">
 <input type="checkbox" data-i="${i}" ${it.done?'checked':''} style="width:22px;height:22px">
-<span style="flex:1;font-size:14px;${it.done?'color:var(--sub);text-decoration:line-through':''}">${it.t}</span>
+<span style="flex:1;font-size:14px;${it.done?'color:var(--sub);text-decoration:line-through':''}">${esc(it.t)}</span>
 <button class="btn ghost" data-del="${i}" style="height:30px;padding:0 10px;font-size:12px">删</button></div>`).join('')
 : '<p class="hint">还没有条目</p>';
 }
@@ -12502,7 +12503,7 @@ function save(){ try{ lsw(key, JSON.stringify(items)); }catch(e){} }
 function render(){
 $('#ckList',root).innerHTML=items.length?items.map((it,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F1F3F7">
 <input type="checkbox" data-ck="${i}" ${it.done?'checked':''} style="width:22px;height:22px">
-<span style="flex:1;font-size:14px;${it.done?'color:var(--sub);text-decoration:line-through':''}">${it.t}</span>
+<span style="flex:1;font-size:14px;${it.done?'color:var(--sub);text-decoration:line-through':''}">${esc(it.t)}</span>
 <button class="btn ghost" data-ckdel="${i}" style="height:30px;padding:0 10px;font-size:12px">删</button></div>`).join('')
 :'<p class="hint">还没有条目</p>';
 $('#ckCnt',root).textContent=items.filter(i=>i.done).length+' / '+items.length;
@@ -12714,7 +12715,7 @@ const f=await pickFile('*');
 if(!f) return;
 const d=new Date(f.lastModified);
 $('#fiOut',root).innerHTML=`
-<div class="kv"><span>文件名</span><b style="font-weight:500;word-break:break-all">${f.name}</b></div>
+<div class="kv"><span>文件名</span><b style="font-weight:500;word-break:break-all">${esc(f.name)}</b></div>
 <div class="kv"><span>大小</span><b>${bytes(f.size)}</b></div>
 <div class="kv"><span>类型</span><b style="font-weight:500">${f.type||'未知'}</b></div>
 <div class="kv"><span>修改时间</span><b style="font-weight:500">${d.toLocaleString('zh-CN')}</b></div>`;
