@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.6">
+<meta name="xyver" content="6.7">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.6</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.7</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2779,7 +2779,17 @@ const raw=(BOX.querySelector('#bigBatchIn').value||'').trim();
 if(!raw){ toast('请输入数据'); return; }
 const allRows=raw.split(/\n/).filter(function(l){return l.trim()!=='';});
 const cut=allRows.length>200;
-let rows=allRows.slice(0,200).map(function(l){ return l.split(/[\s,，\t]+/).filter(function(x){return x!=='';}); });
+const splitRow=function(l){
+const out=[]; let cur=''; let q=false;
+for(let i=0;i<l.length;i++){ const ch=l[i];
+if(ch==='"'){ if(q&&l[i+1]==='"'){ cur+='"'; i++; } else { q=!q; } continue; }
+if(!q && (/[\s,，\t]/.test(ch))){ if(cur!==''){ out.push(cur); cur=''; } continue; }
+cur+=ch;
+}
+if(cur!=='') out.push(cur);
+return out;
+};
+let rows=allRows.slice(0,200).map(splitRow);
 if(rows.length>1){ const f0=rows[0]; const nn=f0.filter(function(x){ return !isFinite(parseFloat(x)); }).length; if(nn>=Math.ceil(f0.length/2)) rows=rows.slice(1); }
 const fns=m.e.map(function(expr){ return cfn(keys,expr); });
 const outs=m.o||[], units=String(m.u||'').split('、');
@@ -2789,7 +2799,7 @@ const vals=[], errs=[];
 for(let i=0;i<keys.length;i++){
  const lb=String(m.f[i]&&m.f[i][1]||''), t=cols[i];
  if(t===undefined){ const d0=parseFloat(String(m.f[i]&&m.f[i][2]!=null?m.f[i][2]:'')); if(isFinite(d0)){ vals.push(d0); } else { errs.push((lb||'第'+(i+1)+'列')+'缺一列'); vals.push(0); } continue; }
- const x=parseFloat(t);
+ const x=parseFloat(String(t).replace(/[,\s]/g,''));
  if(!isFinite(x)){ errs.push((lb||'第'+(i+1)+'列')+'不是数字'); vals.push(0); continue; }
  if(x<0) errs.push((lb||'数值')+'不能为负');
  else if(/(%|百分比)/.test(lb) && x>100) errs.push(lb+'应在 0–100');
@@ -3019,7 +3029,7 @@ rd.onload=function(){
   root.querySelector('#bigBatchIn').value=body.join('\n');
   const bb=root.querySelector('#bigBatch');
   if(bb && bb.style.display==='none'){ bb.style.display=''; }
-  toast(L('已导入 '+body.length+' 行，点开始批量','Imported '+body.length+' rows'));
+  toast(L('已导入 '+body.length+' 行'+(body.length>200?'（超过 200 行的部分不参与计算）':'')+'，点开始批量','Imported '+body.length+' rows'+(body.length>200?' (only first 200 computed)':'')));
 };
 rd.readAsText(f); cF.value='';
 });
@@ -3057,7 +3067,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=591';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=592';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
