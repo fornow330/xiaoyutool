@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.9">
+<meta name="xyver" content="6.10">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.9</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.10</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -4124,7 +4124,7 @@ if(b.dataset.op==='e') out.textContent=encodeURIComponent(v);
 else if(b.dataset.op==='eu') out.textContent=encodeURI(v);
 else if(b.dataset.op==='d') out.textContent=decodeURIComponent(v);
 else { let s=v; for(let i=0;i<3;i++){ try{ s=decodeURIComponent(s); }catch(err){ break; } } out.textContent=s; }
-}catch(err){ out.textContent='处理失败：'+err.message; }
+}catch(err){ out.textContent=(/malformed/i.test(err.message)?'这段内容不是合法的 URL 编码（% 后要跟两位十六进制），没法解码':'处理失败：'+err.message); }
 });
 $('#cp',root).onclick=()=>copyText(out.textContent);
 }
@@ -7973,7 +7973,7 @@ root.innerHTML=`
 </div>
 <div class="box" id="hlist"></div>
 <div class="box"><button class="btn ghost block" id="hclear">清空全部</button>
-<p class="hint">今天是 ${new Date().toLocaleDateString()}。点格子打卡，连续天数会累计；数据只在本机。</p></div>`;
+<p class="hint">今天是 ${new Date().toLocaleDateString('zh-CN')}。点格子打卡，连续天数会累计；数据只在本机。</p></div>`;
 function key(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function save(){ lsw('tb_habit',JSON.stringify(data)); }
 function streak(h){
@@ -8098,7 +8098,7 @@ $('#zres',root).innerHTML=`
 <div class="kv"><span>生肖</span><b>${sx}年</b></div>
 <div class="kv"><span>年龄</span><b>${age} 岁</b></div>
 <div class="kv"><span>已度过</span><b>${lived.toLocaleString()} 天</b></div>
-<div class="kv"><span>距下次生日</span><b>${daysLeft} 天（${next.toLocaleDateString()}）</b></div>
+<div class="kv"><span>距下次生日</span><b>${daysLeft} 天（${next.toLocaleDateString('zh-CN')}）</b></div>
 <p class="hint">生肖按公历年份推算，春节前后会有偏差；星座按常见的西方日期分界。</p>`;
 }
 $('#zgo',root).onclick=run; run();
@@ -8237,7 +8237,7 @@ $('#bdres',root).innerHTML=`
 <div class="kv"><span>已度过</span><b style="color:var(--accent);font-size:18px">${days.toLocaleString()} 天</b></div>
 <div class="kv"><span>约合</span><b>${y} 年 ${Math.round((days - y*365.2425))} 天</b></div>
 <div class="kv"><span>距离下次纪念日</span><b>${left} 天</b></div>
-<div class="kv"><span>那天是</span><b>${next.toLocaleDateString()} · ${nextAge} 周岁</b></div>`;
+<div class="kv"><span>那天是</span><b>${next.toLocaleDateString('zh-CN')} · ${nextAge} 周岁</b></div>`;
 }
 $('#bgo',root).onclick=run; run();
 }
@@ -8546,7 +8546,7 @@ $('#cres2',root).innerHTML=`
 <div class="kv"><span>表达式</span><b style="font-family:ui-monospace,monospace">${v}</b></div>
 <p style="font-size:13.5px;line-height:1.75;margin:10px 0">${desc}。</p>
 <p class="lbl">未来 5 次运行</p>
-${list.length?list.map(x=>`<div class="kv"><span>${x.toLocaleDateString()} ${wd[x.getDay()]}</span><b>${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}</b></div>`).join(''):'<p class="hint">按这个规则最近没有匹配时间（日和周同时限制时按「都满足」处理）</p>'}`;
+${list.length?list.map(x=>`<div class="kv"><span>${x.toLocaleDateString('zh-CN')} ${wd[x.getDay()]}</span><b>${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}</b></div>`).join(''):'<p class="hint">按这个规则最近没有匹配时间（日和周同时限制时按「都满足」处理）</p>'}`;
 }
 $('#cgo2',root).onclick=run;
 run();
