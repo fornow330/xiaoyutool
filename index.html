@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.8">
+<meta name="xyver" content="6.9">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.8</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.9</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1471,6 +1471,7 @@ const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 let toastTimer;
 const TOASTEN={'已复制':'Copied','已复制全部':'Copied all','已恢复默认值':'Defaults restored','已收藏口径':'Saved','已取消收藏':'Removed','先选一个口径':'Pick a metric first','先选图片':'Choose an image first','先写点内容':'Enter some text first','上限要大于下限':'Max must exceed min','全部完成':'Done','已切换到深色':'Dark mode','已切换到浅色':'Light mode','已清空':'Cleared','没有可复制的结果':'Nothing to copy','已复制到剪贴板':'Copied','保存成功':'Saved','导入成功':'Imported','已导出设置':'Settings exported','已导入，正在刷新':'Imported, reloading','设置包太大，没导入':'File too large','这个文件里没有可用设置':'No usable settings'};
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function maxOf(a,f){let m=-Infinity;for(const v of a){const x=f(v);if(x>m)m=x}return m}
 window.addEventListener('unhandledrejection',function(e){
 try{ const m=(e.reason&&(e.reason.message||e.reason.name))||''; if(m) toast(m.indexOf('图片')>=0?m:'处理失败：'+m); }catch(_){ }
 if(e.preventDefault) e.preventDefault();
@@ -4707,15 +4708,15 @@ toast('已保存');
 function t_unit(root){
 const groups={
 '长度':{m:1,km:1000,dm:0.1,cm:0.01,mm:0.001,'里':500,'丈':10/3,'尺':1/3,'英尺':0.3048,'英寸':0.0254,'码':0.9144,'海里':1852},
-'重量':{kg:1,g:0.001,mg:0.000001,'吨':1000,'斤':0.5,'两':0.05,'磅':0.45359237,'盎司':0.02835,'克拉':0.0002},
-'面积':{'㎡':1,'平方厘米':0.0001,'公顷':10000,'亩':666.67,'平方千米':1e6,'平方英尺':0.0929},
-'体积':{'升':1,'毫升':0.001,'立方米':1000,'加仑(美)':3.7854,'品脱(美)':0.4732,'杯':0.2366},
-'速度':{'米/秒':1,'公里/小时':0.2778,'英里/小时':0.44704,'节':0.5144},
+'重量':{kg:1,g:0.001,mg:0.000001,'吨':1000,'斤':0.5,'两':0.05,'磅':0.45359237,'盎司':0.028349523125,'克拉':0.0002},
+'面积':{'㎡':1,'平方厘米':0.0001,'公顷':10000,'亩':666.6666667,'平方千米':1e6,'平方英尺':0.092903},
+'体积':{'升':1,'毫升':0.001,'立方米':1000,'加仑(美)':3.785411784,'品脱(美)':0.473176473,'杯':0.2365882365},
+'速度':{'米/秒':1,'公里/小时':0.277777778,'英里/小时':0.44704,'节':0.514444444},
 '数据':{'B':1,'KB':1024,'MB':1048576,'GB':1073741824,'TB':1099511627776},
 '时间':{'秒':1,'分钟':60,'小时':3600,'天':86400,'周':604800},
-'压强':{'帕':1,'百帕':100,'千帕':1000,'兆帕':1e6,'巴':1e5,'标准大气压':101325,'psi':6894.76,'毫米汞柱':133.322},
-'功率':{'瓦':1,'千瓦':1000,'兆瓦':1e6,'米制马力':735.5,'英制马力':745.7,'大卡/小时':1.163},
-'能量':{'焦':1,'千焦':1000,'卡':4.184,'大卡':4184,'瓦时':3600,'千瓦时(度)':3.6e6,'英热单位':1055.06},
+'压强':{'帕':1,'百帕':100,'千帕':1000,'兆帕':1e6,'巴':1e5,'标准大气压':101325,'psi':6894.757,'毫米汞柱':133.322387},
+'功率':{'瓦':1,'千瓦':1000,'兆瓦':1e6,'米制马力':735.5,'英制马力':745.7,'大卡/小时':1.16279},
+'能量':{'焦':1,'千焦':1000,'卡':4.184,'大卡':4184,'瓦时':3600,'千瓦时(度)':3.6e6,'英热单位':1055.055853},
 '数据速率':{'bps':1,'Kbps':1000,'Mbps':1e6,'Gbps':1e9,'MB/s':8e6,'GB/s':8e9},
 '温度':{}
 };
@@ -7354,7 +7355,7 @@ return csvRows(t,d);
 }
 $('#sgo',root).onclick=()=>{
 const r=rows(); if(!r.length){ $('#sout',root).textContent='—'; return; }
-const cols=Math.max(...r.map(x=>x.length));
+const cols=maxOf(r,x=>x.length);
 const line=x=>'| '+Array.from({length:cols},(_,i)=>(x[i]||'').replace(/\|/g,'\\|')).join(' | ')+' |';
 const head=line(r[0]);
 const dl='| '+Array(cols).fill('---').join(' | ')+' |';
@@ -11225,8 +11226,8 @@ const t=$('#alIn',root).value.trim(); if(!t) return toast('没有内容');
 let d = sep==='auto' ? (t.includes('\t')?'\t':'|') : sep==='tab'?'\t':sep;
 if(sep==='auto' && !t.includes('\t') && !t.includes('|')) d=',';
 const rows=t.split('\n').map(l=>l.split(d).map(c=>c.trim()));
-const cols=Math.max(...rows.map(r=>r.length));
-const widths=Array.from({length:cols},(_,i)=>Math.max(...rows.map(r=>(r[i]||'').length)));
+const cols=maxOf(rows,r=>r.length);
+const widths=Array.from({length:cols},(_,i)=>maxOf(rows,r=>(r[i]||'').length));
 const out=rows.map(r=>Array.from({length:cols},(_,i)=>padEnd(r[i]||'',widths[i],Math.max(1,widths[i])))  .join('  ')).join('\n');
 $('#alOut',root).textContent=out;
 };
@@ -13461,8 +13462,8 @@ convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 function t_txtcenter(root){
 convTool(root,{def:'小羽工具箱\n作者 fornow\n交流群 728403008',outLabel:'结果',modes:[
 {label:'居中排版（24 宽）',fn:s=>{const w=24;return s.split('\n').map(l=>{const n=dw(l);const pad=Math.max(0,Math.floor((w-n)/2));return ' '.repeat(pad)+l;}).join('\n');}},
-{label:'右侧对齐',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>dw(l)));return arr.map(l=>' '.repeat(w-dw(l))+l).join('\n');}},
-{label:'两侧加框',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>dw(l)));return arr.map(l=>'| '+l+' '.repeat(w-dw(l))+' |').join('\n');}}
+{label:'右侧对齐',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>dw(l));return arr.map(l=>' '.repeat(w-dw(l))+l).join('\n');}},
+{label:'两侧加框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>dw(l));return arr.map(l=>'| '+l+' '.repeat(w-dw(l))+' |').join('\n');}}
 ],note:'做纯文本排版、公告栏或代码注释。'});
 }
 function t_txtv(root){
@@ -13481,9 +13482,9 @@ convTool(root,{def:'小羽工具箱',outLabel:'田字格',modes:[
 }
 function t_txtbox(root){
 convTool(root,{def:'小羽工具箱\n本地工具集合',outLabel:'结果',modes:[
-{label:'星号框',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>[...l].length))+2;const line='*'+'*'.repeat(w)+'*';return [line,...arr.map(l=>'* '+l+' '.repeat(w-[...l].length-1)+'*'),line].join('\n');}},
-{label:'等号框',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>[...l].length))+2;const line='+'+'-'.repeat(w)+'+';return [line,...arr.map(l=>'| '+l+' '.repeat(w-[...l].length-1)+'|'),line].join('\n');}},
-{label:'井号标题框',fn:s=>{const arr=s.split('\n');const w=Math.max(...arr.map(l=>[...l].length))+4;return '#'.repeat(w)+'\n# '+arr.join('\n# ')+'\n'+'#'.repeat(w);}}
+{label:'星号框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>[...l].length)+2;const line='*'+'*'.repeat(w)+'*';return [line,...arr.map(l=>'* '+l+' '.repeat(w-[...l].length-1)+'*'),line].join('\n');}},
+{label:'等号框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>[...l].length)+2;const line='+'+'-'.repeat(w)+'+';return [line,...arr.map(l=>'| '+l+' '.repeat(w-[...l].length-1)+'|'),line].join('\n');}},
+{label:'井号标题框',fn:s=>{const arr=s.split('\n');const w=maxOf(arr,l=>[...l].length)+4;return '#'.repeat(w)+'\n# '+arr.join('\n# ')+'\n'+'#'.repeat(w);}}
 ]});
 }
 function t_txtgroup(root){
@@ -14568,7 +14569,7 @@ return out.map(([k,v])=>k+'='+q(v)).join('\n');}}]});
 function t_codecount(root){
 convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b(){}',outLabel:'统计',modes:[{label:'统计行数',fn:s=>{const total=s.split('\n').length;const code=s.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('//')).length;const blank=s.split('\n').filter(l=>!l.trim()).length;return `总行 ${total}\n有效代码 ${code}\n空行 ${blank}`;}},
 {label:'估算字符',fn:s=>`${s.length} 个字符（含空白）`},
-{label:'查看最长行',fn:s=>{const a=s.split('\n');const m=Math.max(...a.map(l=>l.length));return '最长 '+m+' 字符：'+(a.find(l=>l.length===m)||'').slice(0,80);}}
+{label:'查看最长行',fn:s=>{const a=s.split('\n');const m=maxOf(a,l=>l.length);return '最长 '+m+' 字符：'+(a.find(l=>l.length===m)||'').slice(0,80);}}
 ],note:'快速看代码规模，不含注释统计精度。'});
 }
 function t_filesize(root){
