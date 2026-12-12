@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.12">
+<meta name="xyver" content="6.13">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.12</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.13</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2588,11 +2588,12 @@ const el=F.querySelector('#bigf_'+x[0]);
 const se=F.querySelector('.umul[data-for="'+x[0]+'"]');
 const txt0=el?String(el.value).trim():'';
 const txt=txt0.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/．/g,'.').replace(/[－−﹣]/g,'-').replace(/[,\s，]/g,'').replace(/[^0-9.eE+\-]/g,'');
-const num=parseFloat(txt);
+let num=parseFloat(txt);
 const bad=(txt==='' || !isFinite(num));
 const lb=String(x[1]);
 const mustPos=/(直径|半径|宽度|宽|厚|长|距|面积|体积|跨度|间距|高度)/.test(lb) && !/高差|高程|标高|增长|降低/.test(lb);
 const isRate=/(%|百分比)/.test(lb) || /概率|占比/.test(lb);
+if(isFinite(num) && /[%％]/.test(txt0) && !isRate) num=num/100;
 const negOk = /差|变|亏|负值|节省|增减|优惠|折|盈亏|涨跌|收益|温度|海拔|位移|挠度|倾斜/.test(lb);
 const negErr = isFinite(num) && num<0 && !negOk;
 const negHard = negErr && /本金|金额|总额|存款|贷款|数量|个数|根数|块数|片数|面积|体积|长度|宽度|高度|厚度|直径|重量|质量|单价|价格|费用|工资|月供|收入|支出|成本|容量|流量|用量|天数|工时|次数|年数|月数|人数|人口|利率|税率|利率|百分比|系数/.test(lb);
