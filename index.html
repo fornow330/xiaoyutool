@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.18">
+<meta name="xyver" content="6.19">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.18</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.19</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -8768,7 +8768,7 @@ if(numMode){ numMode=false; }
 out+=chr(MAP[low]);
 }else if(/[0-9]/.test(c)){
 if(!numMode){ out+=chr('3456'); numMode=true; }
-out+=chr(MAP['abcdefghij'[+c]]);
+out+=chr(MAP['jabcdefghi'[+c]]);
 }else if(c===' '){ out+=' '; numMode=false; }
 else if(c==='\n'){ out+='\n'; numMode=false; }
 else if(c==='.'){ out+=chr('256'); }
@@ -14616,9 +14616,13 @@ $('#stIn',root).value=local;
 $('#stGo',root).onclick=()=>{
 const d=new Date($('#stIn',root).value||Date.now());
 const p=n=>String(n).padStart(2,'0');
-const map={'YYYY':String(d.getFullYear()),'MM':p(d.getMonth()+1),'DD':p(d.getDate()),'HH':p(d.getHours()),'mm':p(d.getMinutes()),'ss':p(d.getSeconds()),'SS':p(d.getSeconds())};
-const out=$('#stFmt',root).value.replace(/YYYY|MM|DD|HH|mm|ss|SS/g,k=>map[k]);
+const map={'YYYY':String(d.getFullYear()),'MM':p(d.getMonth()+1),'DD':p(d.getDate()),'HH':p(d.getHours()),'mm':p(d.getMinutes()),'ss':p(d.getSeconds()),'SS':p(d.getSeconds()),'W':'星期'+'日一二三四五六'[d.getDay()]};
+let fmt=$('#stFmt',root).value||'';
+fmt=fmt.replace(/%([YmdHMSuwW])/g,function(m,k){ const t={'Y':'YYYY','m':'MM','d':'DD','H':'HH','M':'mm','S':'ss','u':'W','w':'W','W':'W'}[k]; return t?(map[t]||t):m; });
+const hit=fmt!==($('#stFmt',root).value||'');
+const out=fmt.replace(/YYYY|MM|DD|HH|mm|ss|SS|W/g,k=>map[k]);
 $('#stOut',root).textContent=out;
+if(!hit && !/YYYY|MM|DD|HH|mm|ss|SS|W/.test($('#stFmt',root).value)) toast('格式里没有可替换的标记，请用 YYYY/MM/DD/HH/mm/ss 或 %Y/%m/%d 这类写法');
 };
 }
 
