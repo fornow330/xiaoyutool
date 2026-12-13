@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.17">
+<meta name="xyver" content="6.18">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.17</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.18</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2889,7 +2889,16 @@ return '<div class="kv"'+(r[3]?' style="font-weight:600"':'')+'><span>'+r[0]+'<s
 const bk=O.querySelector('#bigCmpBack'); if(bk) bk.addEventListener('click', run);
 }
 function onCsv(){
-if(!lastBatch||!lastBatch.rows){ toast('先跑一次批量计算'); return; }
+if(!lastBatch||!lastBatch.rows){
+  if(!lastM||!lastRows.length){ toast('先选一个口径'); return; }
+  const es1=function(v){ const t=String(v==null?'':v); return /[",\n]/.test(t)? '"'+t.replace(/"/g,'""')+'"' : t; };
+  const head=lastM.f.map(function(x){return x[1];}).concat(lastM.o).map(es1).join(',');
+  const vals=lastM.f.map(function(x){ const el=F.querySelector('#bigf_'+x[0]); return es1(el?String(el.value).replace(/[,\n]/g,''):''); }).join(',');
+  const outs=lastRows.map(function(r){ return es1(r[1]); }).join(',');
+  const blob=new Blob(['\ufeff'+head+'\r\n'+vals+','+outs+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(lastM.n||'计算结果')+'.csv'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },3000); toast('已导出当前结果（未跑批量时导单行）'); return;
+}
 const esc=function(v){ const t=String(v==null?'':v); return /[",\n]/.test(t)? '"'+t.replace(/"/g,'""')+'"' : t; };
 const head=lastBatch.ins.concat(lastBatch.outs).map(esc).join(',');
 const lines=[head].concat(lastBatch.rows.map(function(x){
@@ -3074,7 +3083,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=594';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=595';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -7181,7 +7190,7 @@ function t_rmb(root){
 root.innerHTML=`
 <div class="box">
 <p class="lbl">金额（元）</p>
-<input type="number" id="ra" value="1286.5" step="0.01" inputmode="decimal">
+<input type="text" id="ra" value="1286.5" inputmode="decimal" autocomplete="off">
 <div class="row mt10">
 <button class="btn ghost" data-rmb="100">100</button>
 <button class="btn ghost" data-rmb="8888.88">8888.88</button>
@@ -7192,7 +7201,7 @@ ${txtOut('大写金额','rout')}
 <p class="hint">写借条、报销单、合同金额时用，避免数字被篡改。</p>`;
 const DG='零壹贰叁肆伍陆柒捌玖';
 function upper(v){
-if(!isFinite(v)) return '—';
+if(!isFinite(v)) return '请输入数字，如 1234.56';
 if(v<0) return '金额不能为负';
 const cents=Math.round(Number((v*100).toFixed(6)));
 if(cents===0) return '零元整';
@@ -7228,7 +7237,10 @@ if(f) out+=DG[f]+'分';
 }
 return out;
 }
-function calc(){ $('#rout',root).textContent=upper(parseFloat($('#ra',root).value)); }
+function parseAmt(t){ let v=String(t==null?'':t).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[，,\s]/g,'').replace(/元$/,''); let mul=1;
+if(/亿/.test(v)){ mul=1e8; v=v.replace(/亿/g,''); } else if(/万|w|W/.test(v)){ mul=10000; v=v.replace(/[万wW]/g,''); } else if(/千|k|K/.test(v)){ mul=1000; v=v.replace(/[千kK]/g,''); }
+const num=parseFloat(v); return isFinite(num)? num*mul : NaN; }
+function calc(){ $('#rout',root).textContent=upper(parseAmt($('#ra',root).value)); }
 $('#ra',root).addEventListener('input',calc);
 root.addEventListener('click',e=>{ const b=e.target.closest('[data-rmb]'); if(b){ $('#ra',root).value=b.dataset.rmb; calc(); } });
 copyBind(root); calc();
