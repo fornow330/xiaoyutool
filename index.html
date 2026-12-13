@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.16">
+<meta name="xyver" content="6.17">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.16</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.17</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -10094,10 +10094,11 @@ function pySyll(ch){ const M=cnMap(); return M.p.get(ch)||''; }
 function t_zhconv(root){
 root.innerHTML='<div class="box"><p class="hint m0">正在加载中文数据…</p></div>';
 loadCN(function(){
+const P2T=[['头发','頭髮'],['理发','理髮'],['发型','髮型'],['白发','白髮'],['长发','長髮'],['短发','短髮'],['发廊','髮廊'],['美发','美髮'],['发夹','髮夾'],['令人发指','令人髮指'],['千钧一发','千鈞一髮'],['皇后','皇后'],['太后','太后'],['公里','公里'],['里程','里程'],['里弄','里弄'],['干杯','乾杯'],['干燥','乾燥'],['干旱','乾旱'],['干净','乾淨'],['饼干','餅乾'],['晒干','曬乾'],['干粮','乾糧'],['台风','颱風'],['台灯','檯燈'],['制造','製造'],['制作','製作'],['制品','製品'],['制衣','製衣'],['制药','製藥'],['特制','特製'],['定制','定製'],['仿制','仿製']].sort(function(a,b){return b[0].length-a[0].length;});
 convTool(root,{def:'软件开发和数据结构的标准化，让程序运行更稳定。',outLabel:'转换结果',modes:[
-{label:'简体 → 繁体',fn:s=>{const M=cnMap();return s.replace(/[\u3400-\u9fff]/g,c=>M.s.get(c)||c);}},
+{label:'简体 → 繁体',fn:s=>{const M=cnMap(); let t=s; P2T.forEach(function(pr){ t=t.split(pr[0]).join(pr[1]); }); t=t.replace(/[\u3400-\u9fff]/g,c=>M.s.get(c)||c); [['皇後','皇后'],['公裏','公里'],['裏程','里程'],['裏弄','里弄'],['裏面','裡面'],['頭發','頭髮'],['理發','理髮'],['發廊','髮廊'],['美發','美髮'],['發夾','髮夾'],['白發','白髮'],['長發','長髮'],['短發','短髮'],['發型','髮型']].forEach(function(pr){ t=t.split(pr[0]).join(pr[1]); }); return t;}},
 {label:'繁体 → 简体',fn:s=>{const M=cnMap();return s.replace(/[\u3400-\u9fff]/g,c=>M.t.get(c)||c);}}
-],note:'按单字一对一转换；一个简体对应多个繁体（如「发」→「發/髮」）时取常用写法，正式出版请再人工校对。'});
+],note:'按单字一对一转换，并对「发/髮、后、里、干、台、制」等常用词做词组校正；人名地名等专名仍建议人工校对。'});
 });
 }
 function t_pinyin(root){
