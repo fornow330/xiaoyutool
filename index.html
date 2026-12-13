@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.15">
+<meta name="xyver" content="6.16">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.15</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.16</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2535,7 +2535,7 @@ if(pendingRestore){ pendingRestore=false; try{ const li=lsGet('xy_biglastitem',{
 fields();
 try{ const sd=window.__bigSeed; if(sd&&sd.k===bd.k&&sd.n){ window.__bigSeed=null; let idx=list.findIndex(function(x){return x.m.n===sd.n;}); const cap=Math.min(list.length,200);
 if(idx<0||idx>=cap){ try{ Q.value=sd.n; if(Q&&typeof Q.oninput!=='function'){} filt(); }catch(_){ } idx=list.findIndex(function(x){return x.m.n===sd.n;}); }
-if(idx>=0&&idx<Math.min(list.length,200)){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
+if(idx>=0&&idx<Math.min(list.length,200)){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; if(sd.v.length===mm.f.length){ mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } else { try{ toast('链接参数不完整，已用默认值'); }catch(_){} } } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
 run();
 }
 function fields(){
@@ -2995,7 +2995,7 @@ if(bbk) bbk.addEventListener('click',function(){ if(prevCur>=0 && prevCur<list.l
 const blk=root.querySelector('#bigLink');
 if(blk) blk.addEventListener('click',function(){
   let url=location.origin+location.pathname+'#tool='+encodeURIComponent(currentToolId||'');
-try{ const e3=list[cur]; if(e3&&e3.m){ const vals=[]; let ok=true; e3.m.f.forEach(function(x){ const el=F.querySelector('#bigf_'+x[0]); const vv=el?String(el.value):''; if(vv===''){ ok=false; return; } vals.push(vv); }); if(ok) url+='&k='+encodeURIComponent(bd.k)+'&it='+encodeURIComponent(e3.m.n)+'&v='+encodeURIComponent(vals.join(',')); } }catch(e){}
+try{ const e3=list[cur]; if(e3&&e3.m){ const vals=[]; let ok=true; e3.m.f.forEach(function(x){ const el=F.querySelector('#bigf_'+x[0]); const vv=el?String(el.value):''; if(vv===''){ ok=false; return; } vals.push(String(vv).replace(/[,\s，]/g,'')); }); if(ok) url+='&k='+encodeURIComponent(bd.k)+'&it='+encodeURIComponent(e3.m.n)+'&v='+encodeURIComponent(vals.join(',')); } }catch(e){}
   copyText(url); toast(L('已复制直达链接','Link copied'));
 });
 const bclr=root.querySelector('#bigClear');
@@ -3026,7 +3026,8 @@ rd.onload=function(){
   let head=false, e2=list[cur];
   if(!isNum && e2&&e2.m){
     const need=e2.m.f.map(function(x){return x[1];});
-    const miss=need.filter(function(n2,k){ return cells[k]===undefined || cells[k].indexOf(String(n2).slice(0,2))<0; });
+    const keysF=e2.m.f.map(function(x){return String(x[0]).toLowerCase();});
+    const miss=need.filter(function(n2,k){ const c2=String(cells[k]===undefined?'':cells[k]).toLowerCase(); return c2!==keysF[k] && c2.indexOf(String(n2).slice(0,2))<0; });
     if(miss.length && cells.length>1){ toast(L('表头与当前口径不一致：'+miss.join('、'),'Header mismatch: '+miss.join(', '))); cF.value=''; return; }
     head=true;
   }
