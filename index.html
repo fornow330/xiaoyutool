@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.19">
+<meta name="xyver" content="6.20">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.19</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.20</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -7978,63 +7978,6 @@ items.splice(+b.dataset.i,1); save(); render();
 $('#lclear',root).onclick=()=>{ items=[]; save(); render(); };
 render();
 }
-function t_habit(root){
-let data={};
-try{ data=JSON.parse(localStorage.getItem('tb_habit')||'{}'); }catch(e){ data={}; }
-root.innerHTML=`
-<div class="box">
-<div class="row">
-<input type="text" id="hname" placeholder="习惯，如 喝水 / 跑步 / 读书">
-<button class="btn" id="hadd" style="flex:0 0 76px">添加</button>
-</div>
-</div>
-<div class="box" id="hlist"></div>
-<div class="box"><button class="btn ghost block" id="hclear">清空全部</button>
-<p class="hint">今天是 ${new Date().toLocaleDateString('zh-CN')}。点格子打卡，连续天数会累计；数据只在本机。</p></div>`;
-function key(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function save(){ lsw('tb_habit',JSON.stringify(data)); }
-function streak(h){
-let n=0, d=new Date();
-while(true){
-const k=key(d);
-if(data[h]&&data[h][k]){ n++; d.setDate(d.getDate()-1); }
-else break;
-}
-return n;
-}
-function render(){
-const hs=Object.keys(data);
-if(!hs.length){ $('#hlist',root).innerHTML='<p class="hint m0">先添加一个习惯</p>'; return; }
-const days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d); }
-$('#hlist',root).innerHTML=hs.map(h=>`
-<div style="padding:10px 0;border-bottom:1px dashed var(--line)">
-<div style="display:flex;align-items:center;gap:8px">
-<b style="flex:1;font-size:14.5px">${h.replace(/</g,'&lt;')}</b>
-<span style="font-size:12.5px;color:var(--sub)">连续 ${streak(h)} 天</span>
-<button data-del-h="${h}" style="border:0;background:transparent;color:#B7BEC8;font-size:16px;cursor:pointer">×</button>
-</div>
-<div style="display:flex;gap:6px;margin-top:8px">
-${days.map(d=>{
-const k=key(d), on=!!(data[h]&&data[h][k]);
-return `<button data-h="${h}" data-k="${k}" style="flex:1;height:40px;border:0;border-radius:9px;font-size:12px;cursor:pointer;
-background:${on?'#17A673':'#F2F4F7'};color:${on?'#fff':'#8A94A6'}">${d.getDate()}</button>`;
-}).join('')}
-</div>
-</div>`).join('');
-}
-$('#hadd',root).onclick=()=>{
-const h=$('#hname',root).value.trim(); if(!h) return toast('写个习惯名');
-if(!data[h]) data[h]={}; $('#hname',root).value=''; save(); render();
-};
-$('#hlist',root).addEventListener('click',e=>{
-const d=e.target.closest('[data-del-h]');
-if(d){ delete data[d.dataset.delH]; save(); render(); return; }
-const b=e.target.closest('[data-h]');
-if(b){ const h=b.dataset.h, k=b.dataset.k; data[h]=data[h]||{}; if(data[h][k]) delete data[h][k]; else data[h][k]=1; save(); render(); }
-});
-$('#hclear',root).onclick=()=>{ data={}; save(); render(); };
-render();
-}
 function t_typing(root){
 const texts=[
 '生活不止眼前的苟且，还有诗和远方的田野。',
@@ -9782,32 +9725,6 @@ lock.addEventListener('release',()=>{ lock=null; $('#wkSt',root).textContent='�
 };
 return ()=>{ if(lock){ try{lock.release();}catch(e){} lock=null; } };
 }
-function t_rndnum(root){
-root.innerHTML=`
-<div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-<div><div class="lbl">最小</div><input type="number" id="rnA" value="1"></div>
-<div><div class="lbl">最大</div><input type="number" id="rnB" value="100"></div>
-<div><div class="lbl">个数</div><input type="number" id="rnC" value="1" min="1" max="200"></div>
-</div>
-<div class="row mt12">
-<button class="btn" id="rnGo">生成</button>
-<button class="btn ghost" id="rnDice">掷骰子</button>
-<button class="btn ghost" id="rnCoin">正反面</button>
-</div>
-<div class="out" id="rnOut" style="margin-top:12px;font-size:20px;font-weight:700">—</div>
-</div>
-<p class="hint">使用系统随机数，可用于抽奖、分组、模拟掷骰。</p>`;
-function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
-$('#rnGo',root).onclick=()=>{
-let a=Math.ceil(+$('#rnA',root).value), b=Math.floor(+$('#rnB',root).value), n=Math.min(200,Math.max(1,+$('#rnC',root).value||1));
-if(a>b){ const t=a; a=b; b=t; }
-const list=[]; for(let i=0;i<n;i++) list.push(rnd(a,b));
-$('#rnOut',root).textContent=list.join('  ');
-};
-$('#rnDice',root).onclick=()=>{ $('#rnOut',root).textContent=rnd(1,6); toast('掷出 '+$('#rnOut',root).textContent); };
-$('#rnCoin',root).onclick=()=>{ $('#rnOut',root).textContent=Math.random()<0.5?'正面':'反面'; };
-}
 function t_solar(root){
 function sunLon(jd){
 const T=(jd-2451545)/36525;
@@ -11360,20 +11277,6 @@ return [['时薪',(v.month/th).toFixed(2)+' 元/小时'],
 ['加班 1.5 倍',(v.month/th*1.5).toFixed(2)+' 元/小时']];
 }});
 }
-function t_elec(root){
-calcTool(root,{fields:[
-['w','电器功率（W）',1200,50],
-['h','每天使用（小时）',5,0.5],
-['p','电价（元/度）',0.55,0.01],
-['d','天数',30,1]
-],run:v=>{
-const kwh=v.w/1000*v.h*v.d;
-return [['总耗电',kwh.toFixed(2)+' 度'],
-['总电费',(kwh*v.p).toFixed(2)+' 元'],
-['每天',(v.w/1000*v.h*v.p).toFixed(2)+' 元'],
-['一个月约',(kwh*v.p).toFixed(0)+' 元']];
-}});
-}
 function t_paint(root){
 calcTool(root,{fields:[
 ['area','涂刷面积（㎡）',60,1],
@@ -11384,36 +11287,6 @@ const L=v.area*v.coat/v.cover;
 return [['需漆量',L.toFixed(1)+' 升'],
 ['5L 装',Math.ceil(L/5)+' 桶'],
 ['18L 装',Math.ceil(L/18)+' 桶']];
-}});
-}
-function t_tile(root){
-calcTool(root,{fields:[
-['l','房间长（m）',5,0.1],
-['w','房间宽（m）',4,0.1],
-['tw','瓷砖长（cm）',80,1],
-['th','瓷砖宽（cm）',80,1],
-['loss','损耗 %',8,1]
-],run:v=>{
-const area=v.l*v.w, tile=(v.tw/100)*(v.th/100);
-if(tile<=0) return [['请输入瓷砖尺寸','—']];
-if(v.loss<0||v.loss>50) return [['提示','损耗率应在 0–50% 之间']];
-const n=Math.ceil(area/tile*(1+v.loss/100));
-return [['地面面积',area.toFixed(2)+' ㎡'],
-['单片面积',tile.toFixed(3)+' ㎡'],
-['需购片数',n+' 片'],
-['约合箱数（6 片/箱）',Math.ceil(n/6)+' 箱']];
-}});
-}
-function t_floor(root){
-calcTool(root,{fields:[
-['area','铺设面积（㎡）',50,1],
-['box','每箱面积（㎡）',2.2,0.1],
-['loss','损耗 %',5,1]
-],run:v=>{
-if(v.box<=0) return [['请输入每箱面积','—']];
-if(v.loss<0||v.loss>50) return [['提示','损耗率应在 0–50% 之间']];
-const need=v.area*(1+v.loss/100);
-return [['含损耗面积',need.toFixed(2)+' ㎡'],['需购箱数',Math.ceil(need/v.box)+' 箱'],['剩余约',(Math.ceil(need/v.box)*v.box-need).toFixed(2)+' ㎡']];
 }});
 }
 function t_screeninch(root){
@@ -11572,29 +11445,6 @@ return [['首月月供',Math.round(first)+' 元'],
 ['总利息',Math.round(interest)+' 元']];
 }});
 }
-function t_randomgroup(root){
-root.innerHTML=`
-<div class="box">
-<textarea id="rgIn" style="min-height:130px" placeholder="每行一个名字">张三
-李四
-王五
-赵六
-钱七
-孙八</textarea>
-<div class="lbl mt10">分成几组</div><input type="number" id="rgN" value="2" min="2" max="20">
-<button class="btn block" id="rgGo" style="margin-top:10px">随机分组</button>
-</div>
-<div class="box"><div id="rgOut" style="font-size:14px;line-height:1.8">—</div></div>`;
-$('#rgGo',root).onclick=()=>{
-const names=$('#rgIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-const n=Math.max(2,+$('#rgN',root).value||2);
-if(names.length<n) return toast('人数少于组数');
-for(let i=names.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [names[i],names[j]]=[names[j],names[i]]; }
-const groups=Array.from({length:n},()=>[]);
-names.forEach((nm,i)=>groups[i%n].push(nm));
-$('#rgOut',root).innerHTML=groups.map((g,i)=>`<div style="margin-bottom:10px"><b style="color:var(--accent)">第 ${i+1} 组</b><div>${g.join('、')}</div></div>`).join('');
-};
-}
 function t_laptimer(root){
 root.innerHTML=`
 <div class="box tac">
@@ -11746,20 +11596,6 @@ if(d){ items.splice(+d.dataset.del,1); save(); render(); }
 root.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='shIn') $('#shAdd',root).click(); });
 $('#shClr',root).onclick=()=>{ items=items.filter(x=>!x.done); save(); render(); };
 render();
-}
-function t_packing(root){
-const cats={'证件':['身份证','护照','驾驶证','机票/车票','酒店订单'],'衣物':['换洗衣物','外套','内衣袜','睡衣','拖鞋'],'洗漱':['牙刷','牙膏','洗面奶','毛巾','防晒'],'电子':['充电器','充电宝','耳机','数据线','转换插头'],'药品':['常用药','创可贴','晕车药','体温计'],'其他':['雨伞','水杯','纸巾','零食']};
-root.innerHTML=`
-<div class="box">
-${Object.entries(cats).map(([k,list])=>`<div style="margin-bottom:14px"><p class="lbl" style="margin:0 0 6px">${k}</p>
-${list.map(x=>`<label style="display:flex;align-items:center;gap:10px;min-height:38px;font-size:13.5px"><input type="checkbox" style="width:19px;height:19px">${x}</label>`).join('')}</div>`).join('')}
-<div class="kv"><span>已勾选</span><b id="pkCnt">0 / ${Object.values(cats).reduce((a,b)=>a+b.length,0)}</b></div>
-</div>`;
-root.addEventListener('change',()=>{
-const all=root.querySelectorAll('input[type=checkbox]');
-const n=Array.from(all).filter(c=>c.checked).length;
-const el=$('#pkCnt',root); if(el) el.textContent=n+' / '+all.length;
-});
 }
 function t_anniv(root){
 root.innerHTML=`
@@ -13554,13 +13390,6 @@ convTool(root,{def:'console.log("hello")',outLabel:'结果',modes:[
 {label:'HTML 代码块',fn:s=>'```html\n'+s+'\n```'}
 ]});
 }
-function t_txtfullhalf(root){
-convTool(root,{def:'ＡＢＣ１２３ ｈｅｌｌｏ，你好！',outLabel:'结果',modes:[
-{label:'全角转半角',fn:s=>s.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ')},
-{label:'半角转全角',fn:s=>s.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'\u3000')},
-{label:'空格转全角',fn:s=>s.replace(/ /g,'\u3000')}
-],note:'处理从某些输入法或排版软件复制来的全角文本。'});
-}
 function t_txtmask(root){
 convTool(root,{def:'手机号 13812345678，姓名 张三，账号 fornow330',outLabel:'打码结果',modes:[
 {label:'手机号打码',fn:s=>s.replace(/1[3-9]\d{9}/g,m=>m.slice(0,3)+'****'+m.slice(7))},
@@ -13639,29 +13468,12 @@ const a=+v.a, p=+v.p/100;
 return [['套内面积',(a*(1-p)).toFixed(2)+' ㎡'],['公摊面积',(a*p).toFixed(2)+' ㎡'],['折合坪数',(a/3.3058).toFixed(2)+' 坪']];
 },note:'买房看面积时快速换算套内与公摊。'});
 }
-function t_wallpaper(root){
-calcTool(root,{fields:[['w','墙面宽（米）',4],['h','墙面高（米）',2.8],['r','每卷可贴宽度（米）',0.53,0.01],['l','每卷长度（米）',10,0.5]],run:v=>{
-const w=+v.w,h=+v.h,r=+v.r,l=+v.l;
-const strips=Math.ceil(w/r);
-const perRoll=Math.floor(l/h);
-const rolls=Math.ceil(strips/Math.max(1,perRoll));
-return [['需要的墙纸条数',strips+' 条'],['每卷可出条数',perRoll+' 条'],['建议购买卷数',rolls+' 卷'],['损耗后建议',Math.ceil(rolls*1.1)+' 卷']];
-},note:'买墙纸前先算卷数，避免多买或少买。'});
-}
 function t_curtain(root){
 calcTool(root,{fields:[['w','窗宽（米）',2],['h','窗高（米）',2.4],['k','褶皱倍数',2,0.1],['p','每米价格（元）',80,5]],run:v=>{
 const w=+v.w,h=+v.h,k=+v.k,p=+v.p;
 const cloth=w*k;
 return [['用料门幅',cloth.toFixed(2)+' 米'],['建议高度（含 20cm 加工）',(h+0.2).toFixed(2)+' 米'],['布料面积',(cloth*(h+0.2)).toFixed(2)+' ㎡'],['布料金额',(cloth*p).toFixed(2)+' 元']];
 },note:'常见褶皱倍数 1.8–2.5，纱帘可小一点。'});
-}
-function t_aircondition(root){
-calcTool(root,{fields:[['a','房间面积（㎡）',20],['h','层高（米）',2.8,0.1],['c','类型',['c','卧室/客厅','k','厨房西晒']]],run:v=>{
-const a=+v.a,h=+v.h;
-let need=a*(h/2.8)*(v.c==='k'?1.25:1);
-const p=need*100/2500;
-return [['所需制冷量',Math.round(need*100)+' W'],['约合匹数',p.toFixed(1)+' 匹 (1匹≈2500W)'],['建议机型',p<=1.2?'1 匹':p<=1.6?'1.5 匹':p<=2.2?'2 匹':p<=3?'3 匹':'柜机 3 匹以上']];
-},note:'按面积与层高粗算，顶层西晒再上浮一档。'});
 }
 function t_wiregauge(root){
 calcTool(root,{fields:[['p','用电器功率（W）',2000],['v','电压（V）',220],['ph','相数',['1','单相','3','三相']]],run:v=>{
@@ -13712,14 +13524,6 @@ const bsa=Math.sqrt(h*w/3600);
 const bmi=w/Math.pow(h/100,2);
 return [['体表面积',bsa.toFixed(3)+' ㎡'],['BMI',bmi.toFixed(1)],['基础代谢估算',Math.round(v.s==='m'?(10*w+6.25*h-5*30+5):(10*w+6.25*h-5*30-161))+' kcal/天']];
 },note:'体表面积常用于用药剂量换算，实际遵医嘱。'});
-}
-function t_heartrate(root){
-calcTool(root,{fields:[['a','年龄',30],['r','静息心率',65]],run:v=>{
-const age=+v.a, rest=+v.r;
-const max=220-age;
-const zone=(lo,hi)=>Math.round(max*lo)+' – '+Math.round(max*hi)+' bpm';
-return [['最大心率',max+' bpm'],['燃脂区间 (60-70%)',zone(0.6,0.7)],['有氧区间 (70-80%)',zone(0.7,0.8)],['无氧区间 (80-90%)',zone(0.8,0.9)],['储备心率法燃脂',Math.round(rest+(max-rest)*0.6)+' – '+Math.round(rest+(max-rest)*0.7)+' bpm']];
-},note:'按年龄估算，服药或特殊体质请咨询医生。'});
 }
 function t_fishtank(root){
 calcTool(root,{fields:[['l','缸长（cm）',60],['w','缸宽（cm）',30],['h','水深（cm）',40]],run:v=>{
@@ -13918,10 +13722,6 @@ timerTool(root,{sec:60,sub:'每个动作保持 30–60 秒',doneMsg:'换下一�
 function t_reading_log(root){
 checklistTool(root,{key:'reading',ph:'书名 / 今天读的章节',note:'记录今天读了什么，勾掉即完成。',items:['读 10 页','记一条笔记','整理一句金句']});
 }
-function t_water_log(root){
-checklistTool(root,{key:'water',ph:'加一杯（或写时间）',note:'一天 8 杯为目标，勾完就达标。',items:['第 1 杯','第 2 杯','第 3 杯','第 4 杯','第 5 杯','第 6 杯','第 7 杯','第 8 杯']});
-}
-
 function t_vote_box(root){
 root.innerHTML=`
 <div class="box">
@@ -14047,9 +13847,6 @@ checklistTool(root,{key:'recipe',ph:'菜名 / 所需食材',items:['番茄炒蛋
 }
 function t_workout_plan(root){
 checklistTool(root,{key:'workout',ph:'动作 + 组数',items:['深蹲 3×15','俯卧撑 3×12','平板支撑 3×40秒','开合跳 3×30秒'],note:'在家就能做的自重训练，量力而行。'});
-}
-function t_travel_plan(root){
-checklistTool(root,{key:'travel',ph:'要带的东西 / 行程',items:['身份证','充电器','换洗衣物','提前订票','查天气'],note:'出门前逐项勾掉，少一件都麻烦。'});
 }
 function t_book_list(root){
 checklistTool(root,{key:'book',ph:'书名',items:['《暗时间》','《人类简史》'],note:'想读的书先存着，读完勾掉并记一句感受。'});
@@ -14921,13 +14718,6 @@ const ratio={'j':1.2,'n':1.1,'b':1.5,'x':1.6}[v.k];
 return [['加水量',(+v.c*ratio).toFixed(1)+' 杯'],['比例','米 : 水 = 1 : '+ratio],['份量估算',Math.round(+v.c*2)+' 小碗']];
 }});
 }
-function t_coffee_ratio(root){
-calcTool(root,{fields:[['w','咖啡豆（g）',15,1],['r','粉水比',15,1],['k','冲法',['pour','手冲','press','法压','moka','摩卡壶']]],run:v=>{
-const water=+v.w*(+v.r);
-const k={'pour':'水温 90–93 ℃，2 分钟','press':'水温 92 ℃，浸泡 4 分钟','moka':'热水下壶，中火'}[v.k];
-return [['建议水量',water.toFixed(0)+' g/ml'],['出杯约',Math.round(water*0.85)+' ml'],['冲煮要点',k]];
-}});
-}
 function t_tea_ratio(root){
 calcTool(root,{fields:[['k','茶类',['g','绿茶','r','红茶','o','乌龙','p','普洱','w','白茶']],['v','水量（ml）',350,10]],run:v=>{
 const g={'g':3,'r':5,'o':7,'p':7,'w':5}[v.k];
@@ -14978,11 +14768,6 @@ checklistTool(root,{key:'emkit',ph:'应急物品',items:['手电 + 备用电池'
 function t_life_hacks(root){
 listTool(root,{ph:'场景 / 小技巧',note:'实用生活小技巧合集。',rows:[
 ['手机进水','立刻关机，勿充电，送修'],['拉链卡住','铅笔涂石墨润滑'],['快递单隐私','涂掉电话与地址'],['切洋葱流泪','冷藏 10 分钟再切'],['锅底糊了','小苏打 + 水煮 10 分钟'],['新鞋磨脚','凡士林涂磨脚处'],['眼镜下滑','耳后绕皮筋'],['蚊虫叮咬','冷敷止痒，勿抓'],['钥匙生锈','铅笔粉润滑'],['标签撕不净','吹风机加热再撕'],['菜刀变钝','陶瓷碗底反向磨'],['衣服起球','剃毛器轻刮']
-]});
-}
-function t_battery_size(root){
-listTool(root,{ph:'电池型号',note:'常见电池型号与用途。',rows:[
-['AA / 5 号','1.5V，遥控器、玩具'],['AAA / 7 号','1.5V，鼠标、遥控'],['C / 2 号','1.5V，大功率玩具'],['D / 1 号','1.5V，手电'],['9V','烟雾报警器'],['CR2032','3V 纽扣，主板、车钥匙'],['CR2025','3V 纽扣，更薄'],['LR44','1.5V 纽扣，小玩具'],['18650','3.7V 锂电，手电、充电宝'],['21700','3.7V 大容量锂电']
 ]});
 }
 function t_bulb_type(root){
@@ -15202,12 +14987,6 @@ const m=(+v.l)*(v.q==='b'?0.7:1)/((+v.u)/10);
 return [['预计更换',m.toFixed(1)+' 个月'],['精确日期','约 '+Math.round(m*30)+' 天后'],['提示','出水变小或异味提前更换']];
 }});
 }
-function t_charge_time(root){
-calcTool(root,{fields:[['c','电池容量（mAh）',4000,100],['w','充电功率（W）',30,1],['e','效率（%）',85,5]],run:v=>{
-const hours=(+v.c)/((+v.w)*1000*(+v.e)/100);
-return [['理论充满',(hours*60).toFixed(0)+' 分钟'],['0–80%',(hours*60*0.7).toFixed(0)+' 分钟'],['实际会更长','受温度与电芯限制']];
-}});
-}
 function t_powerbank(root){
 calcTool(root,{fields:[['c','充电宝容量（mAh）',10000,1000],['b','手机电池（mAh）',4000,100],['e','转换效率（%）',65,5]],run:v=>{
 const times=(+v.c)*(+v.e)/100/(+v.b);
@@ -15228,11 +15007,6 @@ unitConvTool(root,{note:'手机与电脑存储换算，厂商按 1000 进制，�
 }
 function t_netspeed(root){
 unitConvTool(root,{note:'宽带兆数与实际下载速度换算（8 bit = 1 Byte）。',units:[['mbps','Mbps（兆带宽）',1],['mbs','MB/s',8],['kbs','KB/s',0.008],['gbps','Gbps',1000]]});
-}
-function t_paper_size(root){
-listTool(root,{ph:'纸张 / 尺寸',note:'常见纸张尺寸（mm）。',rows:[
-['A4','210 × 297'],['A3','297 × 420'],['A5','148 × 210'],['A6','105 × 148'],['B5','176 × 250'],['B4','250 × 353'],['16 开','195 × 270'],['32 开','130 × 184'],['名片','90 × 54'],['照片 5 寸','89 × 127'],['照片 6 寸','102 × 152'],['Letter','216 × 279']
-]});
 }
 function t_study_plan(root){
 calcTool(root,{fields:[['d','距考试天数',30,1],['h','每天可用小时',3,0.5],['c','科目数',4,1]],run:v=>{
@@ -15501,18 +15275,6 @@ function t_paper_format(root){
 listTool(root,{ph:'论文要素',note:'常见论文结构要素。',rows:[
 ['标题','20 字内，含关键词'],['摘要','目的、方法、结果、结论'],['关键词','3–5 个'],['引言','背景、问题、意义'],['方法','对象、工具、流程'],['结果','数据与图表'],['讨论','解释与局限'],['参考文献','GB/T 7714 格式']
 ]});
-}
-function t_hex_convert(root){
-convTool(root,{def:'255\n1010\n777',outLabel:'结果',modes:[
-{label:'十 → 二/八/十六进制',fn:s=>s.split(/\r?\n/).filter(Boolean).map(x=>{const n=parseInt(x,10);return `${x} → 二进制 ${n.toString(2)}，八进制 ${n.toString(8)}，十六进制 ${n.toString(16).toUpperCase()}`;}).join('\n')},
-{label:'任意进制 → 十进制',fn:s=>s.split(/\r?\n/).filter(Boolean).map(x=>{const v=(x.match(/(\d+)\s*\(\s*(\d+)\s*\)/)||[]);if(v)return x+' = '+parseInt(v[1],+v[2]).toString(10);const n=parseInt(x,2);return x+'（按二进制） = '+n;}).join('\n')}
-],note:'需要带进制时写成 1010(2) 这种格式。'});
-}
-function t_percent_calc(root){
-calcTool(root,{fields:[['a','数值',200,1],['p','百分比（%）',15,1]],run:v=>{
-const a=+v.a,p=+v.p;
-return [['百分比值',(a*p/100).toFixed(2)],['增加后',(a*(1+p/100)).toFixed(2)],['减少后',(a*(1-p/100)).toFixed(2)],['占比',(a/(p||1)).toFixed(2)]];
-}});
 }
 function t_sqrt_calc(root){
 calcTool(root,{fields:[['n','数字',2,0.01],['k','次方根',2,1]],run:v=>{
@@ -16036,15 +15798,6 @@ const c=(hi-32)*5/9;
 return [['体感温度（热指数）',c.toFixed(1)+' ℃'],['风险等级',c>40?'极高危':c>35?'高危':c>30?'注意':'较低'],['建议','高温高湿时减少户外活动']];
 }});
 }
-function t_wind_scale(root){
-calcTool(root,{fields:[['v','风速（km/h）',60,1]],run:v=>{
-const kmh=+v.v;
-let level=0;
-const limits=[1,6,12,20,29,39,50,62,75,89,103,118];
-limits.forEach(l=>{ if(kmh>=l) level++; });
-return [['风力等级',level+' 级'],['风速',kmh.toFixed(0)+' km/h（'+(kmh/3.6).toFixed(1)+' m/s）'],['影响',level>=8?'危险，避免外出':level>=6?'注意高空坠物':'一般']];
-}});
-}
 function t_meeting_note(root){
 tmplTool(root,{fields:[['t','会议主题','产品评审会'],['d','时间','2026-11-15 14:00'],['p','参会人','张三、李四'],['c','结论','通过方案 A，下周上线'],['a','待办','李四 11-20 前完成接口']],tpl:`【会议纪要】{t}
 时间：{d}
@@ -16432,11 +16185,6 @@ listTool(root,{ph:'成语 / 意思',note:'儿童常用成语。',rows:[
 ['一心一意','专心'],['三心二意','不专心'],['五颜六色','颜色多'],['七上八下','心神不安'],['四面八方','到处'],['九牛一毛','很小一部分'],['十全十美','完美'],['百发百中','非常准']
 ]});
 }
-function t_kid_antonym(root){
-listTool(root,{ph:'词 / 反义',note:'儿童反义词练习。',rows:[
-['大 / 小','高 / 矮'],['胖 / 瘦','长 / 短'],['快 / 慢','冷 / 热'],['白天 / 黑夜','上 / 下'],['开心 / 难过','干净 / 脏'],['新 / 旧','轻 / 重']
-]});
-}
 function t_kid_animal(root){
 listTool(root,{ph:'动物 / 特点',note:'常见动物认知。',rows:[
 ['大象','长鼻子，大耳朵'],['熊猫','黑白相间，爱吃竹子'],['老虎','有条纹，百兽之王'],['兔子','长耳朵，短尾巴'],['长颈鹿','脖子很长'],['猴子','会爬树，爱香蕉'],['鲸鱼','海洋里最大的'],['蝴蝶','由毛毛虫变来'],['青蛙','会跳，吃害虫'],['乌龟','背硬壳，爬得慢']
@@ -16455,11 +16203,6 @@ listTool(root,{ph:'天体',note:'太阳系启蒙。',rows:[
 function t_kid_body(root){
 listTool(root,{ph:'身体部位',note:'身体部位中英文。',rows:[
 ['头','head'],['眼睛','eyes'],['鼻子','nose'],['嘴','mouth'],['耳朵','ears'],['手','hands'],['脚','feet'],['肚子','tummy'],['牙齿','teeth'],['膝盖','knee']
-]});
-}
-function t_kid_traffic(root){
-listTool(root,{ph:'标志 / 含义',note:'儿童交通安全标志。',rows:[
-['红灯','停'],['绿灯','行'],['黄灯','等一等'],['斑马线','行人通道'],['禁止通行','红色圆形'],['注意儿童','黄底三角形'],['限速 40','红圈数字'],['人行通道','蓝底白色']
 ]});
 }
 function t_kid_safety(root){
@@ -16556,11 +16299,6 @@ listTool(root,{ph:'面额',note:'人民币认知。',rows:[
 function t_kid_focus(root){
 listTool(root,{ph:'游戏',note:'提升专注力的小游戏。',rows:[
 ['找不同','对比两张图'],['复述数字','听完倒着说'],['听指令做动作','两步指令'],['串珠','按颜色排序'],['拼图','从 9 片开始'],['舒尔特表','按顺序找数字']
-]});
-}
-function t_kid_memory(root){
-listTool(root,{ph:'方法',note:'儿童记忆小技巧。',rows:[
-['图像化','把词变成图画'],['编故事','串成一个故事'],['动作记忆','边念边做动作'],['重复三遍','当场复述'],['睡前回顾','一天一件'],['游戏化','卡片配对']
 ]});
 }
 function t_kid_logic(root){
@@ -16844,12 +16582,6 @@ const total=(+v.a)*per;
 return [['总预算',total.toFixed(0)+' 元'],['每㎡',per+' 元'],['硬装约',(total*0.6).toFixed(0)+' 元'],['软装家电',(total*0.4).toFixed(0)+' 元']];
 },note:'不含拆改与特殊工艺，实际按地区浮动。'});
 }
-function t_paint_need(root){
-calcTool(root,{fields:[['a','涂刷面积（㎡）',200,10],['c','遍数',2,1],['s','每升可涂（㎡）',10,1]],run:v=>{
-const l=(+v.a)*(+v.c)/(+v.s||1);
-return [['需涂料',l.toFixed(1)+' L'],['约合桶数',Math.ceil(l/18)+' 桶（18L）'],['底漆',((+v.a)/(+v.s||1)).toFixed(1)+' L']];
-},note:'涂刷面积约等于建筑面积 × 2.5–3。'});
-}
 function t_tile_count(root){
 calcTool(root,{fields:[['a','铺贴面积（㎡）',20,1],['w','砖宽（cm）',60,1],['h','砖高（cm）',60,1],['l','损耗率（%）',8,1]],run:v=>{
 const per=(+v.w)*(+v.h)/10000;
@@ -16857,14 +16589,6 @@ if(!(per>0)) return [['提示','砖宽、砖高需大于 0']];
 if(!(+v.l>=0)||+v.l>50) return [['提示','损耗率应在 0–50% 之间']];
 const need=(+v.a)/per*(1+(+v.l)/100);
 return [['需要的砖',Math.ceil(need)+' 块'],['单块面积',per.toFixed(3)+' ㎡'],['含损耗',(+v.l)+' %']];
-}});
-}
-function t_floor_need(root){
-calcTool(root,{fields:[['a','面积（㎡）',50,1],['l','损耗率（%）',5,1],['p','每包覆盖（㎡）',2.5,0.1]],run:v=>{
-if(!(+v.p>0)) return [['提示','每包覆盖面积需大于 0']];
-if(!(+v.l>=0)||+v.l>50) return [['提示','损耗率应在 0–50% 之间']];
-const need=(+v.a)*(1+(+v.l)/100);
-return [['需地板面积',need.toFixed(2)+' ㎡'],['约需包数',Math.ceil(need/(+v.p))+' 包'],['踢脚线','按墙周长 × 0.9']];
 }});
 }
 function t_cement_mix(root){
@@ -16949,12 +16673,6 @@ function t_tile_lay(root){
 listTool(root,{ph:'要点',note:'瓷砖铺贴注意。',rows:[
 ['泡水','吸水砖需泡 2 小时'],['留缝','1.5–2mm，配美缝'],['空鼓','单块空鼓面积 ≤5%'],['对缝','阳角 45° 拼角'],['找平','2m 靠尺误差 ≤3mm']
 ]});
-}
-function t_putty(root){
-calcTool(root,{fields:[['a','墙面面积（㎡）',200,10],['c','遍数',2,1]],run:v=>{
-const kg=(+v.a)*(+v.c)*1.5;
-return [['腻子粉用量',kg.toFixed(0)+' kg'],['约合袋数',Math.ceil(kg/20)+' 袋（20kg）'],['打磨','干后用砂纸打磨']];
-}});
 }
 function t_skirting(root){
 calcTool(root,{fields:[['p','墙周长（米）',30,1],['l','损耗（%）',6,1]],run:v=>{
@@ -17063,9 +16781,6 @@ function t_home_reno_tip(root){
 listTool(root,{ph:'经验',note:'装修过来人经验。',rows:[
 ['预算','留 10% 机动'],['合同','写明材料品牌与增项'],['水电','拍照存档'],['瓷砖','多备 5% 余量'],['验收','按清单逐项签字'],['工期','写进合同并约定违约']
 ]});
-}
-function t_move_in_check(root){
-checklistTool(root,{key:'movein',ph:'入住检查',items:['水电燃气开通','网络安装','门锁更换','家电试运行','清洁到位'],note:'入住第一天记录水电气表读数。'});
 }
 function t_kitchen_layout(root){
 listTool(root,{ph:'布局',note:'厨房布局与动线。',rows:[
