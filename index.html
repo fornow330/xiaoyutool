@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.23">
+<meta name="xyver" content="6.24">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.23</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.24</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -11407,7 +11407,7 @@ calcTool(root,{fields:[
 ['hr','已过（小时）',0,0.5]
 ],note:'按 Widmark 公式粗算，个体差异很大，结果仅供参考。血醇浓度受体重、饮酒速度、代谢与进食影响，切勿用于判断能否驾车，也不能作为执法、抗辩或索赔依据；开车不喝酒。',run:v=>{
 const g=v.ml*v.pct/100*0.789;
-const bac=Math.max(0, g/(v.kg*0.7)-v.hr*0.015);
+const bac=Math.max(0, g/(v.kg*0.7)-v.hr*0.15);
 const need=Math.max(0, (g/(v.kg*0.7))/0.15 - v.hr);
 return [['摄入酒精',g.toFixed(1)+' g'],
 ['估算血酒精',(bac*100).toFixed(0)+' mg/100ml'],
