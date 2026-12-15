@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.20">
+<meta name="xyver" content="6.21">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.20</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.21</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -8033,19 +8033,17 @@ root.innerHTML=`
 <button class="btn block" id="zgo" style="margin-top:10px">查询</button>
 </div>
 <div class="box" id="zres"></div>`;
-const XZ=[
-['摩羯座',1,19],['水瓶座',2,18],['双鱼座',3,20],['白羊座',4,19],['金牛座',5,20],['双子座',6,21],
-['巨蟹座',7,22],['狮子座',8,22],['处女座',9,22],['天秤座',10,23],['天蝎座',11,22],['射手座',12,21],['摩羯座',12,31]
-];
+const XZ=[['水瓶座',19],['双鱼座',18],['白羊座',20],['金牛座',19],['双子座',20],['巨蟹座',21],['狮子座',22],['处女座',22],['天秤座',22],['天蝎座',23],['射手座',22],['摩羯座',21]];
 const SX=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
 function run(){
 const v=$('#zbd',root).value; if(!v) return;
 const d=new Date(v+'T00:00:00'); if(isNaN(d)) return toast('日期不对');
 const y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate();
-let xz='摩羯座';
-for(const [n,mm,dd] of XZ){ if(m===mm && day<=dd){ xz=n; break; } }
+let xz = m===1 ? '摩羯座' : XZ[m-2][0];
+if(day > XZ[m-1][1]) xz = m===12 ? '摩羯座' : XZ[m-1][0];
 const sx=SX[((y-4)%12+12)%12];
 const now=new Date();
+if(d>now){ $('#zres',root).innerHTML='<div class="kv"><span>提示</span><b>日期还没到</b></div>'; return; }
 let age=now.getFullYear()-y;
 const hadBirth = now.getMonth()+1>m || (now.getMonth()+1===m && now.getDate()>=day);
 if(!hadBirth) age--;
@@ -16240,7 +16238,7 @@ listTool(root,{ph:'年龄 / 身高参考',note:'儿童身高粗略参考（男�
 }
 function t_kid_vaccine(root){
 listTool(root,{ph:'年龄 / 疫苗',note:'我国免疫规划大致时间，具体按当地。',rows:[
-['出生','乙肝 1、卡介苗'],['1 月','乙肝 2'],['2 月','脊灰 1'],['3 月','脊灰 2、百白破 1'],['6 月','乙肝 3'],['8 月','麻腮风 1'],['18 月','百白破加强'],['4 岁','脊灰加强'],['6 岁','白破']
+['出生','乙肝 1、卡介苗'],['1 月','乙肝 2'],['2 月','脊灰 1'],['3 月','脊灰 2、百白破 1'],['4 月','脊灰 3、百白破 2'],['5 月','百白破 3'],['6 月','乙肝 3、A 群流脑 1'],['8 月','麻腮风 1、乙脑减毒 1'],['9 月','A 群流脑 2'],['18 月','百白破 4、麻腮风 2、甲肝减毒 1'],['2 岁','乙脑减毒 2'],['3 岁','A+C 流脑 1'],['4 岁','脊灰 4'],['6 岁','白破、A+C 流脑 2']
 ]});
 }
 function t_kid_book(root){
@@ -17045,7 +17043,11 @@ if(b<a) return [['范围不合法','检查起止编号']];
 if(b-a>10000) return [['范围过大','编号区间请控制在 10000 以内']];
 const pool=[]; for(let i=a;i<=b;i++) pool.push(i);
 const out=[]; for(let i=0;i<n&&pool.length;i++){ const k=Math.floor(Math.random()*pool.length); out.push(pool.splice(k,1)[0]); }
-return [['中签编号',out.join('、')]];
+const rows=[['中签编号',out.join('、')||'—']];
+if(!out.length) rows.push(['提示','编号区间为空']);
+if(n>b-a+1) rows.push(['提示','区间只有 '+(b-a+1)+' 个编号，已全部抽完']);
+else if(Math.round(+v.n)>20) rows.push(['提示','单次最多抽 20 个，已按 20 个处理']);
+return rows;
 },note:'不重复抽签，适合抽奖。'});
 }
 function t_speak_order(root){
