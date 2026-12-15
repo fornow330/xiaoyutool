@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.24">
+<meta name="xyver" content="6.25">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.24</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.25</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -8168,6 +8168,16 @@ $('#zeu',root).value=(cn/10*2-10).toFixed(1);
 $('#zus',root).value=($('#zsx',root).value==='m'? (cn/10*2-10)-33 : (cn/10*2-10)-31.5).toFixed(1);
 run();
 });
+$('#zeu',root).addEventListener('input',e=>{
+const eu=+e.target.value; if(!(eu>0)) return;
+const cn=Math.round((eu+10)/2*10); $('#zcn',root).value=cn;
+$('#zus',root).value=(($('#zsx',root).value==='m')? eu-33 : eu-31.5).toFixed(1); run();
+});
+$('#zus',root).addEventListener('input',e=>{
+const us=+e.target.value; if(!(us>0)) return;
+const eu=($('#zsx',root).value==='m')? us+33 : us+31.5;
+const cn=Math.round((eu+10)/2*10); $('#zcn',root).value=cn; $('#zeu',root).value=eu.toFixed(1); run();
+});
 $('#zsx',root).addEventListener('change',run);
 run();
 }
@@ -9938,7 +9948,7 @@ function run(){
 const v={};
 let neg='', big='';
 opt.fields.forEach(f=>{ const el=$('#cf_'+f[0],root); if(!el) return; v[f[0]] = el.tagName==='SELECT' ? el.value : (+el.value||0);
-if(el.tagName!=='SELECT'&&v[f[0]]<0&&!/(温度|温差|盈亏|涨跌|差额|变化|增减|偏差|调整|增长率|增长率)/.test(f[1])&&(/[（(]/.test(f[1])||/(面积|长度|宽度|高度|厚度|数量|人数|房间数|天数|次数|体积|方量|容量|重量|功率|金额|本金|预算|租金|工资|距离|时长|存期)/.test(f[1]))) neg=f[1];
+if(el.tagName!=='SELECT'&&v[f[0]]<0&&!/(温度|温差|盈亏|涨跌|差额|变化|增减|偏差|调整|增长率|曝光补偿|补偿)/.test(f[1])&&(/[（(]/.test(f[1])||/(面积|长度|宽度|高度|厚度|数量|人数|房间数|天数|次数|体积|方量|容量|重量|功率|金额|本金|预算|租金|工资|距离|时长|存期)/.test(f[1]))) neg=f[1];
 if(el.tagName!=='SELECT'&&!/(金额|本金|贷款)/.test(f[1])){ const lim=/(元|万元)/.test(f[1])?1e12:1e10; if(v[f[0]]>lim&&(/[（(](个|片|块|人|天|年|次|小时|分钟|秒|桶|包|卷|箱|间|台|层|级|㎡|米|kg|升|L|W|度|元)/.test(f[1])||/(数量|人数|房间数|天数|次数|小时|科目数|时长|面积|体积|容量|重量|个数)/.test(f[1]))) big=f[1]; } });
 let rows=[];
 if(neg) rows=[['提示','「'+neg+'」不能为负数']];
@@ -14810,7 +14820,14 @@ listTool(root,{ph:'虫害 / 处理',note:'先断绝食物与入口，再处理�
 ]});
 }
 function t_pet_age(root){
-unitConvTool(root,{note:'宠物年龄粗算，大型犬寿命差异大。',units:[['dog_s','小型犬岁（约）',1],['dog_l','大型犬岁（约）',0.85],['cat','猫岁（约）',1],['human','人类岁（约）',7],['month','月龄',12]]});
+calcTool(root,{fields:[['y','宠物年龄（年）',3,0.5],['k','种类',['cat','猫','dog_s','小型犬','dog_m','中型犬','dog_l','大型犬']]],run:v=>{
+const y=+v.y; if(!(y>=0)) return [['提示','请填不小于 0 的年龄']];
+const mult={'dog_s':4,'dog_m':5,'dog_l':6,cat:null}[v.k];
+let h;
+if(v.k==='cat') h= y<=1?15*y : y<=2?15+9*(y-1) : 24+(y-2)*4;
+else h= y<=1?15*y : y<=2?15+9*(y-1) : 24+(y-2)*mult;
+return [['相当于人类年龄',h.toFixed(0)+' 岁'],['首年口径','1 岁≈15 人类岁（非简单 7 倍）'],['阶段',v.k==='cat'?(y<1?'幼猫':y<7?'成年':y<11?'中老年':'老年猫'):(y<1?'幼犬':y<7?'成年':y<11?'中老年':'老年犬')]];
+},note:'猫犬首年成长快，1 岁≈15 人类岁，2 岁≈24 岁，之后按体型线性递增；仅为粗略参考。'});
 }
 function t_pet_feed(root){
 calcTool(root,{fields:[['w','体重（kg）',5,0.5],['k','宠物',['dog','狗','cat','猫']],['a','活动量',['l','低','m','中','h','高']]],run:v=>{
@@ -14823,14 +14840,14 @@ return [['静息能量 RER',rer.toFixed(0)+' kcal/天'],['每日建议热量',(r
 function t_cat_age(root){
 calcTool(root,{fields:[['y','猫年龄（年）',3,0.5]],run:v=>{
 const y=+v.y;
-const human=y<=1?15*y:y<=2?24+(y-1)*9:24+(y-2)*4;
+const human=y<=1?15*y:y<=2?15+9*(y-1):24+(y-2)*4;
 return [['相当于人类年龄',human.toFixed(0)+' 岁'],['阶段',y<1?'幼猫':y<7?'成年':y<11?'中老年':'老年猫']];
 }});
 }
 function t_dog_age(root){
 calcTool(root,{fields:[['y','狗年龄（年）',3,0.5],['s','体型',['s','小型','m','中型','l','大型']]],run:v=>{
 const mult={'s':4,'m':5,'l':6}[v.s];
-const human=+v.y<=1?15:+v.y<=2?24+(+v.y-1)*mult*1.5:24+(+v.y-2)*mult;
+const human=+v.y<=1?15*(+v.y):+v.y<=2?15+9*(+v.y-1):24+(+v.y-2)*mult;
 return [['相当于人类年龄',Math.round(human)+' 岁'],['大型犬提示','大型犬老化更快']];
 }});
 }
@@ -15486,8 +15503,8 @@ return [['快门速度','1/'+Math.round(1/t)+' 秒'],['精确值',t.toFixed(4)+'
 }
 function t_ev_comp(root){
 calcTool(root,{fields:[['e','曝光补偿（EV）',1,0.3]],run:v=>{
-const k=Math.pow(2,+v.e);
-return [['亮度倍数',k.toFixed(2)+'×'],['快门变化','快 '+k.toFixed(2)+' 倍（提亮）'],['光圈变化',(Math.log2(k)/2).toFixed(1)+' 档']];
+const e=+v.e, k=Math.pow(2,e), st=Math.log2(k);
+return [['曝光量',k.toFixed(2)+'×'],['快门时间',(k>=1?'×'+k.toFixed(2)+'（放慢）':'×'+k.toFixed(2)+'（加快）')],['光圈档数',st.toFixed(2)+' 档（f 值 ×'+(1/Math.sqrt(k)).toFixed(2)+'）'],['提示',e>0?'加曝光：放慢快门或开大光圈':'减曝光：加快快门或收小光圈']];
 }});
 }
 function t_dof(root){
