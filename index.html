@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.28">
+<meta name="xyver" content="6.29">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.28</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.29</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -856,7 +856,7 @@ const TOOLS = [
 {id:'creditinstallment', n:'分期还款', d:'按期数算每期本息', c:'num', col:'#E2543B', ic:'percent'},
 {id:'vat', n:'增值税', d:'税率与税额计算', c:'num', col:'#7A5AF8', ic:'percent'},
 {id:'overtime', n:'加班费', d:'按加班类型算倍数', c:'num', col:'#0E9AA7', ic:'clock'},
-{id:'areaconv', n:'面积换算', d:'平方米与亩、公顷互转', c:'num', col:'#5B7CFA', ic:'grid'},
+{id:'areaconv', n:'得房率计算', d:'按公摊率算套内面积与坪数', c:'num', col:'#5B7CFA', ic:'grid'},
 {id:'curtain', n:'窗帘用料', d:'按窗宽算布料米数', c:'num', col:'#3B8A67', ic:'ruler'},
 {id:'wiregauge', n:'电线线径', d:'按功率选线径', c:'num', col:'var(--accent)', ic:'pulse'},
 {id:'waterbill', n:'水费', d:'按用量与阶梯价算钱', c:'num', col:'#17A673', ic:'drop'},
@@ -1964,7 +1964,7 @@ try{ LASTFOCUS = document.activeElement; }catch(e){}
 requestAnimationFrame(function(){ requestAnimationFrame(function(){ const bb=$('#backbtn'); if(bb) bb.focus({preventScroll:true}); }); });
 body.scrollTop = 0;
 pushRecent(id); renderRecent(); pushRank(id);
-try{ const h0=location.hash||''; if(h0.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h0), gi=/[&]it=([^&]+)/.exec(h0), gv=/[&]v=([^&]*)/.exec(h0); if(gi){ window.__bigSeed={k:gk?decodeURIComponent(gk[1]):'', n:decodeURIComponent(gi[1]), v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(','):null}; } } }catch(e){}
+try{ const h0=location.hash||''; if(h0.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h0), gi=/[&]it=([^&]+)/.exec(h0), gv=/[&]v=([^&]*)/.exec(h0); if(gi){ window.__bigSeed={k:gk?decodeURIComponent(gk[1]):'', n:decodeURIComponent(gi[1]), v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(decodeURIComponent(gv[1]).indexOf('|')>=0?'|':','):null}; } } }catch(e){}
 try{ history.replaceState(null,'','#tool='+encodeURIComponent(id)); }catch(e){}
 const fn = window['t_'+id];
 if(typeof fn==='function'){ activeCleanup = fn(body) || null; }
@@ -2438,7 +2438,7 @@ function lsw(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function lsSet(k,v){ try{ lsw(k,JSON.stringify(v)); }catch(e){} }
 function bigRender(root, bd){
 let seed=null;
-try{ const h=location.hash||''; if(h.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h), gi=/[&]it=([^&]+)/.exec(h), gv=/[&]v=([^&]*)/.exec(h); const kk=gk?decodeURIComponent(gk[1]):''; if(kk===bd.k){ seed={n:gi?decodeURIComponent(gi[1]):'', v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(','):null}; } } }catch(e){ seed=null; }
+try{ const h=location.hash||''; if(h.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h), gi=/[&]it=([^&]+)/.exec(h), gv=/[&]v=([^&]*)/.exec(h); const kk=gk?decodeURIComponent(gk[1]):''; if(kk===bd.k){ seed={n:gi?decodeURIComponent(gi[1]):'', v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(decodeURIComponent(gv[1]).indexOf('|')>=0?'|':','):null}; } } }catch(e){ seed=null; }
 if(seed) window.__bigSeed=seed;
 const all=[];
 bd.groups.forEach(function(g){ g.m.forEach(function(m){ all.push({g:g.g, m:m, key:bd.k+'|'+g.g+'|'+m.n}); }); });
@@ -2535,7 +2535,10 @@ if(pendingRestore){ pendingRestore=false; try{ const li=lsGet('xy_biglastitem',{
 fields();
 try{ const sd=window.__bigSeed; if(sd&&sd.k===bd.k&&sd.n){ window.__bigSeed=null; let idx=list.findIndex(function(x){return x.m.n===sd.n;}); const cap=Math.min(list.length,200);
 if(idx<0||idx>=cap){ try{ Q.value=sd.n; if(Q&&typeof Q.oninput!=='function'){} filt(); }catch(_){ } idx=list.findIndex(function(x){return x.m.n===sd.n;}); }
-if(idx>=0&&idx<Math.min(list.length,200)){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; if(sd.v.length===mm.f.length){ mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } else { try{ toast('链接参数不完整，已用默认值'); }catch(_){} } } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
+if(idx>=0&&idx<Math.min(list.length,200)){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; let vv=sd.v.slice(0); const nf=mm.f.length;
+while(vv.length>nf){ let merged=false; for(let q=vv.length-1;q>0;q--){ if(/^\d{3}$/.test(vv[q])&&/^\d{1,3}$/.test(vv[q-1])){ vv[q-1]=vv[q-1]+vv[q]; vv.splice(q,1); merged=true; break; } } if(!merged) break; }
+sd.v=vv;
+if(sd.v.length===mm.f.length){ mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } else { try{ toast('链接参数不完整，已用默认值'); }catch(_){} } } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
 run();
 }
 function fields(){
@@ -3004,7 +3007,7 @@ if(bbk) bbk.addEventListener('click',function(){ if(prevCur>=0 && prevCur<list.l
 const blk=root.querySelector('#bigLink');
 if(blk) blk.addEventListener('click',function(){
   let url=location.origin+location.pathname+'#tool='+encodeURIComponent(currentToolId||'');
-try{ const e3=list[cur]; if(e3&&e3.m){ const vals=[]; let ok=true; e3.m.f.forEach(function(x){ const el=F.querySelector('#bigf_'+x[0]); const vv=el?String(el.value):''; if(vv===''){ ok=false; return; } vals.push(String(vv).replace(/[,\s，]/g,'')); }); if(ok) url+='&k='+encodeURIComponent(bd.k)+'&it='+encodeURIComponent(e3.m.n)+'&v='+encodeURIComponent(vals.join(',')); } }catch(e){}
+try{ const e3=list[cur]; if(e3&&e3.m){ const vals=[]; let ok=true; e3.m.f.forEach(function(x){ const el=F.querySelector('#bigf_'+x[0]); const vv=el?String(el.value):''; if(vv===''){ ok=false; return; } vals.push(String(vv).replace(/[\s，]/g,'')); }); if(ok) url+='&k='+encodeURIComponent(bd.k)+'&it='+encodeURIComponent(e3.m.n)+'&v='+encodeURIComponent(vals.join('|')); } }catch(e){}
   copyText(url); toast(L('已复制直达链接','Link copied'));
 });
 const bclr=root.querySelector('#bigClear');
