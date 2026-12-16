@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.32">
+<meta name="xyver" content="6.33">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.32</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.33</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -7571,7 +7571,7 @@ root.innerHTML=`
 </div>
 <div class="row mt10">
 <div><p class="lbl">存期</p><input type="number" id="dn" value="12" min="1"></div>
-<div><p class="lbl">单位</p><select id="du"><option value="1">个月</option><option value="12">年</option><option value="1/12">天</option></select></div>
+<div><p class="lbl">单位</p><select id="du"><option value="1">个月</option><option value="12">年</option><option value="3">天</option></select></div>
 </div>
 <div class="seg" id="dtype"><button class="on" data-v="simple">单利</button><button data-v="compound">复利</button></div>
 </div>
@@ -7636,11 +7636,13 @@ root.innerHTML=`
 </div>
 <div class="box" id="sres"></div>`;
 function run(){
-const A=+$('#spa',root).value||0, n=+$('#spn',root).value||1, t=(+$('#spt',root).value||0)/100, z=$('#spz',root).value;
+const A=+$('#spa',root).value||0, n=+$('#spn',root).value||0, t=(+$('#spt',root).value||0)/100, z=$('#spz',root).value;
+if(n<1){ $('#sres',root).innerHTML='<div class="kv"><span>人数</span><b>至少填 1 人</b></div>'; return; }
 const total=A*(1+t), raw=total/n;
 let per=raw;
 if(z==='down') per=Math.floor(raw);
-if(z==='up') per=Math.ceil(raw);
+else if(z==='up') per=Math.ceil(raw);
+else per=Math.round(raw*100)/100;
 const collect=per*n, diff=total-collect;
 $('#sres',root).innerHTML=`
 <div class="kv"><span>含服务费总额</span><b>¥ ${total.toFixed(2)}</b></div>
@@ -11293,7 +11295,7 @@ const willInt=willPay-bal;
 const bal2=Math.max(0,bal-ex);
 let m=0, int2=0, b=bal2, pay2=pay;
 if(bal2<=0){ pay2=0; }
-else{ while(b>0 && m<600){ const int=b*r; int2+=int; b=b-(pay-int); m++; } }
+else{ const cap=Math.max(0,n-k); while(b>0 && m<cap){ const int=b*r; int2+=int; b=b-(pay-int); m++; } }
 return [
 ['每月还款', Math.round(pay)+' 元'],
 ['已还期数', k+' 月'],
