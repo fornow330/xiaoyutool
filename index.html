@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.27">
+<meta name="xyver" content="6.28">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.27</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.28</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -13527,16 +13527,33 @@ return [['额定电流',i.toFixed(2)+' A'],['建议线径',gauge],['安全余量
 },note:'铜芯线明敷估算，暗管穿线建议再放大一档。'});
 }
 function t_waterbill(root){
-calcTool(root,{fields:[['u','用水量（吨）',15],['p','单价（元/吨）',3.2,0.1],['s','污水处理费（元/吨）',1.2,0.1]],run:v=>{
-const u=+v.u,p=+v.p,s=+v.s;
-return [['水费',(u*p).toFixed(2)+' 元'],['污水处理费',(u*s).toFixed(2)+' 元'],['合计',(u*(p+s)).toFixed(2)+' 元']];
-},note:'各地单价差异大，按账单上的单价填。'});
+calcTool(root,{fields:[['u','用水量（吨）',15],['p','一档单价（元/吨）',3.2,0.1],['w1','一档上限（吨）',15,1],['w2','二档上限（吨）',25,1],['s','污水处理费（元/吨）',1.2,0.1]],run:v=>{
+const u=+v.u,p=+v.p,w1=+v.w1,w2=Math.max(+v.w2,w1),s=+v.s;
+if(u<0) return [['提示','用水量不能为负']];
+const t1=Math.min(u,w1), t2=Math.min(Math.max(u-w1,0), w2-w1), t3=Math.max(u-w2,0);
+const c1=t1*p, c2=t2*p*1.5, c3=t3*p*3, water=c1+c2+c3;
+const rows=[['一档 '+t1.toFixed(1)+' 吨',c1.toFixed(2)+' 元（原价）']];
+if(t2>0) rows.push(['二档 '+t2.toFixed(1)+' 吨',c2.toFixed(2)+' 元（1.5 倍）']);
+if(t3>0) rows.push(['三档 '+t3.toFixed(1)+' 吨',c3.toFixed(2)+' 元（3 倍）']);
+rows.push(['阶梯水费合计',water.toFixed(2)+' 元']);
+rows.push(['污水处理费',(u*s).toFixed(2)+' 元']);
+rows.push(['应缴合计',(water+u*s).toFixed(2)+' 元']);
+return rows;
+},note:'按居民阶梯 1:1.5:3 计算，分档上限按当地账单填写（常见 15/25 吨）。'});
 }
 function t_gasbill(root){
-calcTool(root,{fields:[['u','用气量（立方）',20],['p','阶梯单价（元/立方）',2.8,0.1]],run:v=>{
-const u=+v.u,p=+v.p;
-return [['燃气费',(u*p).toFixed(2)+' 元'],['日均（按 30 天）',(u*p/30).toFixed(2)+' 元/天']];
-}});
+calcTool(root,{fields:[['u','用气量（立方）',25],['p','一档单价（元/立方）',2.8,0.1],['w1','一档上限（立方）',20,1],['w2','二档上限（立方）',30,1]],run:v=>{
+const u=+v.u,p=+v.p,w1=+v.w1,w2=Math.max(+v.w2,w1);
+if(u<0) return [['提示','用气量不能为负']];
+const t1=Math.min(u,w1), t2=Math.min(Math.max(u-w1,0), w2-w1), t3=Math.max(u-w2,0);
+const c1=t1*p, c2=t2*p*1.2, c3=t3*p*1.5, total=c1+c2+c3;
+const rows=[['一档 '+t1.toFixed(1)+' 立方',c1.toFixed(2)+' 元（原价）']];
+if(t2>0) rows.push(['二档 '+t2.toFixed(1)+' 立方',c2.toFixed(2)+' 元（1.2 倍）']);
+if(t3>0) rows.push(['三档 '+t3.toFixed(1)+' 立方',c3.toFixed(2)+' 元（1.5 倍）']);
+rows.push(['燃气费合计',total.toFixed(2)+' 元']);
+rows.push(['日均（按 30 天）',(total/30).toFixed(2)+' 元/天']);
+return rows;
+},note:'按居民阶梯 1:1.2:1.5 计算，分档上限各地不同（常见 20/30 立方）。'});
 }
 function t_tiresize(root){
 calcTool(root,{fields:[['w','胎宽（mm）',225],['a','扁平比（%）',55],['d','轮毂直径（英寸）',17]],run:v=>{
@@ -13575,11 +13592,14 @@ return [['水体容积',vol.toFixed(1)+' 升'],['约合重量',(vol*1).toFixed(1
 },note:'实际扣除底砂与造景后水体更少，养鱼按 8 折估。'});
 }
 function t_mortar(root){
-calcTool(root,{fields:[['a','抹灰面积（㎡）',20],['t','厚度（cm）',2,0.1],['r','配比（水泥:砂）','1:3']].slice(0,3).concat([['m','每袋水泥 50kg 约 0.032m³',1]]),run:v=>{
-const vol=(+v.a)*(+v.t/100);
-const cement=vol*0.35, sand=vol*1.05;
-return [['砂浆体积',vol.toFixed(3)+' m³'],['水泥用量',Math.round(cement/0.032*50)+' kg（约 '+Math.ceil(cement/0.032)+' 袋）'],['砂用量',(sand*1.4).toFixed(2)+' 吨'],['水约',(vol*0.18*1000).toFixed(0)+' L']];
-},note:'1:3 抹灰砂浆粗估，实际按配合比单执行。'});
+calcTool(root,{fields:[['a','抹灰面积（㎡）',20],['t','厚度（cm）',2,0.1],['r','配比',['1:2','水泥:砂 1:2','1:3','水泥:砂 1:3','1:4','水泥:砂 1:4']]],run:v=>{
+const a=+v.a, t=+v.t;
+if(!(a>0)||!(t>0)) return [['提示','面积与厚度需大于 0']];
+const vol=a*t/100;
+const cpk={'1:2':550,'1:3':404,'1:4':320}[v.r]||404;
+const cement=vol*cpk, bags=Math.ceil(cement/50);
+return [['砂浆体积',vol.toFixed(3)+' m³'],['水泥用量',Math.round(cement)+' kg'],['水泥袋数','约 '+bags+' 袋（50kg/袋）'],['砂用量',(vol*1.02*1.4).toFixed(2)+' 吨'],['水约',(cement*0.45).toFixed(0)+' L']];
+},note:'按常用抹灰砂浆经验用量估算（1:3 约 404 kg 水泥/m³），施工以配合比单为准。'});
 }
 function t_brickcount(root){
 calcTool(root,{fields:[['a','砌墙面积（㎡）',20],['t','墙厚（cm）',24,1],['k','砖规格',['std','标准砖 240×115×53','a','多孔砖 240×115×90','b','加气块 600×200×100']]],run:v=>{
@@ -16647,10 +16667,12 @@ return [['需要的砖',Math.ceil(need)+' 块'],['单块面积',per.toFixed(3)+'
 }});
 }
 function t_cement_mix(root){
-calcTool(root,{fields:[['v','体积（m³）',1,0.1],['k','标号',['c20','C20','c25','C25','c30','C30']]],run:v=>{
-const cement={'c20':300,'c25':350,'c30':400}[v.k];
-return [['水泥',Math.round(cement*(+v.v))+' kg'],['砂',(Math.round(0.5*(+v.v)*1000))+' kg'],['石子',(Math.round(0.85*(+v.v)*1000))+' kg'],['水',(Math.round(0.5*cement*(+v.v)*0.5))+' kg']];
-},note:'经验配比，承重结构请按实验室配合比。'});
+calcTool(root,{fields:[['v','体积（m³）',1,0.1],['k','标号',['c20','C20','c25','C25','c30','C30','c35','C35','c40','C40']]],run:v=>{
+const T={c20:[300,720,1180,175],c25:[340,700,1160,175],c30:[380,680,1140,175],c35:[410,650,1120,175],c40:[450,620,1100,175]};
+const vol=+v.v; if(!(vol>0)) return [['提示','体积需大于 0']];
+const [c,s1,g,w]=T[v.k]||T.c25;
+return [['水泥',Math.round(c*vol)+' kg（约 '+Math.ceil(c*vol/50)+' 袋）'],['砂',Math.round(s1*vol)+' kg'],['石子',Math.round(g*vol)+' kg'],['水',Math.round(w*vol)+' kg'],['合计重量',Math.round((c+s1+g+w)*vol)+' kg（约 '+((c+s1+g+w)*vol/2350).toFixed(2)+' m³）']];
+},note:'常用现场经验配合比（kg/m³），与「混凝土配比」同表；承重结构须按实验室配合比。'});
 }
 function t_wire_gauge(root){
 listTool(root,{ph:'用途 / 线径',note:'家装电线规格参考。',rows:[
@@ -16746,8 +16768,10 @@ return [['窗框宽',((+v.w)-2)+' cm'],['窗框高',((+v.h)-2)+' cm'],['玻璃',
 }
 function t_stair_size(root){
 calcTool(root,{fields:[['h','层高（cm）',280,5],['r','踏步高（cm）',16,0.5]],run:v=>{
-const steps=Math.ceil((+v.h)/(+v.r));
-return [['踏步数',steps+' 级'],['踏步宽','26–30 cm'],['梯段净宽','≥90 cm'],['扶手高','90 cm']];
+const h=+v.h, r=+v.r;
+if(!(h>0)||!(r>0)) return [['提示','层高与踏步高需大于 0']];
+const steps=Math.ceil(h/r), real=(h/steps);
+return [['踏步数',steps+' 级'],['实际踏步高',real.toFixed(1)+' cm'],['踏步宽','26–30 cm'],['梯段净宽','≥90 cm'],['扶手高','90 cm'],['提示',real>18?'踏步偏高，老年人与儿童上下不便':(real<15?'踏步偏矮，级数多、占空间大':'符合住宅常用范围')]];
 }});
 }
 function t_balcony_load(root){
