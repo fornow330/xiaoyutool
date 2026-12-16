@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.30">
+<meta name="xyver" content="6.31">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.30</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.31</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -5007,7 +5007,6 @@ const a=new Date($('#d1',root).value), b=new Date($('#d2',root).value);
 if(isNaN(a)||isNaN(b)) return;
 const days=Math.round((b-a)/864e5);
 $('#gap',root).textContent=(days>=0?'':'−')+Math.abs(days)+' 天';
-const months=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());
 const ad=Math.abs(days);
 let span=ad<28? '不足 1 个月' : (ad<365? Math.round(ad/30.44)+' 个月' : (ad/365.25).toFixed(1)+' 年');
 $('#gap2',root).textContent=(ad>=28?'约 ':'')+span+' · '+Math.abs(days/7).toFixed(1)+' 周';
@@ -5791,7 +5790,7 @@ root.innerHTML=`
 </div>
 <button class="btn block" id="qgo" style="margin-top:12px">生成二维码</button>
 </div>
-<div class="box" style="display:none" id="qwrap" style="text-align:center">
+<div class="box" id="qwrap" style="display:none;text-align:center">
 <div style="display:flex;justify-content:center;background:#F7F9FC;border-radius:12px;padding:14px">
 <canvas id="qcv"></canvas>
 </div>
@@ -5803,9 +5802,8 @@ const text=$('#qt',root).value.trim();
 if(!text) return toast('请输入内容');
 if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
 const size=+$('#qs',root).value, color=$('#qc',root).value;
-$('#qwrap',root).style.display='';
 window.QRCode.toCanvas($('#qcv',root), text, {width:size, margin:2, color:{dark:color, light:'#FFFFFF'}}, err=>{
-if(err) toast('生成失败：内容过长或含非法字符');
+if(err){ $('#qwrap',root).style.display='none'; toast('生成失败：内容过长或含非法字符'); } else { $('#qwrap',root).style.display='block'; }
 });
 };
 $('#qsave',root).onclick=()=>{
@@ -14584,7 +14582,8 @@ function t_swim_pace(root){
 calcTool(root,{fields:[['d','距离（米）',1000,50],['t','时间（分钟）',30,1]],run:v=>{
 const d=+v.d, t=+v.t;
 const pace=t/(d/100);
-return [['每 100 米配速',pace.toFixed(2)+' 分钟'],['折合每 100 米',Math.floor(pace)+"'" +String(Math.round((pace%1)*60)).padStart(2,'0')],['速度',(d/t*60/100).toFixed(2)+' 百米/小时']];
+const sec=Math.round(pace*60), mm=Math.floor(sec/60), ss=sec%60;
+return [['每 100 米配速',pace.toFixed(2)+' 分钟'],['折合每 100 米',mm+"'"+String(ss).padStart(2,'0')],['速度',(d/(t*60)).toFixed(2)+' m/s（'+(d/t*0.06).toFixed(2)+' km/h）']];
 },note:'泳池训练常用每 100 米配速。'});
 }
 function t_run_predict(root){
