@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.29">
+<meta name="xyver" content="6.30">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.29</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.30</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -11167,8 +11167,8 @@ root.innerHTML=`
 ${txtOut('结果','wrOut')}`;
 $('#wrGo',root).onclick=()=>{
 const n=Math.max(2,+$('#wrN',root).value||20);
-const t=$('#wrIn',root).value.replace(/\n/g,'');
-const out=[]; for(let i=0;i<t.length;i+=n) out.push(t.slice(i,i+n));
+const t=Array.from($('#wrIn',root).value.replace(/\n/g,''));
+const out=[]; for(let i=0;i<t.length;i+=n) out.push(t.slice(i,i+n).join(''));
 $('#wrOut',root).textContent=out.join('\n')||'—';
 };
 }
@@ -14609,7 +14609,7 @@ if(!(term>0)) return [['体脂率估算','围度组合不成立：腰围要大�
 let bf;
 if(v.s==='m') bf=495/(1.0324-0.19077*Math.log10(wa-n)+0.15456*Math.log10(h))-450;
 else bf=495/(1.29579-0.35004*Math.log10(wa+hip-n)+0.22100*Math.log10(h))-450;
-const lean=(+v.h?1:0);
+if(!isFinite(bf)||bf<3||bf>60) return [['体脂率估算','围度数据不合理（身高/颈围/腰围请按实际填写）'],['判定','—']];
 const lv = v.s==='m' ? (bf<15?'偏瘦':bf<20?'标准':bf<25?'略高':'偏高') : (bf<20?'偏瘦':bf<28?'标准':bf<33?'略高':'偏高');
 return [['体脂率估算',bf.toFixed(1)+' %'],['判定',lv]];
 },note:'美国海军围度公式，误差约 ±3%，不作医学诊断。'});
@@ -14693,7 +14693,7 @@ listTool(root,{ph:'体式 / 作用',note:'常见瑜伽体式与主要作用。',
 }
 function t_bmi_table(root){
 listTool(root,{ph:'BMI / 区间',note:'中国成人 BMI 参考区间（非诊断）。',rows:[
-['<18.5','偏瘦，注意营养'],['18.5–23.9','正常范围'],['24–27.9','超重'],['28–31.9','肥胖'],['≥32','重度肥胖，建议体检'],['腰围 男 ≥90cm','中心性肥胖风险'],['腰围 女 ≥85cm','中心性肥胖风险']
+['<18.5','偏瘦，注意营养'],['18.5–23.9','正常范围'],['24–27.9','超重'],['28–32.9','肥胖 I 度'],['33–37.9','肥胖 II 度'],['≥38','肥胖 III 度，建议就医'],['腰围 男 ≥90cm','中心性肥胖风险'],['腰围 女 ≥85cm','中心性肥胖风险']
 ]});
 }
 function t_exercise_order(root){
