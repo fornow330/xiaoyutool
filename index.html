@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.26">
+<meta name="xyver" content="6.27">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.26</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.27</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -8518,11 +8518,14 @@ const v=$('#cin2',root).value.trim().replace(/\s+/g,' ');
 const parts=v.split(' ');
 if(parts.length<5){ $('#cres2',root).innerHTML='<p class="hint">需要 5 个字段</p>'; return; }
 let sets;
-try{ sets=parts.map((p,i)=>expand(p, NAMES[i][1], NAMES[i][2])); }
+try{ sets=parts.map((p,i)=>expand(p, NAMES[i][1], NAMES[i][2]+(i===4?1:0))); }
 catch(e){ $('#cres2',root).innerHTML='<p class="hint">表达式解析失败</p>'; return; }
-const [mm,hh,dd,mo,dw]=sets;
+const mm=sets[0], hh=sets[1], dd=sets[2], mo=sets[3];
+let dw=sets[4].map(x=>x===7?0:x); dw=[...new Set(dw)].sort((a,b)=>a-b);
 const wd=['周日','周一','周二','周三','周四','周五','周六'];
-const desc=`${mo.length===12?'每月每天':mo.join('、')+' 月的 '+dd.join('、')+' 日'}${dw.length===7?'':('，'+wd.filter((_,i)=>dw.includes(i)).join('、'))}，${hh.join('、')} 点的 ${mm.join('、')} 分执行`;
+let dpart = mo.length===12 ? (dd.length===31?'':('每月 '+dd.join('、')+' 日')) : (mo.join('、')+' 月的 '+dd.join('、')+' 日');
+let wpart = dw.length===7 ? '' : ('每周 '+wd.filter((_,i)=>dw.includes(i)).join('、'));
+const desc=`${[dpart,wpart].filter(x=>x).join('，')||'每分钟'}，${hh.join('、')} 点 ${mm.join('、')} 分执行`;
 const list=[], d=new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes()+1);
 let guard=0;
 while(list.length<5 && guard<200000){
