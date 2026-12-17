@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.39">
+<meta name="xyver" content="6.40">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.39</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.40</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -4169,7 +4169,8 @@ root.innerHTML=`
 <div class="kv"><span>16 进制</span><b id="r16" style="font-family:ui-monospace,monospace">--</b></div>
 <div class="kv"><span>36 进制</span><b id="r36" style="font-family:ui-monospace,monospace">--</b></div>
 <div class="row mt10"><button class="btn ghost" id="cp">复制十进制</button></div>
-</div>`;
+</div>
+<p class="hint" id="rerr" style="display:none;margin-top:10px"></p>`;
 const inp=$('#rv',root), sel=$('#rb',root);
 function run(){
 const base=+sel.value;
@@ -4180,14 +4181,18 @@ const mm=raw.match(/^-?[0-9a-zA-Z]+$/);
 if(mm){ const neg=raw.charAt(0)==='-'; const body=(neg?raw.slice(1):raw).toLowerCase(); let x=BigInt(0), ok=body.length>0;
 for(const ch of body){ const d=DIG.indexOf(ch); if(d<0||d>=base){ ok=false; break; } x=x*BigInt(base)+BigInt(d); }
 if(ok) BV=(neg?-x:x); }
-if(BV!==null){ $('#r2',root).textContent=BV.toString(2); $('#r8',root).textContent=BV.toString(8); $('#r10',root).textContent=BV.toString(10); $('#r16',root).textContent=BV.toString(16); $('#r36',root).textContent=BV.toString(36); return; }
-const v=parseInt(raw, base);
-if(!isFinite(v)){ ['r2','r8','r10','r16','r36'].forEach(k=>$('#'+k,root).textContent='--'); return; }
-$('#r2',root).textContent=v.toString(2);
-$('#r8',root).textContent=v.toString(8);
-$('#r10',root).textContent=v.toString(10);
-$('#r16',root).textContent=v.toString(16).toUpperCase();
-$('#r36',root).textContent=v.toString(36).toUpperCase();
+const err=$('#rerr',root);
+if(BV!==null){
+$('#r2',root).textContent=BV.toString(2); $('#r8',root).textContent=BV.toString(8); $('#r10',root).textContent=BV.toString(10); $('#r16',root).textContent=BV.toString(16); $('#r36',root).textContent=BV.toString(36);
+err.style.display='none';
+return;
+}
+['r2','r8','r10','r16','r36'].forEach(k=>$('#'+k,root).textContent='--');
+err.style.display='block';
+if(!raw){ err.textContent='请输入要转换的数值'; return; }
+if(raw.includes('.')){ err.textContent='只支持整数，小数请先取整（如 0.5 取 0 或 1）'; return; }
+if(/^-?$/.test(raw)){ err.textContent='只有负号，请补上数字'; return; }
+err.textContent='含有不属于 '+base+' 进制的字符（或格式不对），请检查输入';
 }
 inp.addEventListener('input',run); sel.addEventListener('change',run); run();
 $('#cp',root).onclick=()=>copyText($('#r10',root).textContent);
@@ -14327,7 +14332,7 @@ convTool(root,{def:'sin',outLabel:'二进制',modes:[
 function t_base32(root){
 convTool(root,{def:'小羽工具箱',outLabel:'Base32',modes:[
 {label:'编码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';Array.from(new TextEncoder().encode(s)).forEach(b=>bits+=b.toString(2).padStart(8,'0'));let out='';for(let i=0;i<bits.length;i+=5){const chunk=bits.slice(i,i+5).padEnd(5,'0');out+=A[parseInt(chunk,2)];}while(out.length%8)out+='=';return out;}},
-{label:'解码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const ch of s.replace(/=+/g,'').toUpperCase()){const i=A.indexOf(ch);if(i<0)continue;bits+=i.toString(2).padStart(5,'0');}const bytes=[];for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));return new TextDecoder().decode(new Uint8Array(bytes));}}
+{label:'解码',fn:s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const ch of s.replace(/=+/g,'').toUpperCase()){if(/\s/.test(ch))continue;const i=A.indexOf(ch);if(i<0)throw new Error('含有非 Base32 字符「'+ch+'」');bits+=i.toString(2).padStart(5,'0');}const bytes=[];for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));return new TextDecoder().decode(new Uint8Array(bytes));}}
 ],note:'Base32 常用于验证码、密钥，注意不是 Base64。'});
 }
 function t_base58(root){
@@ -16616,12 +16621,20 @@ return [['建议总重',((+v.d)*per*0.6+2).toFixed(1)+' kg'],['登机箱','一�
 }
 function t_sun_time(root){
 calcTool(root,{fields:[['la','纬度',30,0.1],['m','月份',6,1],['d','日期',15,1]],run:v=>{
-const lat=(+v.la)*Math.PI/180, mo=+v.m, da=+v.d;
+const la0=+v.la, mo=Math.round(+v.m), da=Math.round(+v.d);
+if(!isFinite(la0)||Math.abs(la0)>90) return [['提示','纬度需在 -90 到 90 之间']];
+if(!(mo>=1&&mo<=12)) return [['提示','月份需在 1 到 12 之间']];
+if(!(da>=1&&da<=31)) return [['提示','日期需在 1 到 31 之间']];
+const lat=la0*Math.PI/180;
 const day=Math.floor(30.4*(mo-1))+da;
 const decl=23.45*Math.sin(2*Math.PI*(284+day)/365)*Math.PI/180;
-const h=Math.acos(-Math.tan(lat)*Math.tan(decl))*180/Math.PI/15;
-return [['白昼时长',(2*h).toFixed(1)+' 小时'],['参考日出','约 '+(12-h).toFixed(1)+':00'],['参考日落','约 '+(12+h).toFixed(1)+':00'],['说明','未计时区与夏令时']];
-}});
+const cosH=-Math.tan(lat)*Math.tan(decl);
+const fmt=x=>{let t=Math.round((((x%24)+24)%24)*60); const hh=Math.floor(t/60), mm=t%60; return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
+if(cosH<=-1) return [['白昼时长','24 小时（极昼）'],['参考日出','太阳不落'],['参考日落','太阳不落'],['说明','该纬度当天为极昼']];
+if(cosH>=1) return [['白昼时长','0 小时（极夜）'],['参考日出','太阳不升'],['参考日落','太阳不升'],['说明','该纬度当天为极夜']];
+const h=Math.acos(cosH)*180/Math.PI/15;
+return [['白昼时长',(2*h).toFixed(1)+' 小时'],['参考日出','约 '+fmt(12-h)],['参考日落','约 '+fmt(12+h)],['说明','按太阳时估算，未含时区与夏令时']];
+},note:'按纬度与太阳赤纬估算昼夜长短，含极昼极夜判断。'});
 }
 function t_hike_time(root){
 calcTool(root,{fields:[['d','距离（km）',10,0.5],['u','爬升（m）',500,50],['k','体能',['g','好','n','一般','w','弱']]],run:v=>{
