@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.40">
+<meta name="xyver" content="6.41">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.40</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.41</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2095,21 +2095,21 @@ return out;
 const EXT = [
 {id:'fin_loan_month',n:'等额本息月供',d:'按金额与利率算本息',c:'fin',ic:'coin',t:'calc',
 fields:[['p','贷款金额（万元）',100],['r','年利率（%）',4.2,0.1],['y','年限',20,1]],
-out:[['月供（元）','(p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y))'],
-['总利息（元）','(p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y))*(12*y)-p*10000'],
-['还款总额（元）','(p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y))*(12*y)']],
+out:[['月供（元）','( (+r)===0 ? (p*10000)/(12*y) : (p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y)) )'],
+['总利息（元）','Math.max(0,Math.round((( (+r)===0 ? (p*10000)/(12*y) : (p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y)) )*(12*y)-p*10000)*100)/100)'],
+['还款总额（元）','( (+r)===0 ? (p*10000)/(12*y) : (p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y)) )*(12*y)']],
 note:'等额本息、按月计息，不含手续费与保险。'},
 {id:'fin_loan_total',n:'贷款综合成本',d:'按金额与利率算本息',c:'fin',ic:'percent',t:'calc',
 fields:[['p','贷款金额（万元）',100],['r','年利率（%）',4.2,0.1],['y','年限',20,1],['fee','手续费率（%）',1,0.1]],
-out:[['月供（元）','(p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y))'],
-['含手续费总支出（元）','(p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y))*(12*y)+p*10000*fee/100'],
-['综合年化（%）','(((p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y))*(12*y)+p*10000*fee/100)/(p*10000)-1)/y*100']],
+out:[['月供（元）','( (+r)===0 ? (p*10000)/(12*y) : (p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y)) )'],
+['含手续费总支出（元）','( (+r)===0 ? (p*10000)/(12*y) : (p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y)) )*(12*y)+p*10000*fee/100'],
+['综合年化（%）','((( (+r)===0 ? (p*10000)/(12*y) : (p*10000)*(r/1200)/(1-Math.pow(1+r/1200,-12*y)) )*(12*y)+p*10000*fee/100)/(p*10000)-1)/y*100']],
 note:'综合年化用总利息加手续费平摊到年限的粗算。'},
 {id:'fin_afford',n:'可负担房价',d:'按金额与利率算本息',c:'fin',ic:'house',t:'calc',
 fields:[['inc','家庭月收入（元）',20000],['dti','月供占比（%）',35,5],['r','年利率（%）',4.2,0.1],['y','年限',30,1],['dp','首付比例（%）',30,5]],
 out:[['可承受月供（元）','inc*dti/100'],
-['可贷款额（万元）','(inc*dti/100)*(1-Math.pow(1+r/1200,-12*y))/(r/1200)/10000'],
-['可承受总价（万元）','(inc*dti/100)*(1-Math.pow(1+r/1200,-12*y))/(r/1200)/10000/(1-dp/100)']],
+['可贷款额（万元）','( (+r)===0 ? (inc*dti/100)*(12*y) : (inc*dti/100)*(1-Math.pow(1+r/1200,-12*y))/(r/1200) )/10000'],
+['可承受总价（万元）','( (+r)===0 ? (inc*dti/100)*(12*y) : (inc*dti/100)*(1-Math.pow(1+r/1200,-12*y))/(r/1200) )/10000/(1-dp/100)']],
 note:'银行常用月供不超过收入 35%–50%，此处按你填的比例。'},
 {id:'fin_save_goal',n:'储蓄达成月数',d:'按金额与利率算本息',c:'fin',ic:'tally',t:'calc',
 fields:[['goal','目标金额（元）',50000],['m','每月存入（元）',2000],['r','年化收益（%）',0,0.1]],
@@ -2122,9 +2122,9 @@ out:[['单利利息（元）','p*r/100*y'],['到期本息（元）','p*(1+r/100*
 note:'按单利计算，与实际银行计息略有差异。'},
 {id:'fin_compound',n:'月复利终值',d:'按金额与利率算本息',c:'fin',ic:'tally',t:'calc',
 fields:[['p','初始本金（元）',10000],['m','每月追加（元）',1000],['r','年化收益（%）',6,0.1],['y','年数',10,1]],
-out:[['到期本息（元）','p*Math.pow(1+r/1200,12*y)+m*((Math.pow(1+r/1200,12*y)-1)/(r/1200))'],
+out:[['到期本息（元）','( p*Math.pow(1+r/1200,12*y)+( (+r)===0 ? m*12*y : m*((Math.pow(1+r/1200,12*y)-1)/(r/1200)) ) )'],
 ['累计投入（元）','p+m*12*y'],
-['收益（元）','p*Math.pow(1+r/1200,12*y)+m*((Math.pow(1+r/1200,12*y)-1)/(r/1200))-(p+m*12*y)']],
+['收益（元）','( p*Math.pow(1+r/1200,12*y)+( (+r)===0 ? m*12*y : m*((Math.pow(1+r/1200,12*y)-1)/(r/1200)) ) )-(p+m*12*y)']],
 note:'按月复利、月末追加，用于对比定投的长期效果。'},
 {id:'fin_inflation',n:'通胀后实际收益',d:'按金额与利率算本息',c:'fin',ic:'percent',t:'calc',
 fields:[['nom','名义收益率（%）',5,0.1],['inf','通胀率（%）',2.5,0.1],['y','年数',10,1]],
@@ -2175,8 +2175,8 @@ note:'按你填的份额与净值计算，不含申购赎回费。'},
 {id:'fin_debt_months',n:'清债所需月数',c:'fin',ic:'calendar',t:'calc',
 fields:[['d','欠款总额（元）',20000],['r','年利率（%）',15,0.5],['m','每月还款（元）',1500]],
 out:[['每月利息（元）','d*r/1200'],
-['预计清债月数','Math.log(m/(m-d*r/1200))/Math.log(1+r/1200)'],
-['利息总额（元）','m*Math.log(m/(m-d*r/1200))/Math.log(1+r/1200)-d']],
+['预计清债月数','( (+r)===0 ? d/m : ((+m)<=(+d)*(+r)/1200 ? \'还款额不够抵利息\' : Math.log(m/(m-d*r/1200))/Math.log(1+r/1200)) )'],
+['利息总额（元）','( (+r)===0 ? 0 : ((+m)<=(+d)*(+r)/1200 ? \'—\' : m*Math.log(m/(m-d*r/1200))/Math.log(1+r/1200)-d) )']],
 note:'每月还款须大于月利息，否则永远还不完。'},
 {id:'fin_unit_price',n:'单位价格比较',c:'fin',ic:'calc',t:'calc',
 fields:[['p1','A 总价（元）',39.9],['q1','A 规格（克/毫升）',500],['p2','B 总价（元）',69.9],['q2','B 规格（克/毫升）',1000]],
@@ -2402,7 +2402,7 @@ window['t_'+sp.id]=function(root){ extRender(root, sp); };
 });
 const GXCAT={struct:'结构设计',hvac:'暖通空调',elec:'电气照明',water:'给排水',cost:'造价预算',mech:'机械五金',chem:'化工配比',farm:'农业种植',food:'烹饪烘焙'};
 const GXCOL={struct:'#5C6BC0',hvac:'#0277BD',elec:'#EF6C00',water:'#00796B',cost:'#6D4C41',mech:'#546E7A',chem:'#8E24AA',farm:'#558B2F',food:'#D84315'};
-const GX_PRE='const sqrt=Math.sqrt,abs=Math.abs,pow=Math.pow,cbrt=Math.cbrt,max=Math.max,min=Math.min,round=Math.round,ceil=Math.ceil,floor=Math.floor,sin=Math.sin,cos=Math.cos,tan=Math.tan,atan=Math.atan,exp=Math.exp,log10=Math.log10,acos=Math.acos,PI=Math.PI;';
+const GX_PRE='const sqrt=Math.sqrt,abs=Math.abs,pow=Math.pow,cbrt=Math.cbrt,max=Math.max,min=Math.min,round=Math.round,ceil=Math.ceil,floor=Math.floor,sin=Math.sin,cos=Math.cos,tan=Math.tan,atan=Math.atan,exp=Math.exp,log10=Math.log10,acos=Math.acos,PI=Math.PI,PMT=(P,i,n)=>i===0?P/n:P*i/(1-Math.pow(1+i,-n)),PVl=(A,i,n)=>i===0?A*n:A*(1-Math.pow(1+i,-n))/i,FVann=(M,i,n)=>i===0?M*n:M*((Math.pow(1+i,n)-1)/i),FVlump=(P,i,n)=>P*Math.pow(1+i,n);';
 function gxRender(root, sp){
 return calcTool(root,{fields:sp.fields, run:function(v){
 const keys=Object.keys(v), out=[];
@@ -11334,7 +11334,7 @@ calcTool(root,{fields:[
 ],note:'按等额本息估算：提前还款直接冲减本金，月供不变、期限缩短。',run:v=>{
 const P=v.total*10000, r=v.rate/100/12, n=v.years*12, ex=v.extra*10000;
 if(P<=0||n<=0) return [['请输入贷款信息','—']];
-const pay=P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+const pay=r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
 const k=Math.min(n, Math.round(v.paid*12));
 let bal=P;
 for(let i=0;i<k;i++){ const int=bal*r; bal=bal-(pay-int); }
@@ -13765,12 +13765,20 @@ convTool(root,{def:'工具箱 工具 本地 工具箱 离线 本地 工具',outL
 ],note:'粗略词频，不依赖分词库，长文效果一般。'});
 }
 function t_ceilingframe(root){
-calcTool(root,{fields:[['a','吊顶面积（㎡）',20],['s','龙骨间距（cm）',40,5],['k','每根长度（m）',3,0.1]],run:v=>{
+calcTool(root,{fields:[['a','吊顶面积（㎡）',20],['s','副龙骨间距（cm）',40,5],['k','每根长度（m）',3,0.1]],run:v=>{
 const a=+v.a, sp=+v.s/100, len=+v.k;
-const rows=Math.ceil(Math.sqrt(a)/sp)+1;
-const mainLen=rows*Math.sqrt(a)/len;
-return [['主龙骨约',Math.ceil(mainLen)+' 根'],['副龙骨约',Math.ceil(rows*2)+' 根'],['吊杆约',Math.ceil(a/(sp*sp*2))+' 根'],['每平方用量',(mainLen/a*len).toFixed(2)+' m']];
-},note:'按方形空间与 40cm 间距粗估，异形空间加 10%。'});
+if(!(a>0)) return [['提示','吊顶面积需大于 0']];
+if(!(sp>0)||sp>2) return [['提示','副龙骨间距建议 30–60 cm']];
+if(!(len>0)||len>12) return [['提示','单根长度需在 0.1–12 m 之间']];
+const side=Math.sqrt(a);
+const rowsSub=Math.ceil(side/sp)+1;
+const rowsMain=Math.ceil(side/1.2)+1;
+const subBars=Math.ceil(rowsSub*side/len);
+const mainBars=Math.ceil(rowsMain*side/len);
+const hangers=rowsMain*Math.ceil(side/1.2);
+const perSq=(rowsMain*side+rowsSub*side)/a;
+return [['主龙骨约',mainBars+' 根（间距 1.2 m）'],['副龙骨约',subBars+' 根（间距 '+(sp*100).toFixed(0)+' cm）'],['吊杆约',hangers+' 根（@1.2 m）'],['每平方用量',perSq.toFixed(2)+' m']];
+},note:'按方形空间估算：主龙骨间距按规范上限 1.2 m，副龙骨按所填间距，异形空间加 10%。'});
 }
 function t_countdown_to(root){
 root.innerHTML=`
