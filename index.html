@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.34</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.35</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -7581,6 +7581,10 @@ segBind(root,'#dtype',v=>{ type=v; run(); });
 function run(){
 const P=+$('#dp',root).value||0, r=(+$('#dr',root).value||0)/100;
 const n=+$('#dn',root).value||0, unit=+$('#du',root).value;
+if(!(P>0)||P>1e9||!(r>=0)||r>0.3||!(n>0)||n>1e5){
+$('#dres',root).innerHTML='<p class="hint m0">请检查输入：本金需大于 0 且不超过 10 亿，年利率 0–30%，存期需大于 0。</p>';
+return;
+}
 const years = unit===12? n : (unit===1? n/12 : n/365) ;
 const interest = type==='simple' ? P*r*years : P*(Math.pow(1+r, years)-1);
 const total=P+interest;
@@ -9077,10 +9081,10 @@ const rows=items.map(([n,a,z])=>{ const pv=b*a/100, cv=b*z/100; p+=pv; c+=cv;
 return `<div class="kv"><span>${n}</span><b>${pv? '¥'+pv.toFixed(2):'—'} / ${cv? '¥'+cv.toFixed(2):'—'}</b></div>`; }).join('');
 $('#ssout',root).innerHTML=`
 <p class="lbl">个人缴纳 / 单位缴纳</p>${rows}
-<div class="kv mt8"><span>个人合计</span><b>¥${p.toFixed(2)}（${(p/b*100).toFixed(1)}%）</b></div>
-<div class="kv"><span>单位合计</span><b>¥${c.toFixed(2)}（${(c/b*100).toFixed(1)}%）</b></div>
+<div class="kv mt8"><span>个人合计</span><b>¥${p.toFixed(2)}（${b>0?(p/b*100).toFixed(1)+'%':'—'}）</b></div>
+<div class="kv"><span>单位合计</span><b>¥${c.toFixed(2)}（${b>0?(c/b*100).toFixed(1)+'%':'—'}）</b></div>
 <div class="kv"><span>扣除五险一金后</span><b>¥${(b-p).toFixed(2)}</b></div>
-<div class="kv"><span>单位总支出</span><b>¥${(b+c).toFixed(2)}</b></div>`;
+<div class="kv"><span>单位总支出</span><b>¥${(b+c).toFixed(2)}</b></div>${b>0?'':'<p class="hint m0">缴费基数需大于 0，否则比例无法计算。</p>'}`;
 }
 run();
 }
@@ -12213,7 +12217,8 @@ $('#ucHex',root).oninput=e=>{
 const raw=e.target.value.trim().replace(/^U\+/i,'').replace(/0x/i,'');
 if(!raw) return $('#ucChar',root).textContent='—';
 const n=parseInt(raw,16);
-$('#ucChar',root).textContent=isNaN(n)?'—':String.fromCodePoint(n);
+const ok=isFinite(n)&&n>=0&&n<=0x10FFFF;
+$('#ucChar',root).textContent=!isFinite(n)?'—':(ok?String.fromCodePoint(n):'码点需在 0 – 10FFFF 之间');
 };
 }
 function t_entities(root){
