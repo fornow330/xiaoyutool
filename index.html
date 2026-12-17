@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.38">
+<meta name="xyver" content="6.39">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.38</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.39</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -5176,7 +5176,11 @@ const v=parseFloat($('#ts',root).value);
 if(!isFinite(v)) { $('#o1',root).textContent='--'; $('#o2',root).textContent='--'; return; }
 const ms = $('#unit2',root).value==='s' ? v*1000 : v;
 const d=new Date(ms);
-if(isNaN(d)) return;
+if(isNaN(d)||d.getFullYear()<1900||d.getFullYear()>2999){
+$('#o1',root).textContent='超出可换算范围（1900–2999 年）';
+$('#o2',root).textContent='--';
+return;
+}
 $('#o1',root).textContent=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 $('#o2',root).textContent=d.toISOString();
 }
@@ -6083,7 +6087,13 @@ return [Math.round(h*360), Math.round(s*100), Math.round(l*100)];
 }
 function run(){
 const rgb=parseColor($('#cin',root).value);
-if(!rgb) return;
+if(!rgb){
+$('#cswatch',root).style.background='transparent';
+['#c1','#c2','#c3'].forEach(id=>$(id,root).textContent='--');
+$('#c4',root).textContent='无法识别，支持 #2C63F0 / 2C63F0 / #abc / rgb(44,99,240) / hsl(223,87%,56%)';
+$('#cramp',root).innerHTML='';
+return;
+}
 const [r,g,b]=rgb.map(x=>clamp(x,0,255));
 const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
 const hsl=toHsl(r,g,b);
@@ -8196,6 +8206,10 @@ function run(){
 const sx=$('#zsx',root).value;
 const cn=+$('#zcn',root).value||255;
 const eu=cn/10*2-10; // 中国码(cm)*2-10
+if(cn<120||cn>350){
+$('#zsres',root).innerHTML='<p class="hint m0">脚长需在 120–350 mm（约 12–35 cm）之间，'+cn+' mm 明显超出实际鞋码范围</p>';
+return;
+}
 const us = sx==='m' ? eu-33 : eu-31.5;
 const uk = sx==='m' ? eu-33.5 : eu-32;
 $('#zsres',root).innerHTML=`
@@ -8528,10 +8542,28 @@ for(let i=lo;i<=hi;i+=step) if(i>=min&&i<=max) set.add(i);
 });
 return [...set].sort((a,b)=>a-b);
 }
+function validField(f, min, max, name){
+if(!f) throw new Error(name+'字段为空');
+f.split(',').forEach(part=>{
+let base=part, step='1';
+if(part.includes('/')){ const q=part.split('/'); base=q[0]; step=q[1];
+if(!/^\d+$/.test(step)||+step<1) throw new Error(name+'的步长需为 1 以上的整数'); }
+if(base==='*') return;
+if(base.includes('-')){ const q=base.split('-');
+if(q.length!==2||!/^\d+$/.test(q[0])||!/^\d+$/.test(q[1])) throw new Error(name+'范围应写成 1-5 这样的数字区间');
+if(+q[0]>+q[1]) throw new Error(name+'范围的起点要小于终点');
+[q[0],q[1]].forEach(n=>{ if(+n<min||+n>max) throw new Error(name+'需在 '+min+'–'+max+' 之间'); });
+return; }
+if(!/^\d+$/.test(base)) throw new Error(name+'只能是数字、*、区间或步长写法');
+if(+base<min||+base>max) throw new Error(name+'需在 '+min+'–'+max+' 之间');
+});
+}
 function run(){
 const v=$('#cin2',root).value.trim().replace(/\s+/g,' ');
 const parts=v.split(' ');
 if(parts.length<5){ $('#cres2',root).innerHTML='<p class="hint">需要 5 个字段</p>'; return; }
+try{ parts.forEach((p0,i)=>validField(p0, NAMES[i][1], NAMES[i][2]+(i===4?1:0), NAMES[i][0])); }
+catch(e){ $('#cres2',root).innerHTML='<p class="hint">'+e.message+'</p>'; return; }
 let sets;
 try{ sets=parts.map((p,i)=>expand(p, NAMES[i][1], NAMES[i][2]+(i===4?1:0))); }
 catch(e){ $('#cres2',root).innerHTML='<p class="hint">表达式解析失败</p>'; return; }
@@ -14478,9 +14510,10 @@ convTool(root,{def:'1048576',outLabel:'换算',modes:[{label:'字节换算',fn:s
 ]});
 }
 function t_rgb2cmyk(root){
-convTool(root,{def:'44, 99, 240',outLabel:'结果',modes:[{label:'RGB → CMYK',fn:s=>{const [r,g,b]=s.split(/[,\s]+/).map(Number);if([r,g,b].some(x=>isNaN(x)))throw new Error('格式如 44,99,240');const rr=r/255,gg=g/255,bb=b/255;const k=1-Math.max(rr,gg,bb);const c=(1-rr-k)/(1-k||1),m=(1-gg-k)/(1-k||1),y=(1-bb-k)/(1-k||1);return `CMYK ${Math.round(c*100)}, ${Math.round(m*100)}, ${Math.round(y*100)}, ${Math.round(k*100)}`;}},
-{label:'RGB → 百分比',fn:s=>{const [r,g,b]=s.split(/[,\s]+/).map(Number);return `${(r/255*100).toFixed(1)}% ${(g/255*100).toFixed(1)}% ${(b/255*100).toFixed(1)}%`;}},
-{label:'RGB → 十六进制',fn:s=>{const [r,g,b]=s.split(/[,\s]+/).map(Number);return '#'+[r,g,b].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('').toUpperCase();}}
+const rgbOf=s=>{const a=s.trim().split(/[,\s]+/).map(Number);if(a.length<3||a.slice(0,3).some(x=>!isFinite(x)))throw new Error('格式如 44,99,240');if(a.slice(0,3).some(x=>x<0||x>255))throw new Error('RGB 每个分量需在 0–255 之间');return a;};
+convTool(root,{def:'44, 99, 240',outLabel:'结果',modes:[{label:'RGB → CMYK',fn:s=>{const [r,g,b]=rgbOf(s);const rr=r/255,gg=g/255,bb=b/255;const k=1-Math.max(rr,gg,bb);const c=(1-rr-k)/(1-k||1),m=(1-gg-k)/(1-k||1),y=(1-bb-k)/(1-k||1);return `CMYK ${Math.round(c*100)}, ${Math.round(m*100)}, ${Math.round(y*100)}, ${Math.round(k*100)}`;}},
+{label:'RGB → 百分比',fn:s=>{const [r,g,b]=rgbOf(s);return `${(r/255*100).toFixed(1)}% ${(g/255*100).toFixed(1)}% ${(b/255*100).toFixed(1)}%`;}},
+{label:'RGB → 十六进制',fn:s=>{const [r,g,b]=rgbOf(s);return '#'+[r,g,b].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('').toUpperCase();}}
 ],note:'印刷用 CMYK 是近似换算，实际以打样为准。'});
 }
 function t_strftime(root){
