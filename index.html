@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.37">
+<meta name="xyver" content="6.38">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.37</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.38</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -5748,6 +5748,14 @@ return hexOf(d)===want;
 }
 async function ensureLib(src, check){
 const list=Array.isArray(src)?src:[src];
+if(location.protocol==='file:'){
+const locals=list.filter(u=>!/^https?:/i.test(u));
+if(locals.length){
+if(check && check()) return true;
+try{ await withTimeout(loadScript(locals), 6000); }catch(e){}
+if(check && check()) return true;
+}
+}
 const inject=async(u)=>{
 try{
 const txt=await withTimeout(fetch(u,{cache:'force-cache'}).then(r=>r.text()), 4500);
@@ -5800,7 +5808,7 @@ root.innerHTML=`
 $('#qgo',root).onclick=async()=>{
 const text=$('#qt',root).value.trim();
 if(!text) return toast('请输入内容');
-if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败：在线时请检查网络，离线单文件需保持 libs 目录同目录');
 const size=+$('#qs',root).value, color=$('#qc',root).value;
 window.QRCode.toCanvas($('#qcv',root), text, {width:size, margin:2, color:{dark:color, light:'#FFFFFF'}}, err=>{
 if(err){ $('#qwrap',root).style.display='none'; toast('生成失败：内容过长或含非法字符'); } else { $('#qwrap',root).style.display='block'; }
@@ -6470,7 +6478,7 @@ const t=$('#wtype',root).value;
 const p=$('#wpass',root).value;
 const h=$('#whid',root).value;
 const str = `WIFI:T:${t};S:${esc(ssid)};${t==='nopass'?'':'P:'+esc(p)+';'}${h==='true'?'H:true;':''};`;
-if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败：在线时请检查网络，离线单文件需保持 libs 目录同目录');
 $('#wres',root).style.display='';
 $('#wstr',root).textContent=str;
 window.QRCode.toCanvas($('#wcv',root), str, {width:300, margin:2}, err=>{ if(err) toast('生成失败'); });
@@ -6511,7 +6519,7 @@ if($('#vu',root).value.trim()) lines.push('URL:'+$('#vu',root).value.trim());
 if($('#vo',root).value.trim()) lines.push('ORG:'+$('#vo',root).value.trim());
 lines.push('END:VCARD');
 const str=lines.join('\n');
-if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请检查网络');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败：在线时请检查网络，离线单文件需保持 libs 目录同目录');
 $('#vres',root).style.display='';
 window.QRCode.toCanvas($('#vcv',root), str, {width:300, margin:2}, err=>{ if(err) toast('内容过长，生成失败'); });
 };
@@ -8697,7 +8705,7 @@ files=Array.from(fs).slice(0,20); render();
 };
 async function run(){
 toast('正在加载 PDF 组件…');
-if(!await ensureLib(['libs/jspdf.umd.min.js','https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],()=>!!(window.jspdf||window.jsPDF))) return toast('PDF 库加载失败，请检查网络');
+if(!await ensureLib(['libs/jspdf.umd.min.js','https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],()=>!!(window.jspdf||window.jsPDF))) return toast('PDF 库加载失败：在线时请检查网络，离线单文件需保持 libs 目录同目录');
 if(!$('#pdlist',root)) return;
 const J=window.jspdf?window.jspdf.jsPDF:window.jsPDF;
 if(!J) return toast('PDF 库不可用');
@@ -9268,7 +9276,7 @@ root.innerHTML=`
 <div class="row"><button class="btn ghost" id="qsdl" style="flex:1">保存 PNG</button></div>`;
 async function run(){
 toast('正在加载二维码组件…');
-if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败，请联网后重试');
+if(!await ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],()=>!!window.QRCode)) return toast('二维码库加载失败：请联网重试，离线单文件需保持 libs 目录同目录');
 if(!window.QRCode) return;
 const cv=$('#qscv',root); if(!cv) return;
 window.QRCode.toCanvas(cv, $('#qsin',root).value||' ', {margin:2, width:Math.min(560, Math.min(560, Math.floor(window.innerWidth*.86))),
@@ -10170,7 +10178,7 @@ root.innerHTML=`
 </div>`;
 let items=[], ready=false;
 function lib(cb){
-ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],function(){return !!window.QRCode;}).then(function(ok){ if(ok&&window.QRCode){ ready=true; cb(); } else toast('二维码库加载失败，请检查网络'); });
+ensureLib(['libs/qrcode.min.js','https://fastly.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js'],function(){return !!window.QRCode;}).then(function(ok){ if(ok&&window.QRCode){ ready=true; cb(); } else toast('二维码库加载失败：在线时请检查网络，离线单文件需保持 libs 目录同目录'); });
 }
 function build(){
 const lines=$('#qbi',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,200);
@@ -10206,7 +10214,7 @@ download(await zipStore(z),'批量二维码_'+z.length+'张.zip'); toast('已打
 $('#qbpdf',root).onclick=()=>{
 if(!items.length) return toast('先生成二维码');
 ensureLib(['libs/jspdf.umd.min.js','https://fastly.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],function(){return !!window.jspdf;}).then(function(ok){
-if(!ok||!window.jspdf) return toast('PDF 库加载失败，请检查网络');
+if(!ok||!window.jspdf) return toast('PDF 库加载失败：在线时请检查网络，离线单文件需保持 libs 目录同目录');
 const PDF=window.jspdf.jsPDF; const doc=new PDF({unit:'mm',format:'a4'});
 const n=items.length, cell=42, gap=6, per=4, rows=5, perPage=per*rows;
 for(let i=0;i<n;i++){
