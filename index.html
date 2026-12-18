@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.44">
+<meta name="xyver" content="6.45">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.44</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.45</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -7928,23 +7928,24 @@ root.innerHTML=`
 <label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" data-c="lower" checked style="width:19px;height:19px"> 小写字母</label>
 <label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" data-c="upper" checked style="width:19px;height:19px"> 大写字母</label>
 <label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" data-c="digit" checked style="width:19px;height:19px"> 数字</label>
-<label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" data-c="sym" checked style="width:19px;height:19px"> 符号 !@#$%^&*</label>
+<label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" data-c="sym" checked style="width:19px;height:19px"> 符号 !@#$%^&amp;*()-_=+[]{}</label>
 <label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" data-c="safe" style="width:19px;height:19px"> 排除易混淆字符 0O1lI</label>
 </div>
 <div class="row mt10"><button class="btn block" id="pgen">生成 5 个</button></div>
 </div>
 <div class="box" id="pout"></div>
 <p class="hint">在本机用 crypto 随机数生成，不上传任何服务器。浏览器收藏密码、记事本里存一份都算方便，重要账号建议用密码管理器。</p>`;
-function chars(){
-let s='';
+function classes(){
 const on=k=>{ const c=root.querySelector(`[data-c="${k}"]`); return c&&c.checked; };
-if(on('lower')) s+='abcdefghijklmnopqrstuvwxyz';
-if(on('upper')) s+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-if(on('digit')) s+='0123456789';
-if(on('sym')) s+='!@#$%^&*()-_=+[]{}';
-if(on('safe')) s=s.replace(/[0O1lI]/g,'');
-return s||'abcdefghijklmnopqrstuvwxyz';
+const safe=on('safe'); const clean=x=>safe?x.replace(/[0O1lI]/g,''):x;
+const cls=[];
+if(on('lower')) cls.push(clean('abcdefghijklmnopqrstuvwxyz'));
+if(on('upper')) cls.push(clean('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+if(on('digit')) cls.push(clean('0123456789'));
+if(on('sym')) cls.push('!@#$%^&*()-_=+[]{}');
+return cls.length? cls : ['abcdefghijklmnopqrstuvwxyz'];
 }
+function chars(){ return classes().join(''); }
 $('#plen',root).addEventListener('input',e=>$('#plv',root).textContent=e.target.value);
 $('#pgen',root).onclick=()=>{
 const len=+$('#plen',root).value, set=chars();
@@ -7953,6 +7954,11 @@ let out='';
 for(let i=0;i<5;i++){
 let pw='';
 for(let j=0;j<len;j++) pw+=set[arr[i*len+j]%set.length];
+const cls=classes(); let need=cls.filter(c=>![...pw].some(ch=>c.indexOf(ch)>=0));
+need.forEach(function(c,k){
+const idx=(arr[i*len+((k*7)%len)])%len;
+pw=pw.slice(0,idx)+c[arr[i*len+((k*11)%len)]%c.length]+pw.slice(idx+1);
+});
 const bits=Math.round(len*Math.log2(set.length));
 out+=`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)">
 <code style="flex:1;min-width:0;word-break:break-all;font-size:13.5px">${pw.replace(/</g,'&lt;')}</code>
