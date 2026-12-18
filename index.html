@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.49">
+<meta name="xyver" content="6.50">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.49</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.50</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -16967,7 +16967,8 @@ return [['柜体总长',((+v.w)*mult).toFixed(1)+' 米'],['台面高度','80–9
 function t_vent_need(root){
 calcTool(root,{fields:[['a','厨房面积（㎡）',8,1],['h','层高（米）',2.8,0.1]],run:v=>{
 const flow=(+v.a)*(+v.h)*12;
-return [['建议排风量',flow.toFixed(0)+' m³/h'],['常见规格','17–22 m³/min'],['管道','直径 ≥160mm']];
+const dia=flow<=1000?'≥160mm':(flow<=1800?'≥200mm':'≥250mm');
+return [['建议排风量',flow.toFixed(0)+' m³/h（约 '+(flow/60).toFixed(1)+' m³/min）'],['常见规格','家用 15–22 m³/min（约 900–1320 m³/h）'],['管道直径',dia],['说明','按每小时 12 次换气估算，爆炒口味可再放大 20%']];
 }});
 }
 function t_home_reno_tip(root){
