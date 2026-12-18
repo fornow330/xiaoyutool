@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.47">
+<meta name="xyver" content="6.48">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.47</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.48</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -15191,9 +15191,10 @@ listTool(root,{ph:'复习节点',note:'记忆保持的粗略规律。',rows:[
 ]});
 }
 function t_multiplication(root){
-listTool(root,{ph:'口诀',note:'九九乘法表速查。',rows:[
-['1×1=1','2×2=4','3×3=9','4×4=16','5×5=25'],['6×6=36','7×7=49','8×8=64','9×9=81','1×9=9'],['2×9=18','3×9=27','4×9=36','5×9=45','6×9=54'],['7×9=63','8×9=72','12×12=144','15×15=225','25×25=625']
-]});
+const mr=[];
+for(let i=1;i<=9;i++){const line=[];for(let j=1;j<=9;j++)line.push(i+'×'+j+'='+(i*j));mr.push([i+' 的乘法',line.join('  ')]);}
+mr.push(['常用平方','12×12=144，15×15=225，25×25=625']);
+listTool(root,{ph:'口诀',note:'1–9 完整九九乘法表，按行查。',rows:mr});
 }
 function t_square_table(root){
 listTool(root,{ph:'平方 / 数值',note:'1–30 的平方，做题常用。',rows:[
@@ -15266,8 +15267,12 @@ listTool(root,{ph:'圆周率',note:'常用记忆位数。',rows:[
 ]});
 }
 function t_english_tense(root){
-listTool(root,{ph:'时态 / 结构',note:'英语 16 时态速查（重点 8 个）。',rows:[
-['一般现在','do/does + 动词原形'],['一般过去','did + 动词过去式'],['一般将来','will do / be going to do'],['现在进行','am/is/are + doing'],['过去进行','was/were + doing'],['现在完成','have/has + done'],['过去完成','had + done'],['现在完成进行','have/has been doing']
+listTool(root,{ph:'时态 / 结构',note:'英语 16 个时态与对应结构。',rows:[
+['一般现在','do/does + 动词原形'],['一般过去','did + 动词过去式'],['一般将来','will do / be going to do'],['一般过去将来','would do / was(going) to do'],
+['现在进行','am/is/are + doing'],['过去进行','was/were + doing'],['将来进行','will be doing'],['过去将来进行','would be doing'],
+['现在完成','have/has + done'],['过去完成','had + done'],['将来完成','will have done'],['过去将来完成','would have done'],
+['现在完成进行','have/has been doing'],['过去完成进行','had been doing'],['将来完成进行','will have been doing'],['过去将来完成进行','would have been doing'],
+['注意','过去将来系列多用于宾语从句和间接引语']
 ]});
 }
 function t_irregular_verb(root){
@@ -15332,7 +15337,7 @@ listTool(root,{ph:'诗句 / 出处',note:'常引用名句。',rows:[
 }
 function t_literature(root){
 listTool(root,{ph:'常识',note:'文学常识速查。',rows:[
-['四书','大学、中庸、论语、孟子'],['五经','诗、书、礼、易、春秋'],['唐宋八大家','韩柳欧苏 + 王安石、曾巩'],['四大名著','红楼梦、西游记、水浒传、三国演义'],['诗经','最早诗歌总集，305 篇'],['楚辞','屈原，浪漫主义源头'],['乐府','汉代民歌'],['婉约 / 豪放','柳永李清照 / 苏轼辛弃疾']
+['四书','大学、中庸、论语、孟子'],['五经','诗、书、礼、易、春秋'],['唐宋八大家','韩愈、柳宗元、欧阳修、苏洵、苏轼、苏辙、王安石、曾巩'],['四大名著','红楼梦、西游记、水浒传、三国演义'],['诗经','最早诗歌总集，305 篇'],['楚辞','屈原，浪漫主义源头'],['乐府','汉代民歌'],['婉约 / 豪放','柳永李清照 / 苏轼辛弃疾']
 ]});
 }
 function t_dynasty(root){
