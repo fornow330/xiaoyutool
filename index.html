@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.48">
+<meta name="xyver" content="6.49">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.48</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.49</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -14193,8 +14193,8 @@ listTool(root,{ph:'单位 / 符号',note:'常用单位符号与含义。',rows:[
 ]});
 }
 function t_pipesize(root){
-listTool(root,{ph:'管径 / 俗称',note:'公称直径与俗称对照。',rows:[
-['DN15','4 分管，内径约 15mm'],['DN20','6 分管，约 20mm'],['DN25','1 寸管，约 25mm'],['DN32','1.2 寸，约 32mm'],['DN40','1.5 寸，约 40mm'],['DN50','2 寸，约 50mm'],['DN65','2.5 寸，约 65mm'],['DN80','3 寸，约 80mm'],['DN100','4 寸，约 100mm'],['DN125','5 寸，约 125mm'],['DN150','6 寸，约 150mm'],['DN200','8 寸，约 200mm']
+listTool(root,{ph:'管径 / 俗称',note:'DN 为公称直径，不等于内径；外径另按规格看。',rows:[
+['DN15','4 分管，公称直径 15 mm（外径约 21.3 mm）'],['DN20','6 分管，公称直径 20 mm（外径约 26.9 mm）'],['DN25','1 寸管，公称直径 25 mm（外径约 33.7 mm）'],['DN32','1.2 寸（1¼"），公称直径 32 mm'],['DN40','1.5 寸（1½"），公称直径 40 mm'],['DN50','2 寸管，公称直径 50 mm'],['DN65','2.5 寸（2½"），公称直径 65 mm'],['DN80','3 寸管，公称直径 80 mm'],['DN100','4 寸管，公称直径 100 mm'],['DN125','5 寸管，公称直径 125 mm'],['DN150','6 寸管，公称直径 150 mm'],['DN200','8 寸管，公称直径 200 mm']
 ]});
 }
 function t_json2yaml(root){
