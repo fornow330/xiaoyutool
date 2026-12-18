@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.41">
+<meta name="xyver" content="6.42">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.41</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.42</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -4764,7 +4764,7 @@ const groups={
 '数据':{'B':1,'KB':1024,'MB':1048576,'GB':1073741824,'TB':1099511627776},
 '时间':{'秒':1,'分钟':60,'小时':3600,'天':86400,'周':604800},
 '压强':{'帕':1,'百帕':100,'千帕':1000,'兆帕':1e6,'巴':1e5,'标准大气压':101325,'psi':6894.757,'毫米汞柱':133.322387},
-'功率':{'瓦':1,'千瓦':1000,'兆瓦':1e6,'米制马力':735.5,'英制马力':745.7,'大卡/小时':1.16279},
+'功率':{'瓦':1,'千瓦':1000,'兆瓦':1e6,'米制马力':735.5,'英制马力':745.7,'大卡/小时':1.1622222},
 '能量':{'焦':1,'千焦':1000,'卡':4.184,'大卡':4184,'瓦时':3600,'千瓦时(度)':3.6e6,'英热单位':1055.055853},
 '数据速率':{'bps':1,'Kbps':1000,'Mbps':1e6,'Gbps':1e9,'MB/s':8e6,'GB/s':8e9},
 '温度':{}
@@ -10115,10 +10115,10 @@ function pySyll(ch){ const M=cnMap(); return M.p.get(ch)||''; }
 function t_zhconv(root){
 root.innerHTML='<div class="box"><p class="hint m0">正在加载中文数据…</p></div>';
 loadCN(function(){
-const P2T=[['头发','頭髮'],['理发','理髮'],['发型','髮型'],['白发','白髮'],['长发','長髮'],['短发','短髮'],['发廊','髮廊'],['美发','美髮'],['发夹','髮夾'],['令人发指','令人髮指'],['千钧一发','千鈞一髮'],['皇后','皇后'],['太后','太后'],['公里','公里'],['里程','里程'],['里弄','里弄'],['干杯','乾杯'],['干燥','乾燥'],['干旱','乾旱'],['干净','乾淨'],['饼干','餅乾'],['晒干','曬乾'],['干粮','乾糧'],['台风','颱風'],['台灯','檯燈'],['制造','製造'],['制作','製作'],['制品','製品'],['制衣','製衣'],['制药','製藥'],['特制','特製'],['定制','定製'],['仿制','仿製']].sort(function(a,b){return b[0].length-a[0].length;});
+const P2T=[['头发','頭髮'],['理发','理髮'],['发型','髮型'],['白发','白髮'],['长发','長髮'],['短发','短髮'],['发廊','髮廊'],['美发','美髮'],['发夹','髮夾'],['令人发指','令人髮指'],['千钧一发','千鈞一髮'],['皇后','皇后'],['太后','太后'],['公里','公里'],['里程','里程'],['里弄','里弄'],['干杯','乾杯'],['干燥','乾燥'],['干旱','乾旱'],['干净','乾淨'],['饼干','餅乾'],['晒干','曬乾'],['干粮','乾糧'],['台风','颱風'],['台灯','檯燈'],['制造','製造'],['制作','製作'],['制品','製品'],['制衣','製衣'],['制药','製藥'],['特制','特製'],['定制','定製'],['仿制','仿製'],['复杂','複雜'],['复数','複數'],['复合','複合'],['复印','複印'],['复印件','複印件'],['重复','重複'],['重复性','重複性'],['一只','一隻'],['两只','兩隻'],['三只','三隻'],['几只','幾隻'],['两只手','兩隻手'],['面条','麵條'],['面粉','麵粉'],['面包','麵包'],['方便面','方便麵'],['拉面','拉麵'],['放松','放鬆'],['轻松','輕鬆'],['宽松','寬鬆'],['周末','週末'],['周年','週年'],['一周','一週'],['两周','兩週'],['日历','日曆'],['台历','檯曆'],['家伙','傢伙'],['家具','傢具'],['别扭','彆扭'],['胡子','鬍子']].sort(function(a,b){return b[0].length-a[0].length;});
 convTool(root,{def:'软件开发和数据结构的标准化，让程序运行更稳定。',outLabel:'转换结果',modes:[
 {label:'简体 → 繁体',fn:s=>{const M=cnMap(); let t=s; P2T.forEach(function(pr){ t=t.split(pr[0]).join(pr[1]); }); t=t.replace(/[\u3400-\u9fff]/g,c=>M.s.get(c)||c); [['皇後','皇后'],['公裏','公里'],['裏程','里程'],['裏弄','里弄'],['裏面','裡面'],['頭發','頭髮'],['理發','理髮'],['發廊','髮廊'],['美發','美髮'],['發夾','髮夾'],['白發','白髮'],['長發','長髮'],['短發','短髮'],['發型','髮型']].forEach(function(pr){ t=t.split(pr[0]).join(pr[1]); }); return t;}},
-{label:'繁体 → 简体',fn:s=>{const M=cnMap();return s.replace(/[\u3400-\u9fff]/g,c=>M.t.get(c)||c);}}
+{label:'繁体 → 简体',fn:s=>{const M=cnMap();const T2S={'複':'复','隻':'只','麵':'面','齣':'出','嚐':'尝','鬍':'胡','鬆':'松','薑':'姜','迴':'回','週':'周','曆':'历','嚮':'向','髮':'发','傢':'家','彆':'别','癥':'症'};let t=s;[['軟體','软件'],['軟件','软件'],['硬體','硬件'],['網路','网络'],['資訊','信息'],['計程車','出租车']].forEach(function(pr){t=t.split(pr[0]).join(pr[1]);});t=t.replace(/[\u3400-\u9fff]/g,c=>M.t.get(c)||T2S[c]||c);return t;}}
 ],note:'按单字一对一转换，并对「发/髮、后、里、干、台、制」等常用词做词组校正；人名地名等专名仍建议人工校对。'});
 });
 }
@@ -16518,8 +16518,10 @@ return [['身体感知差',jetlag+' 小时'],['倒时差天数','约 '+Math.ceil
 }
 function t_currency(root){
 calcTool(root,{fields:[['a','金额',1000,1],['r','汇率（1 外币=?本币）',7.2,0.01],['d','方向',['f','外币→本币','b','本币→外币']]],run:v=>{
-const x=v.d==='f'?(+v.a)*(+v.r):(+v.a)/(+v.r||1);
-return [['换算结果',x.toFixed(2)],['汇率',(+v.r)],['提示','实际以银行成交价为准']];
+const r=+v.r;
+if(!(r>0)) return [['换算结果','—'],['提示','汇率需大于 0，请填写 1 外币兑换多少本币']];
+const x=v.d==='f'?(+v.a)*r:(+v.a)/r;
+return [['换算结果',x.toFixed(2)],['汇率',r],['提示','实际以银行成交价为准']];
 },note:'汇率手动填写，避免用过期数据。'});
 }
 function t_mileage(root){
