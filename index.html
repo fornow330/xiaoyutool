@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.54">
+<meta name="xyver" content="6.55">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.54</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.55</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -4923,6 +4923,8 @@ function calc(){
 const s=parseFloat($('#sal',root).value)||0;
 const ins=parseFloat($('#ins',root).value)||0;
 const sp=parseFloat($('#sp',root).value)||0;
+if(s<0||ins<0||sp<0){ $('#tres',root).innerHTML='<div class="kv"><span>提示</span><b>工资、五险一金与专项附加扣除都不能为负数</b></div>'; return; }
+if(ins>s){ $('#tres',root).innerHTML='<div class="kv"><span>提示</span><b>五险一金（'+ins+' 元）高于税前工资（'+s+' 元），请核对</b></div>'; return; }
 const yearly=s*12;
 let taxable=Math.max(0, (s-ins-sp)*12-60000);
 let tax=0;
