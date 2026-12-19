@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.50">
+<meta name="xyver" content="6.51">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.50</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.51</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -15574,7 +15574,8 @@ return [['体积',mb.toFixed(2)+' MB'],['每分钟',((+v.b)*60/8/1024).toFixed(2
 function t_record_time(root){
 calcTool(root,{fields:[['s','剩余空间（MB）',512,64],['b','码率（kbps）',128,8]],run:v=>{
 const sec=(+v.s)*8*1024/(+v.b);
-return [['可录时长',(sec/60).toFixed(1)+' 分钟'],['约合',(sec/3600).toFixed(2)+' 小时'],['按 44.1kHz WAV','约 '+(sec/5).toFixed(0)+' 分钟']];
+const wavSec=(+v.s)*1024*1024/(44100*2*2);
+return [['可录时长',(sec/60).toFixed(1)+' 分钟'],['约合',(sec/3600).toFixed(2)+' 小时'],['按 44.1kHz 立体声 WAV','约 '+(wavSec/60).toFixed(0)+' 分钟']];
 }});
 }
 function t_db_sum(root){
@@ -15663,11 +15664,14 @@ return [['曝光量',k.toFixed(2)+'×'],['快门时间',(k>=1?'×'+k.toFixed(2)+
 }});
 }
 function t_dof(root){
-calcTool(root,{fields:[['f','光圈',2.8,0.1],['d','对焦距离（米）',3,0.1],['c','传感器系数',1.5,0.1]],run:v=>{
-const coc=0.03/(+v.c);
-const near=(+v.d)*(+v.d)/1;
-const hyper=(35*35)/(+v.f*coc)/1000;
-return [['超焦距',hyper.toFixed(1)+' 米'],['景深范围','约 ±'+(hyper/(+v.d)*0.1).toFixed(2)+' 米'],['提示','光圈越小景深越深']];
+calcTool(root,{fields:[['l','焦距（mm）',50,1],['f','光圈',2.8,0.1],['d','对焦距离（米）',3,0.1],['c','传感器系数',1.5,0.1]],run:v=>{
+const f=+v.l, N=+v.f, d=+v.d*1000, c=0.03/(+v.c);
+if(!(f>0)||!(N>0)||!(d>0)) return [['提示','焦距、光圈、对焦距离需大于 0']];
+const H=f*f/(N*c)+f;                       // 超焦距 mm
+const near=H*d/(H+d-f), far=(d*2-f)<H?H*d/(H-d+f):Infinity;
+const halfNear=(d-near)/1000, halfFar=isFinite(far)?(far-d)/1000:(d-near)/1000;
+return [['超焦距',(H/1000).toFixed(1)+' 米'],['景深近点',(near/1000).toFixed(2)+' 米'],
+['景深远点',isFinite(far)?(far/1000).toFixed(2)+' 米':'超过超焦距，远景到无穷'],['景深范围','约 −'+halfNear.toFixed(2)+' / +'+halfFar.toFixed(2)+' 米'],['提示','光圈越小、焦距越短，景深越深']];
 }});
 }
 function t_safe_shutter(root){
