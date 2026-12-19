@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.55">
+<meta name="xyver" content="6.56">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.55</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.56</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -11490,7 +11490,8 @@ const t=new Date(now.getTime()+(90*i+15)*60000);
 list.push([fmt(t),i+' 个周期后']);
 }
 }
-$('#slPlan',root).textContent=list[Math.floor(list.length/2)]?list[Math.floor(list.length/2)][0]:'—';
+const rec = mode==='wake' ? 1 : 2;  // 默认推荐 5 个周期（7.5 小时）
+$('#slPlan',root).textContent=list[rec]?list[rec][0]:'—';
 $('#slList',root).innerHTML=list.map(r=>`<div class="kv"><span>${r[0]}</span><b style="font-weight:500">${r[1]}</b></div>`).join('');
 }
 root.addEventListener('input',run);
@@ -13561,8 +13562,8 @@ convTool(root,{def:'IMG_001.jpg\nIMG_002.jpg\nIMG_003.jpg',outLabel:'新文件�
 }
 function t_creditinstallment(root){
 calcTool(root,{fields:[['p','分期金额（元）',5000],['r','月利率（%）',0.6,0.1],['n','期数',12]],run:v=>{
-const p=+v.p, r=v.r/100, n=Math.max(1,Math.round(v.n));
-if(!(p>0)||p>1e9||!(r>=0)||r>0.1||n>60) return [['提示','请检查输入：金额 0–10 亿，月利率 0–10%，期数 1–60']];
+const p=+v.p, r=v.r/100, n=Math.round(v.n);
+if(!(p>0)||p>1e9||!(r>=0)||r>0.1||!(n>=1)||n>60) return [['提示','请检查输入：金额 0–10 亿，月利率 0–10%，期数 1–60']];
 const m=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;
 return [['每月还款',m.toFixed(2)+' 元'],['总还款',(m*n).toFixed(2)+' 元'],['总手续费/利息',(m*n-p).toFixed(2)+' 元']];
 },note:'信用卡/花呗分期的等额本息估算。'});
@@ -13734,8 +13735,15 @@ return [['单位毛利',cm.toFixed(2)+' 元'],['毛利率',(cm/(p||1)*100).toFix
 function t_grossmargin(root){
 calcTool(root,{fields:[['s','售价（元）',100],['c','成本（元）',60]],run:v=>{
 const s=+v.s,c=+v.c;
+if(!(s>0)) return [['提示','售价需大于 0 元']];
+if(!(c>=0)) return [['提示','成本不能为负数']];
 const g=s-c;
-return [['毛利',g.toFixed(2)+' 元'],['毛利率',(g/(s||1)*100).toFixed(1)+' %'],['加价率',(g/(c||1)*100).toFixed(1)+' %'],['建议售价（毛利 40%）',(c/0.6).toFixed(2)+' 元']];
+const rows=[['毛利',g.toFixed(2)+' 元'],['毛利率',(g/s*100).toFixed(1)+' %']];
+if(c>0){ rows.push(['加价率',(g/c*100).toFixed(1)+' %']); }
+else rows.push(['加价率','成本为 0，加价率无意义']);
+if(g<0) rows.push(['提示','成本高于售价，当前为亏本，毛利率与加价率都是负数']);
+rows.push(['建议售价（毛利 40%）',(c/0.6).toFixed(2)+' 元']);
+return rows;
 }});
 }
 function t_inflation(root){
