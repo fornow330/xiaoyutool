@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.59">
+<meta name="xyver" content="6.60">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.59</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.60</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -7504,7 +7504,7 @@ ${k==='='?'background:var(--accent);':''}">${k}</button>`).join('')}
 <button class="btn ghost" data-fn="deg">角度制</button>
 </div>
 </div>`;
-let expr='0', deg=false;
+let expr='0', deg=true;
 const disp=$('#cdisp',root), hist=$('#chist',root);
 function show(v){ disp.textContent=v; }
 function push(k){
@@ -7512,14 +7512,30 @@ if(k==='C'){ expr='0'; hist.textContent=''; }
 else if(k==='⌫'){ expr=expr.length>1?expr.slice(0,-1):'0'; }
 else if(k==='='){ evaluate(); return; }
 else if(k==='π'){ expr=(expr==='0'?'':expr)+'π'; }
-else if(k==='√'){ expr+='sqrt('; }
+else if(k==='√'){ applyFn('sqrt'); return; }
+else if(k==='('){ expr = expr==='0' ? '(' : expr+'('; }
 else if(k==='÷'){ expr+='÷'; }
 else if(k==='×'){ expr+='×'; }
 else if(k==='-'){ expr+='-'; }
 else if(k==='+'){ expr+='+'; }
 else if(k==='%'){ expr+='/100'; }
 else if(k==='^'){ expr+='^'; }
-else { expr = expr==='0' && /[0-9.]/.test(k) ? k : expr+k; }
+else { if(/\)$/.test(expr) && /[0-9.]/.test(k)) expr+='×'; expr = expr==='0' && /[0-9.]/.test(k) ? k : expr+k; }
+show(expr);
+}
+function applyFn(fn){
+const name=fn==='log'?'log10':(fn==='ln'?'log':fn);  // log = 常用对数，ln = 自然对数
+fn=name;
+if(expr==='0'||expr===''){ expr=fn+'('; show(expr); return; }
+if(/\)$/.test(expr)){
+let depth=0,i=expr.length-1;
+for(;i>=0;i--){ if(expr[i]===')') depth++; else if(expr[i]==='('){ depth--; if(depth===0) break; } }
+if(i>0){ expr=expr.slice(0,i)+fn+'('+expr.slice(i)+')'; } else { expr=fn+'('+expr+')'; }
+}else{
+const m=expr.match(/(\d+\.?\d*|π)$/);
+if(m){ const t=m[0]; expr=expr.slice(0,expr.length-t.length)+fn+'('+t+')'; }
+else expr+=fn+'(';
+}
 show(expr);
 }
 function evaluate(){
@@ -7529,7 +7545,7 @@ const raw=expr;
 const okChars=/^[0-9+\-*/().^%π√e ]+(sin|cos|tan|log|ln|abs|sqrt|deg)?[0-9+\-*/().^%π√e ]*$/;
 let src=expr.replace(/π/g,'Math.PI').replace(/√/g,'Math.sqrt').replace(/÷/g,'/').replace(/×/g,'*').replace(/\^/g,'**');
 if(deg) src=src.replace(/\b(sin|cos|tan)\(([^()]*)\)/g,(m,f,a)=>f+'('+a+'*Math.PI/180)');
-const allow=src.replace(/Math\.PI|Math\.sqrt|\b(sqrt|sin|cos|tan|log|ln|abs)\b/g,'');
+const allow=src.replace(/Math\.PI|Math\.sqrt|log10|log|sqrt|sin|cos|tan|ln|abs/g,'');
 try{
 if(!/^[0-9+\-*/().%^eE ]*$/.test(allow)) throw 0;
 const f=new Function('Math','with(Math){return ('+src+')}');
@@ -7545,11 +7561,8 @@ const b=e.target.closest('[data-k]'); if(b){ push(b.dataset.k); return; }
 const f=e.target.closest('[data-fn]');
 if(f){
 const fn=f.dataset.fn;
-if(fn==='deg'){ deg=!deg; f.textContent=deg?'弧度制':'角度制'; f.classList.toggle('on'); return; }
-if(expr==='0') expr='';
-const join=()=> (/[0-9π)]$/.test(expr) ? '+' : '');
-if(fn==='sqrt'){ expr+= join()+'sqrt('; show(expr); return; }
-expr+= join()+fn+'('; show(expr);
+if(fn==='deg'){ deg=!deg; f.textContent=deg?'角度制':'弧度制'; f.classList.toggle('on',deg); return; }
+applyFn(fn);
 }
 });
 show('0');
