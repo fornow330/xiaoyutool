@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.52">
+<meta name="xyver" content="6.53">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.52</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.53</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -13664,7 +13664,8 @@ return [['水体容积',vol.toFixed(1)+' 升'],['约合重量',(vol*1).toFixed(1
 function t_mortar(root){
 calcTool(root,{fields:[['a','抹灰面积（㎡）',20],['t','厚度（cm）',2,0.1],['r','配比',['1:2','水泥:砂 1:2','1:3','水泥:砂 1:3','1:4','水泥:砂 1:4']]],run:v=>{
 const a=+v.a, t=+v.t;
-if(!(a>0)||!(t>0)) return [['提示','面积与厚度需大于 0']];
+if(!(a>0)||!(a<=1e6)) return [['提示','抹灰面积需在 0–100 万㎡ 之间']];
+if(!(t>=0.3&&t<=10)) return [['提示','厚度填 0.3–10 cm（常规抹灰 0.5–3 cm）']];
 const vol=a*t/100;
 const cpk={'1:2':550,'1:3':404,'1:4':320}[v.r]||404;
 const cement=vol*cpk, bags=Math.ceil(cement/50);
@@ -13673,10 +13674,13 @@ return [['砂浆体积',vol.toFixed(3)+' m³'],['水泥用量',Math.round(cement
 }
 function t_brickcount(root){
 calcTool(root,{fields:[['a','砌墙面积（㎡）',20],['t','墙厚（cm）',24,1],['k','砖规格',['std','标准砖 240×115×53','a','多孔砖 240×115×90','b','加气块 600×200×100']]],run:v=>{
-const a=+v.a;
-const perSq=v.k==='std'?(v.t<=12?64:v.t<=24?128:v.t<=37?192:256):v.k==='a'?80:8;
+const a=+v.a, t=+v.t;
+if(!(a>0)||!(t>=6&&t<=49)) return [['提示','面积需大于 0，墙厚填 6–49 cm（12/24/37 墙）']];
+const perSq=v.k==='std'?(t<=12?64:t<=24?128:t<=37?192:256):v.k==='a'?80:8;
+const brickVol=v.k==='std'?0.24*0.115*0.053:v.k==='a'?0.24*0.115*0.09:0.6*0.2*0.1;
 const n=Math.ceil(a*perSq*1.05);
-return [['每平方用砖',perSq+' 块'],['含 5% 损耗',n+' 块'],['砂浆约',(a*0.02*(v.t/12)).toFixed(2)+' m³']];
+const mort=Math.max(0, a*(t/100) - a*perSq*brickVol);
+return [['每平方用砖',perSq+' 块'],['含 5% 损耗',n+' 块'],['砂浆约',mort.toFixed(3)+' m³'],['砂浆每平方',(mort/a).toFixed(3)+' m³/㎡']];
 },note:'标准砖按 12/24/37 墙估算，异形墙另计。'});
 }
 function t_cableamp(root){
