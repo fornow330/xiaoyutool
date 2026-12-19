@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.58">
+<meta name="xyver" content="6.59">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.58</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.59</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -15139,7 +15139,8 @@ return [['建议进深','60 cm（含门）'],['挂衣杆总长',((+v.p)*per).toF
 }
 function t_storage_box(root){
 calcTool(root,{fields:[['w','柜宽（cm）',100,5],['d','柜深（cm）',50,5],['s','单个箱宽（cm）',40,5]],run:v=>{
-return [['每排可放',Math.floor((+v.w)/(+v.s))+' 个'],['建议层数','3–4 层'],['单箱容量','约 '+((+v.w)*(+v.d)*30/1000).toFixed(0)+' L（30cm 高）']];
+if(!(+v.s>0)) return [['提示','单个箱宽需大于 0']];
+return [['每排可放',Math.max(1,Math.floor((+v.w)/(+v.s)))+' 个'],['建议层数','3–4 层'],['单箱容量','约 '+((+v.s)*(+v.d)*30/1000).toFixed(1)+' L（'+v.s+'×'+v.d+'×30cm）']];
 }});
 }
 function t_dehumidify(root){
@@ -15150,7 +15151,8 @@ return [['空间体积',vol.toFixed(1)+' m³'],['建议除湿量',(vol*0.45).toF
 }
 function t_humidify(root){
 calcTool(root,{fields:[['a','房间面积（㎡）',20,1],['t','目标湿度（%）',50,5]],run:v=>{
-return [['建议加湿量',Math.round((+v.a)*8)+' ml/h'],['水箱容量',Math.round((+v.a)*8*8/1000)+' L（8 小时）'],['类型','无雾型更安全']];
+const ml=Math.round((+v.a)*8);
+return [['建议加湿量',ml+' ml/h'],['水箱容量',(ml*8/1000).toFixed(1)+' L（8 小时）'],['类型','无雾型更安全']];
 }});
 }
 function t_purifier_area(root){
