@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.70">
+<meta name="xyver" content="6.71">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.70</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.71</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3089,7 +3089,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=670';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=671';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10145,7 +10145,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=670'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=671'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -11480,13 +11480,14 @@ function run(){
 if(!inp.value) return;
 const lmp=new Date(inp.value+'T00:00:00');
 const due=new Date(lmp.getTime()+280*86400000);
-const days=Math.floor((Date.now()-lmp.getTime())/86400000);
+const today=new Date(); today.setHours(0,0,0,0);
+const days=Math.round((today-lmp)/86400000);
 if(!isFinite(days)||days<-14||days>300){ $('#pgDue',root).textContent='—'; $('#pgWeek',root).textContent='日期超出可计算范围'; $('#pgLeft',root).textContent='—'; $('#pgStage',root).textContent='请填最近 300 天内的末次月经日期'; return; }
-const left=Math.max(0,Math.ceil((due.getTime()-Date.now())/86400000));
+const left=Math.round((due-today)/86400000);
 const w=Math.floor(days/7), dd=days%7;
 $('#pgDue',root).textContent=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
 $('#pgWeek',root).textContent=days<0?'尚未开始':(w+' 周 '+dd+' 天');
-$('#pgLeft',root).textContent=days<0?'—':left+' 天';
+$('#pgLeft',root).textContent=days<0?'—':(left>0?left+' 天':'已超预产期 '+(-left)+' 天，请尽快就医');
 $('#pgStage',root).textContent=days<98?'孕早期':days<196?'孕中期':'孕晚期';
 }
 inp.addEventListener('change',run); run();
@@ -15086,7 +15087,7 @@ listTool(root,{ph:'测温部位',note:'不同部位参考范围不同。',rows:[
 }
 function t_bp_ref(root){
 listTool(root,{ph:'血压 / 分级',note:'家庭自测参考，诊断需就医。',rows:[
-['理想','<120/80 mmHg'],['正常','120–129/80–84'],['正常高值','130–139/85–89'],['1 级高血压','140–159/90–99'],['2 级高血压','160–179/100–109'],['3 级高血压','≥180/110'],['低血压','<90/60，伴头晕需就医']
+['理想','<120/80 mmHg'],['正常高值','120–139 或 80–89 mmHg'],['1 级高血压','140–159 或 90–99 mmHg'],['2 级高血压','160–179 或 100–109 mmHg'],['3 级高血压','≥180/110'],['低血压','<90/60，伴头晕需就医']
 ]});
 }
 function t_sleep_need(root){
