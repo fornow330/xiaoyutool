@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.73">
+<meta name="xyver" content="6.74">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.73</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.74</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1559,15 +1559,29 @@ return (n/1048576).toFixed(2)+' MB';
 }
 function pickFile(accept, multiple=false){
 return new Promise(res=>{
+try{ [].forEach.call(document.querySelectorAll('input[data-xypick]'),function(o){ o.remove(); }); }catch(e){}
 const inp=document.createElement('input'); inp.type='file'; inp.accept=accept; inp.multiple=multiple;
-inp.onchange=()=>res(multiple?Array.from(inp.files):inp.files[0]);
+inp.setAttribute('data-xypick','1'); inp.setAttribute('aria-hidden','true'); inp.tabIndex=-1;
+inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+let done=false;
+const finish=function(v){ if(done) return; done=true; try{ inp.remove(); }catch(e){} res(v); };
+inp.onchange=function(){ finish(multiple?Array.from(inp.files||[]):((inp.files&&inp.files[0])||null)); };
+inp.addEventListener('cancel',function(){ finish(null); });
+try{ document.body.appendChild(inp); }catch(e){}
 inp.click();
 });
 }
+const __blobURLs=new Set();
+function __blobRelease(){ __blobURLs.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); __blobURLs.clear(); }
+function __blobURL(file){ const u=URL.createObjectURL(file); try{ __blobURLs.add(u); }catch(e){} return u; }
+window.addEventListener('pagehide',function(){ try{ __blobRelease(); }catch(e){} });
 function loadImg(file){
 return new Promise((res,rej)=>{
-const img=new Image(); img.onload=()=>res(img); img.onerror=()=>rej(new Error('文件不是有效图片，请换 JPG/PNG/WebP'));
-img.src=URL.createObjectURL(file);
+const img=new Image(); let url='';
+img.onload=function(){ res(img); };
+img.onerror=function(){ if(url){ try{ __blobURLs.delete(url); URL.revokeObjectURL(url); }catch(e){} } rej(new Error('文件不是有效图片，请换 JPG/PNG/WebP')); };
+try{ url=__blobURL(file); }catch(e){ rej(new Error('文件读取失败，请重选一张图片')); return; }
+img.src=url;
 });
 }
 function loadImgUrl(url){
@@ -1936,14 +1950,19 @@ function toolFilter(body){
 const groups=[].slice.call(body.querySelectorAll('.box')).filter(function(b){ return b.querySelectorAll('.kv,.item,.row').length>8; });
 if(!groups.length || body.querySelector('#toolFind')) return;
 const bar=document.createElement('div'); bar.className='box';
-bar.innerHTML='<input id="toolFind" type="search" placeholder="在本工具内筛选…" style="width:100%;padding:9px 12px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)">';
+bar.innerHTML='<input id="toolFind" type="search" placeholder="在本工具内筛选…" style="width:100%;padding:9px 12px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)"><p class="hint" id="toolFindEmpty" style="display:none;margin:8px 0 0">没有匹配的条目，换个关键词试试</p>';
 body.insertBefore(bar, body.firstChild);
-const inp=bar.querySelector('#toolFind');
+const inp=bar.querySelector('#toolFind'), ep=bar.querySelector('#toolFindEmpty');
 inp.addEventListener('input',function(){
-const k=inp.value.trim();
+const k=inp.value.trim().toLowerCase();
+let shown=0;
 groups.forEach(function(g){
-[].forEach.call(g.querySelectorAll('.kv,.item,.row'), function(el){ el.style.display = (!k || el.textContent.indexOf(k)>=0) ? '' : 'none'; });
+[].forEach.call(g.querySelectorAll('.kv,.item,.row'), function(el){
+const hit=!k || el.textContent.toLowerCase().indexOf(k)>=0;
+el.style.display = hit?'':'none'; if(hit) shown++;
 });
+});
+if(ep) ep.style.display=(k && !shown)?'':'none';
 });
 }
 let __tvScope=false; const __toolTimers=new Set();
@@ -1956,6 +1975,7 @@ if(!t){ try{ toast(L('这个工具不存在或已下线，回首页看看别的'
 try{ window.__listScroll=window.scrollY; currentToolId=id; prevCur=-1; }catch(e){}
 let body = $('#sheetBody');
 if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
+try{ __blobRelease(); }catch(e){}
 __toolTimerFlush(); __tvScope=true;
 const fresh = body.cloneNode(false);
 body.replaceWith(fresh); body = fresh;
@@ -3089,7 +3109,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=673';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=674';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10145,7 +10165,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=673'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=674'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
