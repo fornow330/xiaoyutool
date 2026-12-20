@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.61">
+<meta name="xyver" content="6.62">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.61</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.62</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -11226,7 +11226,16 @@ root.innerHTML=`
 ${txtOut('结果','nbOut')}`;
 let fmt='num';
 const cn=['零','一','二','三','四','五','六','七','八','九','十'];
-function cnNum(n){ if(n<=10) return cn[n]; if(n<20) return '十'+cn[n-10]; if(n<100) return cn[Math.floor(n/10)]+'十'+(n%10?cn[n%10]:''); return String(n); }
+function cnNum(n){ if(n<=10) return cn[n]; if(n<20) return '十'+cn[n-10]; if(n<100) return cn[Math.floor(n/10)]+'十'+(n%10?cn[n%10]:'');
+if(n<1000){ const a=Math.floor(n/100), r=n%100, s=cn[a]+'百'; if(!r) return s;
+ if(r<10) return s+'零'+cn[r]; if(r<20) return s+'一十'+(r-10?cn[r-10]:''); return s+cnNum(r); }
+if(n<10000){ const a=Math.floor(n/1000), r=n%1000, s=cn[a]+'千'; if(!r) return s;
+ if(r<10) return s+'零'+cn[r];
+ if(r<100) return s+'零'+(r<20?'一十'+(r-10?cn[r-10]:''):cnNum(r));
+ return s+cnNum(r); }
+if(n<100000000){ const a=Math.floor(n/10000), r=n%10000, s=cnNum(a)+'万'; if(!r) return s;
+ if(r<1000) return s+'零'+cnNum(r); return s+cnNum(r); }
+return String(n); }
 segBind(root,'#nbF',v=>fmt=v);
 $('#nbGo',root).onclick=()=>{
 let i=Math.max(0,+$('#nbS',root).value||1);
