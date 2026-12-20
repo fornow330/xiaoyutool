@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.71">
+<meta name="xyver" content="6.72">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.71</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.72</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3089,7 +3089,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=671';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=672';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10145,7 +10145,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=671'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=672'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -11991,13 +11991,13 @@ $('#idOut',root).innerHTML=`
 <div class="kv"><span>出生日期</span><b style="color:${dateOk?'inherit':'#E2543B'}">${y}-${m}-${d}${dateOk?'':'（日期不合法）'}</b></div>
 <div class="kv"><span>性别</span><b>${male?'男':'女'}</b></div>
 <div class="kv"><span>省份</span><b>${prov[s.slice(0,2)]||'未知'}</b></div>
-<div class="kv"><span>年龄</span><b>${(()=>{ if(!dateOk) return '—'; const n=new Date(); let a=n.getFullYear()-(+y); if(n.getMonth()+1<+m||(n.getMonth()+1===+m&&n.getDate()<+d)) a--; return a+' 岁左右'; })()}</b></div>`;
+<div class="kv"><span>年龄</span><b>${(()=>{ if(!dateOk) return '—'; const n=new Date(); if(dt>n) return '—（出生日期晚于今天）'; let a=n.getFullYear()-(+y); if(n.getMonth()+1<+m||(n.getMonth()+1===+m&&n.getDate()<+d)) a--; return a+' 岁左右'; })()}</b></div>${ok?'':'<p class="hint m0" style="margin-top:8px">校验位不通过：这串号码不符合国标编码规则，多半是某一位输错了。</p>'}`;
 };
 }
 function t_phone(root){
-const ops=[['130–132','中国联通'],['134–139','中国移动'],['145','中国联通（上网卡）'],['147','中国移动（上网卡）'],['150–152、157–159','中国移动'],['155–156','中国联通'],['133、149、153、173、177、180–181、189–191、193、199','中国电信'],['166、175、176、185–186、196','中国联通'],['178、182–184、187–188、198','中国移动'],['162、165、167、170、171','虚拟运营商（转售）']];
-const PM=[134,135,136,137,138,139,147,150,151,152,157,158,159,178,182,183,184,187,188,198];
-const PU=[130,131,132,145,155,156,166,175,176,185,186,196];
+const ops=[['130–132','中国联通'],['134–139','中国移动'],['145','中国联通（上网卡）'],['147','中国移动（上网卡）'],['150–152、157–159','中国移动'],['155–156','中国联通'],['133、149、153、173、177、180–181、189–191、193、199','中国电信'],['166、175、176、185–186、196','中国联通'],['178、182–184、187–188、197、198','中国移动'],['192','中国联通'],['162、165、167、170、171','虚拟运营商（转售）']];
+const PM=[134,135,136,137,138,139,147,150,151,152,157,158,159,178,182,183,184,187,188,197,198];
+const PU=[130,131,132,145,155,156,166,175,176,185,186,192,196];
 const PT=[133,149,153,173,177,180,181,189,190,191,193,199];
 const PV=[162,165,167,170,171];
 root.innerHTML=`
