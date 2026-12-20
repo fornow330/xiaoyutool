@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.69">
+<meta name="xyver" content="6.70">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.69</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.70</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3089,7 +3089,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=669';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=670';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -9879,16 +9879,23 @@ jd+=diff/0.98564736;
 return new Date((jd-2440587.5)*86400000);
 }
 const NAMES=[['小寒',285],['大寒',300],['立春',315],['雨水',330],['惊蛰',345],['春分',0],['清明',15],['谷雨',30],['立夏',45],['小满',60],['芒种',75],['夏至',90],['小暑',105],['大暑',120],['立秋',135],['处暑',150],['白露',165],['秋分',180],['寒露',195],['霜降',210],['立冬',225],['小雪',240],['大雪',255],['冬至',270]];
-const YEAR=new Date().getFullYear();
+const NOW=new Date(), TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+let YEAR=NOW.getFullYear();
+function draw(){
 const list=NAMES.map(([n],i)=>{const d=term(YEAR,i);return {n,md:String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),d};});
-const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-let next=list.find(x=>x.d>=today), ny=YEAR;
-if(!next){ ny=YEAR+1; const d=term(ny,0); next={n:'小寒',md:'01-'+String(d.getDate()).padStart(2,'0'),d}; }
-const yearTag=ny!==YEAR?'（'+ny+' 年）':'';
+const base=NAMES.map(([n],i)=>{const d=term(NOW.getFullYear(),i);return {n,md:String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),d};});
+let next=base.find(x=>x.d>=TODAY);
+if(!next){ const d=term(NOW.getFullYear()+1,0); next={n:'小寒',md:'01-'+String(d.getDate()).padStart(2,'0'),d}; }
+const yearTag=next.d.getFullYear()!==NOW.getFullYear()?'（'+next.d.getFullYear()+' 年）':'';
 root.innerHTML=`
 <div class="box">
-<div class="kv"><span>今天</span><b>${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日</b></div>
+<div class="kv"><span>今天</span><b>${NOW.getFullYear()} 年 ${NOW.getMonth()+1} 月 ${NOW.getDate()} 日</b></div>
 <div class="kv"><span>下一个节气</span><b style="color:var(--accent)">${next.n} · ${next.md}${yearTag}</b></div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<button class="btn ghost" id="syPrev" style="flex:1;height:34px;font-size:13px">上一年</button>
+<button class="btn ghost" id="syNow" style="flex:1;height:34px;font-size:13px">回到今年</button>
+<button class="btn ghost" id="syNext" style="flex:1;height:34px;font-size:13px">下一年</button>
+</div>
 </div>
 <div class="box">
 <p class="lbl">${YEAR} 年 24 节气（按太阳黄经计算，北京时间）</p>
@@ -9896,6 +9903,12 @@ root.innerHTML=`
 ${list.map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 8px;background:#FAFBFD;border-radius:8px"><span>${x.n}</span><span style="color:var(--sub)">${x.md}</span></div>`).join('')}
 </div>
 </div>`;
+const pv=$('#syPrev',root), nw=$('#syNext',root), tn=$('#syNow',root);
+if(pv) pv.onclick=function(){ YEAR--; draw(); };
+if(nw) nw.onclick=function(){ YEAR++; draw(); };
+if(tn) tn.onclick=function(){ YEAR=NOW.getFullYear(); draw(); };
+}
+draw();
 }
 function t_periodic(root){
 const el=[['H','氢'],['He','氦'],['Li','锂'],['Be','铍'],['B','硼'],['C','碳'],['N','氮'],['O','氧'],['F','氟'],['Ne','氖'],
@@ -10049,7 +10062,7 @@ function render(q){
 q=(q||'').trim().toLowerCase();
 const hit=rows.filter(r=>!q || r.join(' ').toLowerCase().includes(q));
 W.innerHTML = hit.length? hit.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #F1F3F7">
-<span style="font-size:13px;color:var(--accent)">${r[0]}</span><span style="font-size:13.5px;color:var(--sub);text-align:right">${r[1]}</span></div>`).join('')
+<span style="font-size:13px;color:var(--accent)">${r[0]}</span><span style="font-size:13.5px;color:var(--sub);text-align:right">${r.slice(1).filter(x=>x!==undefined&&x!==null&&x!=='').join(' · ')}</span></div>`).join('')
 : '<p class="hint">没有匹配项</p>';
 }
 $('#lstQ',root).oninput=e=>render(e.target.value);
@@ -10132,7 +10145,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=669'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=670'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -14143,7 +14156,7 @@ listTool(root,{ph:'等级 / 风速',note:'西北太平洋热带气旋分级。',
 }
 function t_windscale(root){
 listTool(root,{ph:'风力 / 现象',note:'蒲福风级，日常看预报用。',rows:[
-['0 级','无风，烟直上'],['1 级','软风，烟能表示方向'],['2 级','轻风，树叶微动'],['3 级','微风，树叶摇动'],['4 级','和风，纸片被吹起'],['5 级','清风，小树摇摆'],['6 级','强风，电线有声'],['7 级','疾风，步行困难'],['8 级','大风，树枝折断'],['9 级','烈风，屋顶受损'],['10 级','狂风，树木拔起'],['11 级','暴风，破坏严重'],['12 级','飓风，摧毁力极大']
+['0 级','无风，烟直上','0–0.2 m/s'],['1 级','软风，烟能表示方向','0.3–1.5 m/s'],['2 级','轻风，树叶微动','1.6–3.3 m/s'],['3 级','微风，树叶摇动','3.4–5.4 m/s'],['4 级','和风，纸片被吹起','5.5–7.9 m/s'],['5 级','清风，小树摇摆','8.0–10.7 m/s'],['6 级','强风，电线有声','10.8–13.8 m/s'],['7 级','疾风，步行困难','13.9–17.1 m/s'],['8 级','大风，树枝折断','17.2–20.7 m/s'],['9 级','烈风，屋顶受损','20.8–24.4 m/s'],['10 级','狂风，树木拔起','24.5–28.4 m/s'],['11 级','暴风，破坏严重','28.5–32.6 m/s'],['12 级','飓风，摧毁力极大','32.7–36.9 m/s']
 ]});
 }
 function t_rainlevel(root){
@@ -14201,7 +14214,7 @@ listTool(root,{ph:'三伏 / 数九',note:'节气时段说明，具体日期每�
 }
 function t_holiday(root){
 listTool(root,{ph:'法定假日',note:'全国性法定节假日与放假天数（以当年公告为准）。',rows:[
-['元旦','1 月 1 日，1 天'],['春节','农历除夕至初六，通常 7 天'],['清明节','4 月初，通常 3 天'],['劳动节','5 月 1 日，通常 5 天'],['端午节','农历五月初五，通常 3 天'],['中秋节','农历八月十五，通常 3 天'],['国庆节','10 月 1 日起，通常 7 天'],['周末','每周六日休息']
+['元旦','1 月 1 日，1 天'],['春节','农历除夕至初七，通常 8 天'],['清明节','4 月初，通常 3 天'],['劳动节','5 月 1 日，通常 5 天'],['端午节','农历五月初五，通常 3 天'],['中秋节','农历八月十五，通常 3 天'],['国庆节','10 月 1 日起，通常 7 天'],['周末','每周六日休息']
 ]});
 }
 function t_screenres(root){
@@ -14251,7 +14264,7 @@ listTool(root,{ph:'单位 / 符号',note:'常用单位符号与含义。',rows:[
 }
 function t_pipesize(root){
 listTool(root,{ph:'管径 / 俗称',note:'DN 为公称直径，不等于内径；外径另按规格看。',rows:[
-['DN15','4 分管，公称直径 15 mm（外径约 21.3 mm）'],['DN20','6 分管，公称直径 20 mm（外径约 26.9 mm）'],['DN25','1 寸管，公称直径 25 mm（外径约 33.7 mm）'],['DN32','1.2 寸（1¼"），公称直径 32 mm'],['DN40','1.5 寸（1½"），公称直径 40 mm'],['DN50','2 寸管，公称直径 50 mm'],['DN65','2.5 寸（2½"），公称直径 65 mm'],['DN80','3 寸管，公称直径 80 mm'],['DN100','4 寸管，公称直径 100 mm'],['DN125','5 寸管，公称直径 125 mm'],['DN150','6 寸管，公称直径 150 mm'],['DN200','8 寸管，公称直径 200 mm']
+['DN15','4 分管，公称直径 15 mm（外径约 21.3 mm）'],['DN20','6 分管，公称直径 20 mm（外径约 26.9 mm）'],['DN25','1 寸管，公称直径 25 mm（外径约 33.7 mm）'],['DN32','1.25 寸（1¼"），公称直径 32 mm（外径约 42.3 mm）'],['DN40','1.5 寸（1½"），公称直径 40 mm（外径约 48.3 mm）'],['DN50','2 寸管，公称直径 50 mm（外径约 60.3 mm）'],['DN65','2.5 寸（2½"），公称直径 65 mm（外径约 76.1 mm）'],['DN80','3 寸管，公称直径 80 mm（外径约 88.9 mm）'],['DN100','4 寸管，公称直径 100 mm（外径约 114.3 mm）'],['DN125','5 寸管，公称直径 125 mm（外径约 139.7 mm）'],['DN150','6 寸管，公称直径 150 mm（外径约 168.3 mm）'],['DN200','8 寸管，公称直径 200 mm（外径约 219.1 mm）']
 ]});
 }
 function t_json2yaml(root){
