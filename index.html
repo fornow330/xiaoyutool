@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.60">
+<meta name="xyver" content="6.61">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.60</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.61</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -13419,7 +13419,7 @@ convTool(root,{def:'  第一行有空格  \n\t第二行制表符\n   第三行',
 function t_txtcomma(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 {label:'行尾加逗号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?l.trim()+',':'').join('\n')},
-{label:'转一行逗号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).join('，')},
+{label:'转一行逗号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).join(', ')},
 {label:'行尾加分号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?l.trim()+';':'').join('\n')}
 ]});
 }
@@ -13439,9 +13439,9 @@ convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 }
 function t_txtsqlin(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'转 SQL IN',fn:s=>'IN ('+s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(x=>`'${x}'`).join(', ')+')'},
-{label:'转列值',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((x,i)=>`(${i+1}, '${x}')`).join(',\n')},
-{label:'转 WHERE 条件',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(x=>`name = '${x}'`).join(' OR ')}
+{label:'转 SQL IN',fn:s=>'IN ('+s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(x=>`'${x.replace(/'/g,"''")}'`).join(', ')+')'},
+{label:'转列值',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((x,i)=>`(${i+1}, '${x.replace(/'/g,"''")}')`).join(',\n')},
+{label:'转 WHERE 条件',fn:s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(x=>`name = '${x.replace(/'/g,"''")}'`).join(' OR ')}
 ]});
 }
 function t_txtcenter(root){
@@ -13503,7 +13503,7 @@ convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 function t_txtcsvcol(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'CSV',modes:[
 {label:'生成单列 CSV',fn:s=>'名称\n'+s.split(/\r?\n/).filter(l=>l.trim()).map(l=>'"'+l.trim().replace(/"/g,'""')+'"').join('\n')},
-{label:'两列（序号+名称）',fn:s=>'序号,名称\n'+s.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>`${i+1},"${l.trim()}"`).join('\n')},
+{label:'两列（序号+名称）',fn:s=>'序号,名称\n'+s.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>`${i+1},"${l.trim().replace(/"/g,'""')}"`).join('\n')},
 {label:'分号分隔',fn:s=>s.split(/\r?\n/).filter(l=>l.trim()).join(';')}
 ],note:'复制结果存成 .csv 就能用表格打开。'});
 }
