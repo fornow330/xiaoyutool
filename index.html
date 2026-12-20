@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.63">
+<meta name="xyver" content="6.64">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.63</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.64</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -8122,7 +8122,8 @@ const d=new Date(v+'T00:00:00'); if(isNaN(d)) return toast('日期不对');
 const y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate();
 let xz = m===1 ? '摩羯座' : XZ[m-2][0];
 if(day > XZ[m-1][1]) xz = m===12 ? '摩羯座' : XZ[m-1][0];
-const sx=SX[((y-4)%12+12)%12];
+const yr=(m<2||(m===2&&day<4))?y-1:y; /* 生肖以立春（约 2 月 4 日）为界 */
+const sx=SX[((yr-4)%12+12)%12];
 const now=new Date();
 if(d>now){ $('#zres',root).innerHTML='<div class="kv"><span>提示</span><b>日期还没到</b></div>'; return; }
 let age=now.getFullYear()-y;
@@ -8138,7 +8139,7 @@ $('#zres',root).innerHTML=`
 <div class="kv"><span>年龄</span><b>${age} 岁</b></div>
 <div class="kv"><span>已度过</span><b>${lived.toLocaleString()} 天</b></div>
 <div class="kv"><span>距下次生日</span><b>${daysLeft} 天（${next.toLocaleDateString('zh-CN')}）</b></div>
-<p class="hint">生肖按公历年份推算，春节前后会有偏差；星座按常见的西方日期分界。</p>`;
+<p class="hint">生肖按立春（约 2 月 4 日）切换，1 月 1 日至立春前仍算上一年生肖；星座按常见的西方日期分界。</p>`;
 }
 $('#zgo',root).onclick=run; run();
 }
@@ -11748,9 +11749,10 @@ const days=Math.floor((today-d)/86400000);
 const next=new Date(today.getFullYear(), d.getMonth(), d.getDate());
 if(next<today) next.setFullYear(next.getFullYear()+1);
 const left=Math.round((next-today)/86400000);
+const line = days>=0 ? `已经 ${days} 天 · 距下一次 ${left} 天` : `还有 ${-days} 天到来 · 满 ${-days} 天后开始倒数`;
 return `<div style="padding:10px 0;border-bottom:1px solid #F1F3F7">
 <div style="display:flex;justify-content:space-between"><b>${it.n}</b><span style="color:var(--sub);font-size:13px">${it.d}</span></div>
-<div style="margin-top:4px;font-size:13px;color:var(--accent)">已经 ${days} 天 · 距下一次 ${left} 天</div></div>`;
+<div style="margin-top:4px;font-size:13px;color:var(--accent)">${line}</div></div>`;
 }).join('') : '<p class="hint">还没有纪念日</p>';
 }
 $('#anAdd',root).onclick=()=>{
