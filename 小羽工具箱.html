@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.75">
+<meta name="xyver" content="6.76">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.75</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.76</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=675';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=676';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -8018,17 +8018,36 @@ root.innerHTML=`
 </div>
 <div class="box" id="wcl"></div>
 <p class="hint">和国外客户、朋友约时间时对照着看，注意夏令时已自动处理。</p>`;
+function tzOffMin(date,tz){
+try{
+const parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'longOffset',hour:'2-digit'}).formatToParts(date);
+const tn=parts.find(x=>x.type==='timeZoneName');
+const m=/GMT([+-])(\d{2}):(\d{2})/.exec(tn?tn.value:'');
+if(!m) return 0;
+const sg=m[1]==='-'?-1:1;
+return sg*(parseInt(m[2],10)*60+parseInt(m[3],10));
+}catch(e){ return null; }
+}
+function diffLabel(mins){
+if(mins===null) return '';
+if(!mins) return '（同时区）';
+const a=Math.abs(mins), h=Math.floor(a/60), m2=a%60;
+const t=(h?h+'h':'')+(m2?m2+'m':'');
+return (mins>0?'（快 '+t+'）':'（慢 '+t+'）');
+}
 function upd(){
 const d=new Date();
 const p=n=>String(n).padStart(2,'0');
 $('#wcLocal',root).textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+const locOff=-d.getTimezoneOffset();
 $('#wcl',root).innerHTML=cities.map(([n,z])=>{
 const s=new Intl.DateTimeFormat('zh-CN',{timeZone:z,hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d);
 const fx=t=>{ const q=s.find(x=>x.type===t); return q?q.value:''; };
 const hh=fx('hour'), mm=fx('minute');
 const wd=fx('weekday');
-const diff=(+hh - d.getHours()+24)%24;
-return `<div class="kv"><span>${n} · ${wd}${diff<12&&diff>0?'（+'+diff+'h）':''}</span><b style="font-variant-numeric:tabular-nums">${hh}:${mm}</b></div>`;
+const off=tzOffMin(d,z);
+const lab=off===null?'':diffLabel(off-locOff);
+return `<div class="kv"><span>${n} · ${wd}${lab}</span><b style="font-variant-numeric:tabular-nums">${hh}:${mm}</b></div>`;
 }).join('');
 }
 upd();
@@ -10167,7 +10186,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=675'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=676'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
