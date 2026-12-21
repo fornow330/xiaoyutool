@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.88">
+<meta name="xyver" content="6.89">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.88</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.89</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=688';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=689';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10211,7 +10211,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=688'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=689'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -13806,8 +13806,14 @@ function t_brickcount(root){
 calcTool(root,{fields:[['a','砌墙面积（㎡）',20],['t','墙厚（cm）',24,1],['k','砖规格',['std','标准砖 240×115×53','a','多孔砖 240×115×90','b','加气块 600×200×100']]],run:v=>{
 const a=+v.a, t=+v.t;
 if(!(a>0)||!(t>=6&&t<=49)) return [['提示','面积需大于 0，墙厚填 6–49 cm（12/24/37 墙）']];
-const perSq=v.k==='std'?(t<=12?64:t<=24?128:t<=37?192:256):v.k==='a'?80:8;
-const brickVol=v.k==='std'?0.24*0.115*0.053:v.k==='a'?0.24*0.115*0.09:0.6*0.2*0.1;
+// 砖长 L、砖高 H、砖厚 T（米）；灰缝按 10 mm
+const D={'std':[0.24,0.053,0.115],'a':[0.24,0.09,0.115],'b':[0.6,0.2,0.1]}[v.k];
+const [L,H,T]=D;
+let perSq;
+if(v.k==='std'){ perSq = t<=12?64:t<=24?128:t<=37?192:256; }
+else { const layers=Math.max(1,Math.round((t/100)/(T+0.01)));
+  perSq = Math.round(1/((L+0.01)*(H+0.01))*layers); }
+const brickVol=L*H*T;
 const n=Math.ceil(a*perSq*1.05);
 const mort=Math.max(0, a*(t/100) - a*perSq*brickVol);
 return [['每平方用砖',perSq+' 块'],['含 5% 损耗',n+' 块'],['砂浆约',mort.toFixed(3)+' m³'],['砂浆每平方',(mort/a).toFixed(3)+' m³/㎡']];
@@ -13816,9 +13822,12 @@ return [['每平方用砖',perSq+' 块'],['含 5% 损耗',n+' 块'],['砂浆约'
 function t_cableamp(root){
 calcTool(root,{fields:[['s','铜线截面（mm²）',2.5,0.5],['m','敷设方式',['o','明敷','p','穿管','u','地下']]],run:v=>{
 const s=+v.s;
-const base={'1':14,'1.5':18,'2.5':25,'4':33,'6':43,'10':60,'16':80,'25':105}[String(s)]||6.5*s;
+if(!(s>0)||s>400) return [['提示','铜线截面请填 0.1–400 mm²']];
+const TBL={'0.5':8,'0.75':11,'1':14,'1.5':18,'2.5':25,'4':33,'6':43,'10':60,'16':80,'25':105,'35':134,'50':165,'70':210,'95':255,'120':290,'150':330,'185':375,'240':440,'300':500};
+const base=TBL[String(s)]!==undefined?TBL[String(s)]:Math.round(1.8*s);
 const f=v.m==='o'?1:v.m==='p'?0.85:0.9;
-return [['参考载流量',Math.round(base*f)+' A'],['约可带功率（220V）',Math.round(base*f*220/1000)+' kW'],['建议断路器',Math.ceil(base*f/5)*5+' A']];
+const amp=Math.round(base*f);
+return [['参考载流量',amp+' A'],['约可带功率（220V）',(amp*220/1000).toFixed(1)+' kW'],['建议断路器',Math.ceil(amp/5)*5+' A'],['提示',TBL[String(s)]?'按常见铜芯线经验值，工程需查规范表':'该截面无标准档，按 1.8×截面粗估，务必查规范表']];
 },note:'按常见铜芯线经验值，工程需查规范表。'});
 }
 function t_pipeflow(root){
