@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.82">
+<meta name="xyver" content="6.83">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.82</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.83</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=682';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=683';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10203,7 +10203,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=682'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=683'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -15554,7 +15554,7 @@ const sum=a.reduce((x,y)=>x+y,0);
 const mean=sum/a.length;
 const med=sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
 const vari=a.reduce((x,y)=>x+Math.pow(y-mean,2),0)/a.length;
-return `个数 ${a.length}\n总和 ${sum}\n平均 ${mean.toFixed(2)}\n中位数 ${med}\n最大 ${sorted[sorted.length-1]}\n最小 ${sorted[0]}\n标准差 ${Math.sqrt(vari).toFixed(2)}`;
+return `个数 ${a.length}\n总和 ${sum}\n平均 ${mean.toFixed(2)}\n中位数 ${med}\n最大 ${sorted[sorted.length-1]}\n最小 ${sorted[0]}\n标准差（总体，÷n） ${Math.sqrt(vari).toFixed(2)}`;
 }}]});
 }
 function t_gpa(root){
@@ -15604,8 +15604,10 @@ function t_sqrt_calc(root){
 calcTool(root,{fields:[['n','数字',2,0.01],['k','次方根',2,1]],run:v=>{
 const n=+v.n, k=Math.max(2,+v.k);
 if(n<0&&k%2===0) return [['无法计算','负数不能开偶次方根，先取绝对值']];
-if(k===2) return [['平方根',Math.sqrt(n).toFixed(6)],['平方',(n*n).toFixed(4)]];
-return [[k+' 次方根',(n<0&&k%2===0?'无实数解':String(Math.pow(n,1/k).slice(0,12)))],['乘方',Math.pow(n,k).toFixed(4)]];
+if(k===2) return [['平方根',(n<0?'无实数平方根':Math.sqrt(n).toFixed(6))],['平方',(n*n).toFixed(4)]];
+if(n<0&&Math.abs(k%2)<1e-9) return [[k+' 次方根','负数不能开偶次方根，先取绝对值'],['提示','换成奇次根或输入正数']];
+const root = n<0 ? -Math.pow(-n,1/Math.abs(k)) : Math.pow(n,1/Math.abs(k));
+return [[Math.abs(k)+' 次方根',root.toFixed(6)],['乘方',Math.pow(n,k).toFixed(4)]];
 }});
 }
 function t_gcd_lcm(root){
@@ -15619,7 +15621,10 @@ return [['最大公约数',String(a)],['最小公倍数',String(x*y/(a||1))]];
 function t_quadratic(root){
 calcTool(root,{fields:[['a','a',1,0.1],['b','b',-3,0.1],['c','c',2,0.1]],run:v=>{
 const a=+v.a,b=+v.b,c=+v.c;
-if(!a) return [['不是二次方程','a 不能为 0'],['线性解',String((-c/(b||1)).toFixed(3))]];
+if(!a){
+if(!b) return [['不是二次方程','a 为 0'],['结论', c===0?'等式恒成立，x 取任意值':'等式不成立，x 无解']];
+return [['不是二次方程','a 为 0'],['线性解',(-c/b).toFixed(3)]];
+}
 const d=b*b-4*a*c;
 if(d<0) return [['判别式',d.toFixed(2)],['实数解','无（两个复根）']];
 return [['判别式',d.toFixed(2)],['x1',((-b+Math.sqrt(d))/(2*a)).toFixed(4)],['x2',((-b-Math.sqrt(d))/(2*a)).toFixed(4)]];
