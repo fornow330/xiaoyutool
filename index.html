@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.81">
+<meta name="xyver" content="6.82">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.81</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.82</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=681';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=682';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -7231,7 +7231,7 @@ if(mode==='all') out=Array.from(t).reverse().join('');
 else if(mode==='line') out=t.split(/\r?\n/).map(l=>Array.from(l).reverse().join('')).join('\n');
 else out=Array.from(t.replace(/\n/g,'')).join('\n');
 $('#rout',root).textContent=out||'—';
-$('#rstat',root).textContent='原字數 '+t.length+' 字 · 倒序不改变字符总数';
+$('#rstat',root).textContent='原字数 '+Array.from(t).length+' 字 · 倒序不改变字符总数';
 }
 $('#rin',root).addEventListener('input',run);
 copyBind(root);
@@ -8912,7 +8912,8 @@ root.innerHTML=`
 </div>
 ${txtOut('结果','fhout')}`;
 $('#fh1',root).onclick=()=>{
-$('#fhout',root).textContent=$('#fin',root).value.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ');
+const P2H={'。':'.','、':',','，':',','；':';','：':':','？':'?','！':'!','（':'(','）':')','《':'<','》':'>','“':'"','”':'"','‘':"'",'’':"'",'［':'[','］':']','【':'[','】':']','～':'~','　':' ','…':'...','—':'--'};
+$('#fhout',root).textContent=$('#fin',root).value.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[。、，；：？！（）《》“”‘’［］【】～　…—]/g,c=>P2H[c]);
 };
 $('#fh2',root).onclick=()=>{
 $('#fhout',root).textContent=$('#fin',root).value.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'\u3000');
@@ -10063,7 +10064,10 @@ else cur+=c;
 row.push(cur); if(!(row.length===1&&row[0]==='')) rows.push(row);
 if(!rows.length) return null;
 const head=rows[0].map(h=>h.trim());
-return rows.slice(1).map(r=>{ const o={}; head.forEach((h,i)=>{const t=(r[i]||'').trim(); o[h]=(/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(t)&&t.length<16)?Number(t):t;}); return o; });
+const body=rows.slice(1);
+const numCol=[];
+head.forEach((h,i)=>{ let any=false, allNum=true; body.forEach(r=>{ const v=String(r[i]==null?'':r[i]).trim(); if(v==='') return; any=true; if(!(/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)&&v.length<16)) allNum=false; }); numCol[i]=any&&allNum; });
+return body.map(r=>{ const o={}; head.forEach((h,i)=>{const v=String(r[i]==null?'':r[i]).trim(); o[h]=numCol[i]?Number(v):v;}); return o; });
 }
 $('#cjGo',root).onclick=()=>{
 const d=parse();
@@ -10199,7 +10203,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=681'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=682'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -14648,7 +14652,7 @@ fn:s=>[...s.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map(m=>m[1]+' = '+m[2].trim(
 function t_mdtable(root){
 convTool(root,{def:'| 名称 | 数量 |\n| --- | --- |\n| 工具 | 255 |\n| 分类 | 7 |',outLabel:'结果',modes:[
 {label:'表格转文本',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).join('  |  ')).join('\n')},
-{label:'表格转 CSV',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).join(',')).join('\n')},
+{label:'表格转 CSV',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')&&!/^\|[\s:|-]+\|$/.test(l.trim())).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()).map(c=>/[\",\n]/.test(c)?'\"'+c.replace(/\"/g,'\"\"')+'\"':c).join(',')).join('\n')},
 {label:'压缩列宽',fn:s=>s.split(/\r?\n/).filter(l=>l.includes('|')).map(l=>'|'+l.split('|').slice(1,-1).map(x=>x.trim()).join('|')+'|').join('\n')}
 ]});
 }
