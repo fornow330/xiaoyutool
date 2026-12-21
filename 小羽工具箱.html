@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.76">
+<meta name="xyver" content="6.77">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.76</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.77</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=676';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=677';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -7988,23 +7988,22 @@ return cls.length? cls : ['abcdefghijklmnopqrstuvwxyz'];
 function chars(){ return classes().join(''); }
 $('#plen',root).addEventListener('input',e=>$('#plv',root).textContent=e.target.value);
 $('#pgen',root).onclick=()=>{
-const len=+$('#plen',root).value, set=chars();
-const arr=new Uint32Array(len*5); crypto.getRandomValues(arr);
+const len=+$('#plen',root).value, cls=classes(), pool=cls.join('');
+const need=cls.slice(0,Math.min(cls.length,len));
+const arr=new Uint32Array(len*5+8); crypto.getRandomValues(arr);
 let out='';
 for(let i=0;i<5;i++){
-let pw='';
-for(let j=0;j<len;j++) pw+=set[arr[i*len+j]%set.length];
-const cls=classes(); let need=cls.filter(c=>![...pw].some(ch=>c.indexOf(ch)>=0));
-need.forEach(function(c,k){
-const idx=(arr[i*len+((k*7)%len)])%len;
-pw=pw.slice(0,idx)+c[arr[i*len+((k*11)%len)]%c.length]+pw.slice(idx+1);
-});
-const bits=Math.round(len*Math.log2(set.length));
+const base=i*len, chars=[];
+need.forEach(function(c,k){ chars.push(c[arr[base+k]%c.length]); });
+for(let j=chars.length;j<len;j++) chars.push(pool[arr[base+j]%pool.length]);
+for(let j=len-1;j>0;j--){ const r=arr[base+j]%(j+1); const t=chars[j]; chars[j]=chars[r]; chars[r]=t; }
+const pw=chars.join('');
+const bits=Math.round(len*Math.log2(pool.length));
 out+=`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)">
 <code style="flex:1;min-width:0;word-break:break-all;font-size:13.5px">${pw.replace(/</g,'&lt;')}</code>
 <button data-pw="${pw.replace(/"/g,'&quot;')}" style="border:0;background:#EEF1F5;border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer">复制</button></div>`;
 }
-$('#pout',root).innerHTML=out+`<p class="hint">每个约 ${Math.round(len*Math.log2(set.length))} bit 熵，日常账号够用；重要账号建议 20 位以上并单独保存。</p>`;
+$('#pout',root).innerHTML=out+`<p class="hint">每个约 ${Math.round(len*Math.log2(pool.length))} bit 熵，日常账号够用；重要账号建议 20 位以上并单独保存。</p>`;
 root.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>copyText(b.dataset.pw));
 };
 $('#pgen',root).click();
@@ -10186,7 +10185,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=676'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=677'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
