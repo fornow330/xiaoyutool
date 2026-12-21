@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.86">
+<meta name="xyver" content="6.87">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.86</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.87</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=686';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=687';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -8335,14 +8335,18 @@ const d=new Date(v+'T00:00:00'); if(isNaN(d)) return toast('日期不对');
 const now=new Date(); now.setHours(0,0,0,0);
 if(d>now){ $('#bdres',root).innerHTML='<div class="kv"><span>提示</span><b style="color:#E2543B">出生日期不能晚于今天</b></div>'; return; }
 const days=Math.round((now-d)/86400000);
-const y=Math.floor(days/365.2425);
-const next=new Date(now.getFullYear(), d.getMonth(), d.getDate());
+const by=d.getFullYear(), bm=d.getMonth(), bd=d.getDate();
+const had=(now.getMonth()>bm)||(now.getMonth()===bm&&now.getDate()>=bd);
+let y=now.getFullYear()-by; if(!had) y--;
+const passedAnniv=new Date(by+y, bm, bd);
+const inYear=Math.max(0,days-Math.round((passedAnniv-d)/86400000));
+const next=new Date(now.getFullYear(), bm, bd);
 if(next<now) next.setFullYear(next.getFullYear()+1);
 const left=Math.round((next-now)/86400000);
-const nextAge=Math.round((next-d)/86400000/365.2425);
+const nextAge=next.getFullYear()-by;
 $('#bdres',root).innerHTML=`
 <div class="kv"><span>已度过</span><b style="color:var(--accent);font-size:18px">${days.toLocaleString()} 天</b></div>
-<div class="kv"><span>约合</span><b>${y} 年 ${Math.round((days - y*365.2425))} 天</b></div>
+<div class="kv"><span>约合</span><b>${y} 年 ${inYear} 天</b></div>
 <div class="kv"><span>距离下次纪念日</span><b>${left} 天</b></div>
 <div class="kv"><span>那天是</span><b>${next.toLocaleDateString('zh-CN')} · ${nextAge} 周岁</b></div>`;
 }
@@ -10203,7 +10207,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=686'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=687'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -11656,13 +11660,15 @@ calcTool(root,{fields:[
 ['rate','年利率 %',3.6,0.01],
 ['years','年限',20,1]
 ],note:'等额本金：每月本金相同、利息递减，总利息比等额本息少。',run:v=>{
-const P=v.total*10000, r=v.rate/100/12, n=v.years*12, p=P/n;
-let interest=0;
-for(let i=0;i<n;i++) interest+= (P-p*i)*r;
+if(!(+v.total>0)||+v.total>1e7) return [['提示','贷款总额需大于 0 且不超过 1 亿万元（1e7）']];
+if(!(+v.rate>=0)||+v.rate>30) return [['提示','年利率应在 0–30%']];
+if(!(+v.years>=1)||+v.years>50) return [['提示','年限应在 1–50 年']];
+const P=+v.total*10000, r=+v.rate/100/12, n=Math.round(+v.years*12), p=P/n;
+const interest=p*r*n*(n+1)/2;
 const first=p+P*r;
 return [['首月月供',Math.round(first)+' 元'],
 ['每月递减',Math.round(p*r)+' 元'],
-['末月月供',Math.round(p+P*r/n)+' 元'],
+['末月月供',Math.round(p+p*r)+' 元'],
 ['总利息',Math.round(interest)+' 元']];
 }});
 }
