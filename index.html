@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.78">
+<meta name="xyver" content="6.79">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.78</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.79</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=678';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=679';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -5257,7 +5257,7 @@ stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="0" transform=
 <button class="btn ghost" id="preset">重置</button>
 </div>
 <div class="box mt12">
-<div class="kv"><span>今日完成</span><b id="pcount">0 个番茄</b></div>
+<div class="kv"><span>累计完成</span><b id="pcount">0 个番茄</b></div>
 <p class="hint m0">结束时会有提示音与震动。请保持页面在前台，切后台后计时仍按真实时间校准。</p>
 </div>`;
 let total=25*60, left=total, timer=null, running=false, done=+localStorage.getItem('pb_done')||0, endAt=0;
@@ -5288,12 +5288,14 @@ left = Math.max(0, Math.round((endAt-Date.now())/1000));
 paint();
 if(left<=0){ stop(); sEl.textContent='已完成'; beep();
 if(!isBreak){ done++; lsw('pb_done',done); $('#pcount',root).textContent=done+' 个番茄'; }
-toast(isBreak?'休息结束，继续专注':'专注完成，休息一下');
+left=total; paint(); $('#pstart',root).textContent='开始';
+toast(isBreak?'休息结束，继续专注':'专注完成，休息一下；再点开始时重新计时');
 }
 }
 let isBreak=false;
 function start(){
 if(running){ stop(); return; }
+if(left<=0){ left=total; paint(); sEl.textContent=isBreak?'休息中':'专注中'; }
 running=true; endAt=Date.now()+left*1000;
 $('#pstart',root).textContent='暂停';
 timer=setInterval(tick, 300);
@@ -10185,7 +10187,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=678'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=679'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -14158,10 +14160,13 @@ root.innerHTML=`
 </div>
 <p class="hint">只记录数量，配合番茄钟一起用；数据只存在本机。</p>`;
 let n=0;
-try{ n=+(localStorage.getItem('xy_pomo')||0); }catch(e){}
+try{
+n=+(localStorage.getItem('pb_done')||0);
+if(!n){ const old=+(localStorage.getItem('xy_pomo')||0); if(old){ n=old; lsw('pb_done',n); } }
+}catch(e){}
 function render(){ $('#plV',root).textContent=n+' 个番茄'; $('#plMin',root).textContent=(n*25)+' 分钟'; }
-$('#plAdd',root).onclick=()=>{ n++; try{lsw('xy_pomo',n);}catch(e){} render(); toast('第 '+n+' 个'); };
-$('#plClr',root).onclick=()=>{ n=0; try{lsw('xy_pomo',0);}catch(e){} render(); };
+$('#plAdd',root).onclick=()=>{ n++; try{lsw('pb_done',n);}catch(e){} render(); toast('第 '+n+' 个'); };
+$('#plClr',root).onclick=()=>{ n=0; try{lsw('pb_done',0);}catch(e){} render(); };
 render();
 }
 function t_festival(root){
