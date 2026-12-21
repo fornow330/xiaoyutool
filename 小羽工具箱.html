@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.83">
+<meta name="xyver" content="6.84">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.83</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.84</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=683';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=684';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10203,7 +10203,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=683'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=684'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -13770,7 +13770,7 @@ const h=+v.h,w=+v.w;
 if(!(h>=100&&h<=250)||!(w>=20&&w<=300)) return [['提示','请按实际填写：身高 100–250 cm、体重 20–300 kg']];
 const bsa=Math.sqrt(h*w/3600);
 const bmi=w/Math.pow(h/100,2);
-return [['体表面积',bsa.toFixed(3)+' ㎡'],['BMI',bmi.toFixed(1)],['基础代谢估算',Math.round(v.s==='m'?(10*w+6.25*h-5*30+5):(10*w+6.25*h-5*30-161))+' kcal/天']];
+return [['体表面积',bsa.toFixed(3)+' ㎡'],['BMI',bmi.toFixed(1)],['基础代谢估算（按 30 岁）',Math.round(v.s==='m'?(10*w+6.25*h-5*30+5):(10*w+6.25*h-5*30-161))+' kcal/天']];
 },note:'体表面积常用于用药剂量换算，实际遵医嘱。'});
 }
 function t_fishtank(root){
@@ -15671,7 +15671,8 @@ checklistTool(root,{key:'study_time',ph:'今天学了什么',items:['数学 50 �
 function t_video_bitrate(root){
 calcTool(root,{fields:[['d','时长（分钟）',10,1],['s','目标体积（MB）',50,5],['k','类型',['v','视频','a','音频']]],run:v=>{
 const bits=(+v.s)*8*1024/60/(+v.d||1);
-return [['需要码率',Math.round(bits)+' kbps'],['约合',(bits/1024).toFixed(2)+' Mbps'],['按 1080p',''+(+v.s<100?'偏低，可接受':'正常')]];
+const judge=v.k==='a'?(bits<96?'偏低，语音够用即可':bits<192?'正常（语音/播客）':bits<320?'偏高':'很高，接近无损'):(bits<2500?'偏低（1080p 建议 4000 kbps 以上）':bits<6000?'正常（1080p）':bits<12000?'偏高，适合 4K':'很高，4K 高码率');
+return [['需要码率',Math.round(bits)+' kbps'],['约合',(bits/1024).toFixed(2)+' Mbps'],(v.k==='a'?['音频档位',judge]:['视频档位',judge])];
 }});
 }
 function t_file_size_est(root){
