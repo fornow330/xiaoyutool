@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.85">
+<meta name="xyver" content="6.86">
 <title>小羽工具箱 · 本地工具集合</title>
-<meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
+<meta name="description" content="小羽工具箱：990 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="小羽工具箱 · 989 个本地小工具">
-<meta property="og:description" content="工程、财务、文本、生活四大类 989 个工具，含 2520 个计算口径，离线可用。">
+<meta property="og:title" content="小羽工具箱 · 990 个本地小工具">
+<meta property="og:description" content="工程、财务、文本、生活四大类 990 个工具，含 2520 个计算口径，离线可用。">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="var(--accent)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -310,7 +310,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 </head>
 <body>
 <div id="boot" aria-hidden="true">
-  <div class="bootbox"><div class="spin"></div><p>正在加载 989 个工具…</p></div>
+  <div class="bootbox"><div class="spin"></div><p>正在加载 990 个工具…</p></div>
 </div>
 <header class="topbar">
   <div class="brand">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.85</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.86</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1454,7 +1454,7 @@ document.title=LANG==='en'?('Xiaoyu Toolbox · '+TOOLS.length+' tools'):('小羽
 const h1=document.querySelector('.brand h1'); if(h1) h1.textContent=LANG==='en'?'Xiaoyu Toolbox':'小羽工具箱';
 const ct=document.getElementById('copytool'); if(ct&&LANG==='en') ct.textContent='Copy result';
 const q0=document.getElementById('q'); if(q0) q0.placeholder=L('搜索工具，如 二维码 / 单位换算','Search tools, e.g. QR / unit');
-const bt=document.querySelector('#boot .bootbox p:last-child'); if(bt) bt.textContent=L('正在加载 989 个工具…','Loading 989 tools…');
+const bt=document.querySelector('#boot .bootbox p:last-child'); if(bt) bt.textContent=L('正在加载 990 个工具…','Loading 990 tools…');
 });
 const CATS = [
 {k:'all', n:'全部'},
@@ -1464,7 +1464,7 @@ const CATS = [
 {k:'life', n:'生活·健康·测量'},
 ];
 const CATMAP={build:'eng',meas:'eng',fire:'eng',lift:'eng',struct:'eng',road:'eng',water:'eng',elec:'eng',hvac:'eng',mech:'eng',steel:'eng',glass:'eng',install:'eng',test:'eng',hvacsel:'eng',elecsel:'eng',bridge:'eng',hydro:'eng',land:'eng',chem:'eng',cost:'fin',ecom:'fin',office:'fin',eff:'fin',ware:'fin',work:'fin',law:'fin',garden:'food',farm:'food',sport:'med',safe:'med',home:'life',kid:'life',fun:'life',kit:'life',pet:'life',trip:'life',auto:'life',write:'txt',hl:'txt',media:'txt',audio:'txt',photo:'img',design:'img',qry:'num',num:'num',dev:'num',it:'num',edu:'study',img:'txt',study:'txt',num:'fin',med:'life',food:'life'};
-const DROPMAP={ids:['st_ohm','angle_conv','ceilingframe','extinguisher_count','ac_power','tile_count','electric_bill','dehumidify','gx1150','gx1413','gx1553','mileage']};
+const DROPMAP={ids:['st_ohm','angle_conv','ceilingframe','extinguisher_count','ac_power','tile_count','electric_bill','gx1150','gx1413','gx1553','mileage']};
 const CATNAME = {eng:'工程建造',fin:'财务与造价',design:'设计排版',it:'网络机房',chem:'化工配比',farm:'农业与园林',food:'烹饪烘焙', garden:'园林绿化', sport:'运动健身', auto:'汽车养护', pet:'宠物养护', photo:'摄影摄像', audio:'音频音乐', ecom:'电商运营', law:'法律常识', ware:'仓储物流', office:'职场办公', write:'写作排版',med:'健康与医疗',edu:'教育教学',dev:'开发与技术',img:'图像处理',txt:'文本处理',num:'数字计算',eff:'效率办公',qry:'查询工具',kit:'生活工具',hl:'健康运动',life:'生活助手',study:'学习工具',media:'影像创作',work:'职场与电商',safe:'安全防护',kid:'儿童专区',fun:'趣味娱乐',home:'居家生活',trip:'出行交通'};
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
@@ -2038,7 +2038,7 @@ document.addEventListener('click', function(ev){
     const a=kv.querySelector('span'), b=kv.querySelector('b');
     if(a&&b) lines.push(a.textContent.trim()+'  '+b.textContent.trim());
   });
-  const txt=lines.length? L('来自小羽工具箱：','From Xiaoyu Toolbox: ')+'\n'+lines.join('\n') : L('小羽工具箱 · 989 个本地工具','Xiaoyu Toolbox');
+  const txt=lines.length? L('来自小羽工具箱：','From Xiaoyu Toolbox: ')+'\n'+lines.join('\n') : L('小羽工具箱 · 990 个本地工具','Xiaoyu Toolbox');
   if(navigator.share){ navigator.share({title:L('小羽工具箱','Xiaoyu Toolbox'), text:txt}).catch(function(){}); }
   else { copyText(txt); toast(L('已复制，可粘贴分享','Copied')); }
 });
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=685';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=686';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10203,7 +10203,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=685'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=686'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -10247,7 +10247,7 @@ const segOf=s=>{ const out=[]; let i=0; while(i<s.length){ let hit=null; for(con
 const toMark=s=>segOf(s).map(t=>{ if(t.w) return t.w.split(' ').map(toneMark).join(' '); const y=M.p.get(t.c); return y?toneMark(y):t.c; }).join('');
 const toNum=s=>segOf(s).map(t=>t.w?t.w:(M.p.get(t.c)||t.c)).join('');
 const noMark=s=>segOf(s).map(t=>{ if(t.w) return t.w.split(' ').map(x=>x.replace(/[1-5]/g,'').replace(/v/g,'ü')).join(' '); const y=M.p.get(t.c); return y?y.replace(/[1-5]/g,'').replace(/v/g,'ü'):t.c; }).join('');
-convTool(root,{def:'小羽工具箱 989 个工具',outLabel:'拼音',modes:[
+convTool(root,{def:'小羽工具箱 990 个工具',outLabel:'拼音',modes:[
 {label:'带声调 · 逐字',fn:s=>{const out=[];let latin='';
 const flush=()=>{ if(latin){ out.push(latin); latin=''; } };
 for(const t of segOf(s)){
@@ -14608,7 +14608,7 @@ function t_macvendor(root){
 convTool(root,{def:'00:1A:2B:3C:4D:5E',outLabel:'结果',modes:[
 {label:'解析 OUI',fn:s=>{const hex=s.replace(/[^0-9a-fA-F]/g,'').toUpperCase();if(hex.length<6)throw new Error('MAC 至少 6 位');const oui=hex.slice(0,6);const bin=parseInt(oui.slice(0,2),16);return `OUI ${oui.slice(0,2)}-${oui.slice(2,4)}-${oui.slice(4,6)}\n本地管理位 ${(bin&2)?'是':'否'}\n组播位 ${(bin&1)?'是（组播）':'否（单播）'}\n前三字节常对应厂商（需查 IEEE 库）`;}},
 {label:'格式化 MAC',fn:s=>{const hex=s.replace(/[^0-9a-fA-F]/g,'').toUpperCase().padEnd(12,'0').slice(0,12);return hex.match(/.{2}/g).join(':');}},
-{label:'转小写短横线',fn:s=>s.replace(/[^0-9a-fA-F]/g,'').toLowerCase().match(/.{2}/g).join('-')}
+{label:'转小写短横线',fn:s=>{const hex=s.replace(/[^0-9a-fA-F]/g,'').toUpperCase();if(hex.length<12)throw new Error('MAC 需要 12 位十六进制（可省略分隔符），现在是 '+hex.length+' 位');return hex.slice(0,12).match(/.{2}/g).join('-').toLowerCase();}}
 ]});
 }
 function t_uaparse(root){
@@ -14666,7 +14666,7 @@ const q=v=>{const x=v==null?'':String(v); return /[\s#"'=\\]/.test(x)||x===''?'"
 return out.map(([k,v])=>k+'='+q(v)).join('\n');}}]});
 }
 function t_codecount(root){
-convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b(){}',outLabel:'统计',modes:[{label:'统计行数',fn:s=>{const total=s.split(/\r?\n/).length;const code=s.split(/\r?\n/).filter(l=>l.trim()&&!l.trim().startsWith('//')).length;const blank=s.split(/\r?\n/).filter(l=>!l.trim()).length;return `总行 ${total}\n有效代码 ${code}\n空行 ${blank}`;}},
+convTool(root,{def:'function a(){\n  // 注释\n  return 1;\n}\n\n\nfunction b(){}',outLabel:'统计',modes:[{label:'统计行数',fn:s=>{const lines=s.split(/\r?\n/);const isC=l=>/^(\/\/|\/\*|\*)/.test(l.trim());const blank=lines.filter(l=>!l.trim()).length;const cmt=lines.filter(l=>l.trim()&&isC(l)).length;const code=lines.filter(l=>l.trim()&&!isC(l)).length;return `总行 ${lines.length}\n有效代码 ${code}\n注释行 ${cmt}\n空行 ${blank}`;}},
 {label:'估算字符',fn:s=>`${s.length} 个字符（含空白）`},
 {label:'查看最长行',fn:s=>{const a=s.split(/\r?\n/);const m=maxOf(a,l=>l.length);return '最长 '+m+' 字符：'+(a.find(l=>l.length===m)||'').slice(0,80);}}
 ],note:'快速看代码规模，不含注释统计精度。'});
@@ -15269,14 +15269,21 @@ return [['每排可放',Math.max(1,Math.floor((+v.w)/(+v.s)))+' 个'],['建议�
 }
 function t_dehumidify(root){
 calcTool(root,{fields:[['a','房间面积（㎡）',20,1],['h','层高（米）',2.8,0.1],['r','湿度目标（%）',55,5]],run:v=>{
-const vol=(+v.a)*(+v.h);
-return [['空间体积',vol.toFixed(1)+' m³'],['建议除湿量',(vol*0.45).toFixed(1)+' L/天'],['水箱容量','建议 ≥2L']];
+const a=+v.a, h=+v.h, r=+v.r;
+if(!(a>0)||!(h>0)) return [['提示','面积和层高都要填大于 0']];
+const vol=a*h;
+const adj = r<=50 ? 1.2 : r<=60 ? 1.0 : 0.8;
+const need=a*0.6*adj;
+return [['空间体积',vol.toFixed(1)+' m³'],['建议除湿量',need.toFixed(1)+' L/天（按 '+a+' ㎡、目标 '+r+'%）'],['对应机型','标称 '+Math.ceil(need/2)*2+' L/天 左右'],['水箱容量','建议 ≥'+Math.max(2,Math.ceil(need/3))+' L，或选连续排水']];
 }});
 }
 function t_humidify(root){
 calcTool(root,{fields:[['a','房间面积（㎡）',20,1],['t','目标湿度（%）',50,5]],run:v=>{
-const ml=Math.round((+v.a)*8);
-return [['建议加湿量',ml+' ml/h'],['水箱容量',(ml*8/1000).toFixed(1)+' L（8 小时）'],['类型','无雾型更安全']];
+const a=+v.a, t=+v.t;
+if(!(a>0)) return [['提示','房间面积要大于 0']];
+const k=Math.min(2,Math.max(0.4,(t-30)/20));
+const ml=Math.round(a*8*k);
+return [['建议加湿量',ml+' ml/h（按 '+a+' ㎡、目标 '+t+'%）'],['水箱容量',(ml*8/1000).toFixed(1)+' L（8 小时）'],['类型','无雾型更安全']];
 }});
 }
 function t_purifier_area(root){
@@ -17680,7 +17687,7 @@ function open(){
  +'<b style="font-size:17px">关于 · 免责 · 隐私 · 开源许可</b>'
  +'<button id="aboutClose" style="border:0;background:none;font-size:20px;color:var(--sub,#888);cursor:pointer;padding:4px 8px" aria-label="关闭">×</button></div>'
  +'<div style="'+H+'">关于</div>'
- +'<p style="margin:0">《小羽工具箱》是作者 fornow 个人维护的开源项目（MIT 许可），共 989 个本地工具、4 个分类。本站与该品牌以外的任何 App、公司均无隶属、代理或合作关系，也未使用其商标与素材。</p>'
+ +'<p style="margin:0">《小羽工具箱》是作者 fornow 个人维护的开源项目（MIT 许可），共 990 个本地工具、4 个分类。本站与该品牌以外的任何 App、公司均无隶属、代理或合作关系，也未使用其商标与素材。</p>'
  +'<div style="'+H+'">免责声明</div>'
  +'<p style="margin:0">① 所有计算结果仅供参考，不构成工程鉴定、设计依据、医疗诊断、用药指导、法律意见、税务或投资建议。<br>'
  +'② 工程类口径按现行规范的常用公式与经验值实现，实际工程须由有资质的专业人员复核，并以正式规范文本、施工图与现场条件为准。<br>'

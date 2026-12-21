@@ -1,7 +1,7 @@
 {
   "name": "小羽工具箱",
   "short_name": "工具箱",
-  "description": "989 个离线小工具与四大计算器",
+  "description": "990 个离线小工具与四大计算器",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -19,5 +19,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "version": null
 }
