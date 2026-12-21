@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.77">
+<meta name="xyver" content="6.78">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.77</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.78</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=677';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=678';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10185,7 +10185,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=677'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=678'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -14127,14 +14127,23 @@ root.innerHTML=`
 <button class="btn ghost block" id="hgNew" style="margin-top:12px">新的一天（清空勾选）</button>
 </div>
 <p class="hint">连续打卡看格子右下角的天数，断一天就归零重来。</p>`;
-let habits=[{n:'早起',d:0},{n:'运动',d:0}];
+let habits=[];
+try{ const v=JSON.parse(localStorage.getItem('xy_habits')||'null'); habits=Array.isArray(v)?v.filter(h=>h&&typeof h.n==='string'&&isFinite(+h.d)).map(h=>({n:String(h.n).slice(0,40),d:Math.max(0,Math.floor(+h.d))})):null; }catch(e){ habits=null; }
+if(!habits||!habits.length) habits=[{n:'早起',d:0},{n:'运动',d:0}];
+function hgSave(){ try{ lsw('xy_habits', JSON.stringify(habits)); }catch(e){} }
 function render(){
 $('#hgList',root).innerHTML=habits.map((h,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F1F3F7">
-<span style="flex:1;font-size:14px">${h.n}</span>
+<span style="flex:1;min-width:0;font-size:14px">${h.n.replace(/</g,'&lt;')}</span>
 <span style="font-size:12px;color:var(--sub)">连续 ${h.d} 天</span>
-<button class="btn" data-hg="${i}" style="height:32px;padding:0 12px;font-size:12px">打卡</button></div>`).join('');
+<button class="btn" data-hg="${i}" style="height:32px;padding:0 12px;font-size:12px">打卡</button>
+<button data-hgd="${i}" aria-label="删除 ${h.n.replace(/"/g,'')}" style="border:0;background:transparent;color:#B7BEC8;font-size:16px;cursor:pointer;flex:none">×</button></div>`).join('');
+hgSave();
 }
-root.addEventListener('click',e=>{ const b=e.target.closest('[data-hg]'); if(!b) return; habits[+b.dataset.hg].d++; render(); });
+root.addEventListener('click',e=>{
+const del=e.target.closest('[data-hgd]');
+if(del){ const i=+del.dataset.hgd; habits.splice(i,1); if(!habits.length) habits=[{n:'早起',d:0},{n:'运动',d:0}]; render(); toast('已删除'); return; }
+const b=e.target.closest('[data-hg]'); if(!b) return; habits[+b.dataset.hg].d++; render();
+});
 $('#hgAdd',root).onclick=()=>{ const v=$('#hgName',root).value.trim(); if(!v) return; habits.push({n:v,d:0}); $('#hgName',root).value=''; render(); };
 $('#hgNew',root).onclick=()=>{ habits.forEach(h=>h.d=0); render(); toast('新的一天，重新开始'); };
 render();
