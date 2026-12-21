@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.87">
+<meta name="xyver" content="6.88">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.87</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.88</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=687';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=688';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -5115,14 +5115,18 @@ root.innerHTML=`
 <div class="kv"><span>下调后</span><b id="r4b">--</b></div>
 </div>`;
 function calc(){
-const a1=parseFloat($('#a1',root).value), b1=parseFloat($('#b1',root).value);
-$('#r1',root).textContent = (b1 ? a1/b1*100 : 0).toFixed(2)+'%';
-const a2=parseFloat($('#a2',root).value), b2=parseFloat($('#b2',root).value);
-if(a2){ const ch=(b2-a2)/Math.abs(a2)*100; $('#r2',root).innerHTML=(ch>=0?'上涨 ':'下跌 ')+Math.abs(ch).toFixed(2)+'%'; }
-const a3=parseFloat($('#a3',root).value), b3=parseFloat($('#b3',root).value);
-if(a3){ const pay=a3*b3/100; $('#r3',root).textContent='¥ '+(pay).toFixed(2); $('#r3b',root).textContent='¥ '+(a3-pay).toFixed(2); }
-const a4=parseFloat($('#a4',root).value), b4=parseFloat($('#b4',root).value);
-if(a4){ $('#r4',root).textContent=(a4*(1+b4/100)).toFixed(2); $('#r4b',root).textContent=(a4*(1-b4/100)).toFixed(2); }
+const num=v=>{const x=parseFloat(v); return isNaN(x)?null:x;};
+const a1=num($('#a1',root).value), b1=num($('#b1',root).value);
+$('#r1',root).textContent = (a1===null||b1===null)?'请填 A、B':(b1===0?'B 为 0，占比无意义':(a1/b1*100).toFixed(2)+'%');
+const a2=num($('#a2',root).value), b2=num($('#b2',root).value);
+$('#r2',root).textContent = (a2===null||b2===null)?'请填原值与现值':(a2===0?'原值为 0，变化率无意义':((b2-a2)/Math.abs(a2)*100>=0?'上涨 ':'下跌 ')+Math.abs((b2-a2)/Math.abs(a2)*100).toFixed(2)+'%');
+const a3=num($('#a3',root).value), b3=num($('#b3',root).value);
+if(a3===null||b3===null){ $('#r3',root).textContent='请填原价与折扣'; $('#r3b',root).textContent='—'; }
+else if(b3<0||b3>100){ $('#r3',root).textContent='折扣填 0–100（如 75 = 7.5 折）'; $('#r3b',root).textContent='—'; }
+else { const pay=a3*b3/100; $('#r3',root).textContent='¥ '+pay.toFixed(2); $('#r3b',root).textContent='¥ '+(a3-pay).toFixed(2); }
+const a4=num($('#a4',root).value), b4=num($('#b4',root).value);
+if(a4===null||b4===null){ $('#r4',root).textContent='请填数值与百分比'; $('#r4b',root).textContent='—'; }
+else { $('#r4',root).textContent=(a4*(1+b4/100)).toFixed(2); $('#r4b',root).textContent=(a4*(1-b4/100)).toFixed(2); }
 }
 ['#a1','#b1','#a2','#b2','#a3','#b3','#a4','#b4'].forEach(s=>$(s,root).addEventListener('input',calc));
 calc();
@@ -10207,7 +10211,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=687'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=688'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -11560,7 +11564,9 @@ calcTool(root,{fields:[
 ['min','用时（分钟）',30,1]
 ],note:'跑步配速 = 每公里用时；马拉松常用 5:00-6:00 配速。',run:v=>{
 if(!v.km||!v.min) return [['请输入距离和时间','—']];
-const per=v.min/v.km, m=Math.floor(per), s=Math.round((per-m)*60);
+const per=v.min/v.km;
+let m=Math.floor(per), s=Math.round((per-m)*60);
+if(s===60){ m+=1; s=0; }
 return [['配速',m+"'"+String(s).padStart(2,'0')+'" /km'],
 ['速度',(v.km/(v.min/60)).toFixed(2)+' km/h'],
 ['跑 10 km 预计',Math.round(per*10)+' 分钟'],
@@ -14816,8 +14822,11 @@ return [['每 100 米配速',pace.toFixed(2)+' 分钟'],['折合每 100 米',mm+
 }
 function t_run_predict(root){
 calcTool(root,{fields:[['d1','已跑距离（km）',5,0.1],['t1','用时（分钟）',25,0.5],['d2','目标距离（km）',10,0.1]],run:v=>{
+if(!(+v.d1>0)||!((+v.t1)>0)||!(+v.d2>0)) return [['提示','距离和用时都要大于 0']];
 const t2=(+v.t1)*Math.pow((+v.d2)/(+v.d1),1.06);
-return [['预测用时',t2.toFixed(1)+' 分钟'],['折合配速',(t2/(+v.d2)).toFixed(2)+' 分/km'],['总时长',Math.floor(t2/60)+' 小时 '+Math.round(t2%60)+' 分']];
+const tot=Math.round(t2), hh=Math.floor(tot/60), mi=tot%60;
+const dur=hh>0? hh+' 小时 '+mi+' 分' : mi+' 分钟';
+return [['预测用时',t2.toFixed(1)+' 分钟'],['折合配速',(t2/(+v.d2)).toFixed(2)+' 分/km'],['总时长',dur]];
 },note:'Riegel 公式预测，距离跨度越大误差越大。'});
 }
 function t_marathon_pace(root){
