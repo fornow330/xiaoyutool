@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.80">
+<meta name="xyver" content="6.81">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：989 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.80</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.81</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=680';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=681';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -8644,7 +8644,7 @@ if(+base<min||+base>max) throw new Error(name+'需在 '+min+'–'+max+' 之间')
 function run(){
 const v=$('#cin2',root).value.trim().replace(/\s+/g,' ');
 const parts=v.split(' ');
-if(parts.length<5){ $('#cres2',root).innerHTML='<p class="hint">需要 5 个字段</p>'; return; }
+if(parts.length!==5){ $('#cres2',root).innerHTML='<p class="hint">需要正好 5 个字段（分 时 日 月 周），现在是 '+parts.length+' 个</p>'; return; }
 try{ parts.forEach((p0,i)=>validField(p0, NAMES[i][1], NAMES[i][2]+(i===4?1:0), NAMES[i][0])); }
 catch(e){ $('#cres2',root).innerHTML='<p class="hint">'+e.message+'</p>'; return; }
 let sets;
@@ -8655,7 +8655,10 @@ let dw=sets[4].map(x=>x===7?0:x); dw=[...new Set(dw)].sort((a,b)=>a-b);
 const wd=['周日','周一','周二','周三','周四','周五','周六'];
 let dpart = mo.length===12 ? (dd.length===31?'':('每月 '+dd.join('、')+' 日')) : (mo.join('、')+' 月的 '+dd.join('、')+' 日');
 let wpart = dw.length===7 ? '' : ('每周 '+wd.filter((_,i)=>dw.includes(i)).join('、'));
-const desc=`${[dpart,wpart].filter(x=>x).join('，')||'每分钟'}，${hh.join('、')} 点 ${mm.join('、')} 分执行`;
+const anyDay=(dd.length===31&&mo.length===12&&dw.length===7);
+const lead=[dpart,wpart].filter(x=>x).join('，')||(anyDay?(hh.length===24&&mm.length===60?'每分钟':(hh.length===24?'':'每天')):'');
+const tpart=hh.length===24?(mm.length===60?'':'每小时 '+mm.join('、')+' 分'):(hh.join('、')+' 点 '+(mm.length===60?'每分钟':mm.join('、')+' 分'));
+const desc=(lead&&tpart?lead+'，'+tpart:(lead||tpart))+'执行';
 const list=[], d=new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes()+1);
 let guard=0;
 while(list.length<5 && guard<200000){
@@ -10196,7 +10199,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=680'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=681'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -12027,7 +12030,7 @@ root.innerHTML=`
 <p class="hint">只做格式校验与信息拆分，不上传任何内容。</p>`;
 const W=['1','0','X','9','8','7','6','5','4','3','2'];
 const wt=[7,9,10,5,8,4,2,1,6,3,7,9,10,5,8,4,2];
-const prov={'11':'北京','12':'天津','13':'河北','14':'山西','15':'内蒙古','21':'辽宁','22':'吉林','23':'黑龙江','31':'上海','32':'江苏','33':'浙江','34':'安徽','35':'福建','36':'江西','37':'山东','41':'河南','42':'湖北','43':'湖南','44':'广东','45':'广西','46':'海南','50':'重庆','51':'四川','52':'贵州','53':'云南','54':'西藏','61':'陕西','62':'甘肃','63':'青海','64':'宁夏','65':'新疆'};
+const prov={'11':'北京','12':'天津','13':'河北','14':'山西','15':'内蒙古','21':'辽宁','22':'吉林','23':'黑龙江','31':'上海','32':'江苏','33':'浙江','34':'安徽','35':'福建','36':'江西','37':'山东','41':'河南','42':'湖北','43':'湖南','44':'广东','45':'广西','46':'海南','50':'重庆','51':'四川','52':'贵州','53':'云南','54':'西藏','61':'陕西','62':'甘肃','63':'青海','64':'宁夏','65':'新疆','71':'台湾','81':'香港','82':'澳门','91':'国外'};
 $('#idGo',root).onclick=()=>{
 const s=$('#idIn',root).value.trim().toUpperCase();
 if(!/^\d{17}[\dX]$/.test(s)){ $('#idOut',root).innerHTML='<div class="kv"><span>校验</span><b style="color:#E2543B">格式不正确</b></div>'; return; }
