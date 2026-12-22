@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.102">
+<meta name="xyver" content="6.103">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.102</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.103</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2239,7 +2239,7 @@ out:[['行高（px）','s*r'],['三行文字高度（px）','s*r*3']],
 note:'正文 1.5–1.8，标题 1.2–1.4。'},
 {id:'ds_font',n:'海报字号估算',c:'design',ic:'text',t:'calc',
 fields:[['d','观看距离（米）',3,0.5],['t','需要看清的字数',8,1]],
-out:[['建议字高（cm）','d*1.5'],['8 字总宽（cm）','d*1.5*t'],['对应字号（pt，约）','d*1.5*28.35']],
+out:[['建议字高（cm）','d*1.5'],['整行总宽（cm）','d*1.5*t'],['对应字号（pt，约）','d*1.5*28.35']],
 note:'海报主标题经验值：每 1 米距离约 1.5 cm 字高。'},
 {id:'ds_crop',n:'裁剪比例适配',c:'design',ic:'image',t:'calc',
 fields:[['w','原宽',1200],['h','原高',800],['rw','目标比例宽',4],['rh','目标比例高',3]],
@@ -2329,7 +2329,7 @@ note:'薄透镜公式 1/f=1/u+1/v，符号约定可能不同。'},
 {id:'st_factorial',n:'阶乘与组合数',c:'study',ic:'calc',t:'calc',
 fields:[['n','n',6,1],['m','m（组合）',3,1]],
 out:[['n!','(()=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r;})()'],
-['C(n,m)','(()=>{let r=1;for(let i=1;i<=m;i++)r=r*(n-i+1)/i;return r;})()'],
+['C(n,m)','(()=>{if(m>n||m<0)return 0;let r=1;for(let i=1;i<=m;i++)r=r*(n-i+1)/i;return r;})()'],
 ['A(n,m)','(()=>{let r=1;for(let i=0;i<m;i++)r*=(n-i);return r;})()']],
 note:'n 大于 20 时阶乘会超出精确整数范围。'},
 {id:'st_stat',n:'平均数与统计量',c:'study',ic:'tally',t:'calc',
@@ -2340,9 +2340,9 @@ out:[['平均分','(a+b+c+d+e)/5'],['极差','Math.max(a,b,c,d,e)-Math.min(a,b,c
 note:'仅 5 个样本的快速估算，严谨统计请用表格工具。'},
 {id:'st_sample',n:'抽样样本量',c:'study',ic:'percent',t:'calc',
 fields:[['N','总体规模',1000,1],['conf','置信水平（%）',95,1],['e','误差范围（%）',5,1]],
-out:[['建议样本量','Math.ceil(N*(1.96*1.96*0.25)/((e/100)*(e/100)*N+1.96*1.96*0.25))'],
-['占比（%）','Math.ceil(N*(1.96*1.96*0.25)/((e/100)*(e/100)*N+1.96*1.96*0.25))/N*100']],
-note:'按 95% 置信、p=0.5 估算；调查精度要求高时加大样本。'},
+out:[['建议样本量','(()=>{const z=(conf>=99?2.576:(conf>=97?2.17:(conf>=95?1.96:(conf>=90?1.645:1.28))));const q=0.25;return Math.ceil(N*z*z*q/((e/100)*(e/100)*N+z*z*q));})()'],
+['占比（%）','(()=>{const z=(conf>=99?2.576:(conf>=97?2.17:(conf>=95?1.96:(conf>=90?1.645:1.28))));const q=0.25;return Math.ceil(N*z*z*q/((e/100)*(e/100)*N+z*z*q))/N*100;})()']],
+note:'按 p=0.5 估算，置信水平取最接近的 90%/95%/97%/99%（z=1.645/1.96/2.17/2.576），其他值按就近档位；误差范围越小样本越大。'},
 {id:'lf_laundry',n:'洗衣液与水位',c:'life',ic:'drop',t:'calc',
 fields:[['kg','衣物重量（kg）',5,0.5],['so','洗衣液单耗（ml/kg）',8,1],['hard','水质硬度（°dH）',10,5]],
 out:[['建议洗衣液（ml）','kg*so*(1+hard/100*0.2)'],['建议水位（L，约 8L/kg）','kg*8'],['预洗是否必要','(kg>8?"建议预洗":"不必")']],
@@ -2410,7 +2410,7 @@ out:[['应收（元）','km*rate'],['ETC 实付（元）','km*rate*(1-etc/100)']
 note:'各省费率不同，桥隧另计；新能源车部分地区有优惠。'},
 {id:'tp_days',n:'行程天数估算',c:'trip',ic:'calendar',t:'calc',
 fields:[['spots','每天想去的点',5,1],['hours','每点平均时长（小时）',2,0.5],['trans','交通总时长（小时）',3]],
-out:[['每天游览时长（小时）','spots*hours'],['建议天数','Math.ceil(spots*hours+trans)/8+1'],
+out:[['每天游览时长（小时）','spots*hours'],['建议天数','Math.ceil((spots*hours+trans)/8)'],
 ['每天可用时长（小时）','8']],
 note:'一天排 6–8 小时游览最舒适，留出吃饭与休息。'},
 {id:'tp_visa',n:'签证办理周期',c:'trip',ic:'compass',t:'table',
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6102';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6103';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10218,7 +10218,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6102'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6103'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
