@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.99">
+<meta name="xyver" content="6.100">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.99</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.100</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=699';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6100';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -4450,12 +4450,14 @@ const f=await pickFile('image/*'); if(!f) return;
 const img=await loadImg(f);
 const side=Math.min(img.naturalWidth,img.naturalHeight);
 const sx=(img.naturalWidth-side)/2, sy=(img.naturalHeight-side)/2;
-const cell=Math.floor(side/3);
+const base=Math.floor(side/3), rem=side-base*3;
+const seg=[0,1,2].map(k=>base+(k<rem?1:0)), xs=[0,seg[0],seg[0]+seg[1]];
 const host=$('#grid9',root); host.innerHTML=''; pieces=[];
 for(let i=0;i<9;i++){
-const c=document.createElement('canvas'); c.width=cell; c.height=cell;
+const col=i%3, row=Math.floor(i/3), wc=seg[col], hc=seg[row];
+const c=document.createElement('canvas'); c.width=wc; c.height=hc;
 const ctx=c.getContext('2d');
-ctx.drawImage(img, sx+(i%3)*cell, sy+Math.floor(i/3)*cell, cell, cell, 0,0, cell,cell);
+ctx.drawImage(img, sx+xs[col], sy+xs[row], wc, hc, 0,0, wc, hc);
 host.appendChild(c); pieces.push(c);
 c.style.cursor='pointer';
 c.onclick=()=>{ c.toBlob(b=>{ download(b,'九宫格_'+(i+1)+'.jpg'); toast('已保存第 '+(i+1)+' 张'); },'image/jpeg',.94); };
@@ -6180,21 +6182,17 @@ root.innerHTML=`
 let img=null, rot=0, flip=false, ratio=0;
 function render(){
 if(!img) return;
-let w=img.naturalWidth, h=img.naturalHeight;
-if(rot%180!==0){ const t=w; w=h; h=t; }
-let sw=w, sh=h;
-if(ratio){ 
-if(w/h>ratio) sw=h*ratio; else sh=w/ratio;
-}
+const w=img.naturalWidth, h=img.naturalHeight;
+const swap=rot%180!==0, rw=swap?h:w, rh=swap?w:h;
+const tmp=document.createElement('canvas'); tmp.width=rw; tmp.height=rh;
+const tc=tmp.getContext('2d');
+tc.translate(rw/2,rh/2); tc.rotate(rot*Math.PI/180); if(flip) tc.scale(-1,1);
+tc.drawImage(img,-w/2,-h/2,w,h);
+let cw=rw, ch=rh;
+if(ratio){ if(rw/rh>ratio) cw=rh*ratio; else ch=rw/ratio; }
 const out=document.createElement('canvas');
-out.width=Math.round(sw); out.height=Math.round(sh);
-const ctx=out.getContext('2d');
-ctx.translate(out.width/2, out.height/2);
-ctx.rotate(rot*Math.PI/180);
-if(flip) ctx.scale(-1,1);
-const dw = rot%180===0 ? out.width : out.height;
-const dh = rot%180===0 ? out.height : out.width;
-ctx.drawImage(img, -dw/2, -dh/2, dw, dh);
+out.width=Math.round(cw); out.height=Math.round(ch);
+out.getContext('2d').drawImage(tmp,(rw-cw)/2,(rh-ch)/2,cw,ch,0,0,out.width,out.height);
 const view=$('#ccv',root);
 view.width=out.width; view.height=out.height;
 view.getContext('2d').drawImage(out,0,0);
@@ -10217,7 +10215,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=699'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6100'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
