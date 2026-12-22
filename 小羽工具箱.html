@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.96">
+<meta name="xyver" content="6.97">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.96</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.97</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=696';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=697';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -9947,13 +9947,16 @@ let YEAR=NOW.getFullYear();
 function draw(){
 const list=NAMES.map(([n],i)=>{const d=term(YEAR,i);return {n,md:String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),d};});
 const base=NAMES.map(([n],i)=>{const d=term(NOW.getFullYear(),i);return {n,md:String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),d};});
-let next=base.find(x=>x.d>=TODAY);
+const dayKey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const tk=dayKey(TODAY);
+const isToday=base.filter(x=>dayKey(x.d)===tk);
+let next=base.find(x=>dayKey(x.d)>tk);
 if(!next){ const d=term(NOW.getFullYear()+1,0); next={n:'小寒',md:'01-'+String(d.getDate()).padStart(2,'0'),d}; }
 const yearTag=next.d.getFullYear()!==NOW.getFullYear()?'（'+next.d.getFullYear()+' 年）':'';
 root.innerHTML=`
 <div class="box">
 <div class="kv"><span>今天</span><b>${NOW.getFullYear()} 年 ${NOW.getMonth()+1} 月 ${NOW.getDate()} 日</b></div>
-<div class="kv"><span>下一个节气</span><b style="color:var(--accent)">${next.n} · ${next.md}${yearTag}</b></div>
+${isToday.length?`<div class="kv"><span>今天节气</span><b style="color:#17A673">${isToday.map(x=>x.n).join('、')}</b></div>`:''}<div class="kv"><span>下一个节气</span><b style="color:var(--accent)">${next.n} · ${next.md}${yearTag}</b></div>
 <div style="display:flex;gap:8px;margin-top:10px">
 <button class="btn ghost" id="syPrev" style="flex:1;height:34px;font-size:13px">上一年</button>
 <button class="btn ghost" id="syNow" style="flex:1;height:34px;font-size:13px">回到今年</button>
@@ -10211,7 +10214,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=696'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=697'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
