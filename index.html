@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.103">
+<meta name="xyver" content="6.104">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.103</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.104</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1933,7 +1933,7 @@ $('#q').addEventListener('focus', function(){
   const rs=recentQs(); if(!rs.length) return;
   const old=document.getElementById('recentQ'); if(old) return;
   const bar=document.createElement('div'); bar.id='recentQ'; bar.className='profbar';
-  bar.innerHTML='<span class="rlbl">'+L('最近搜','Recent')+'</span><button class="rchip" id="clearRQ" style="opacity:.7">'+L('清空','Clear')+'</button>'+rs.map(function(x){return '<button class="rchip" data-rq="'+encodeURIComponent(x)+'">'+x+'</button>';}).join('');
+  bar.innerHTML='<span class="rlbl">'+L('最近搜','Recent')+'</span><button class="rchip" id="clearRQ" style="opacity:.7">'+L('清空','Clear')+'</button>'+rs.map(function(x){return '<button class="rchip" data-rq="'+encodeURIComponent(x)+'">'+esc(x)+'</button>';}).join('');
   const main=$('#list'); main.parentNode.insertBefore(bar, main);
 });
 document.addEventListener('click', function(e){ const mb=e.target.closest('#morebtn'); if(mb){ pageLimit+=colCount()*50; renderList(); } });
@@ -2732,7 +2732,8 @@ const cv=document.createElement('canvas'); const dpr=window.devicePixelRatio||1;
 cv.width=W*dpr; cv.height=Math.min(H0,1400)*dpr;
 const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
 ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,Math.min(H0,1400));
-ctx.fillStyle='var(--accent)'; ctx.fillRect(0,0,W,8);
+try{ const ac=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#2C63F0'; ctx.fillStyle=/^#|^rgb/.test(ac)?ac:'#2C63F0'; }catch(_){ ctx.fillStyle='#2C63F0'; }
+ctx.fillRect(0,0,W,8);
 ctx.fillStyle='#15181D'; ctx.font='bold 30px -apple-system,PingFang SC,sans-serif';
 ctx.fillText(m.n, 40, 74);
 ctx.fillStyle='#6E7580'; ctx.font='20px -apple-system,PingFang SC,sans-serif';
@@ -3111,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6103';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6104';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -6668,10 +6669,10 @@ g.gain.exponentialRampToValueAtTime(.0008,t+.055);
 o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.06);
 }
 function step(){
-click(idx%meter===0); paintDots(); idx++;
-if(navigator.vibrate && strongTick()) navigator.vibrate(12);
+const strong=idx%meter===0;
+click(strong); paintDots(); idx++;
+if(navigator.vibrate && strong) navigator.vibrate(12);
 }
-const strongTick=()=>idx%meter===1;
 function loop(){ timer=setTimeout(()=>{ step(); if(on) loop(); }, 60000/bpm); }
 $('#mtgo',root).onclick=async()=>{
 if(on) return;
@@ -6710,6 +6711,7 @@ cv.width=w*dpr; cv.height=340*dpr; cv.getContext('2d').setTransform(dpr,0,0,dpr,
 fit();
 function draw(pts){
 const ctx=cv.getContext('2d'), w=cv.width/(Math.min(2,window.devicePixelRatio||1));
+let ac='#2C63F0'; try{ const g=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); if(/^#|^rgb/.test(g)) ac=g; }catch(_){}
 ctx.clearRect(0,0,w,340);
 ctx.fillStyle='#0F1216'; ctx.fillRect(0,0,w,340);
 const g=10;
@@ -6717,8 +6719,8 @@ ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1;
 for(let x=0;x<w;x+=g){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,340); ctx.stroke(); }
 for(let y=0;y<340;y+=g){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
 pts.forEach(p=>{
-ctx.beginPath(); ctx.arc(p.x,p.y,26,0,7); ctx.strokeStyle='var(--accent)'; ctx.lineWidth=1.6; ctx.stroke();
-ctx.beginPath(); ctx.arc(p.x,p.y,8,0,7); ctx.fillStyle='var(--accent)'; ctx.fill();
+ctx.beginPath(); ctx.arc(p.x,p.y,26,0,7); ctx.strokeStyle=ac; ctx.lineWidth=1.6; ctx.stroke();
+ctx.beginPath(); ctx.arc(p.x,p.y,8,0,7); ctx.fillStyle=ac; ctx.fill();
 ctx.fillStyle='#fff'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
 ctx.fillText(Math.round(p.x)+','+Math.round(p.y), p.x, p.y-34);
 });
@@ -10218,7 +10220,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6103'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6104'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -12869,7 +12871,8 @@ ctx.beginPath(); ctx.moveTo(w/2,10); ctx.lineTo(w/2,h-10); ctx.moveTo(10,h/2); c
 const r=Math.min(w,h)/2-10;
 const x=w/2+Math.max(-1,Math.min(1,gamma/90))*r;
 const y=h/2+Math.max(-1,Math.min(1,beta/90))*r;
-ctx.fillStyle='var(--accent)'; ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2); ctx.fill();
+let ac='#2C63F0'; try{ const g=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); if(/^#|^rgb/.test(g)) ac=g; }catch(_){}
+ctx.fillStyle=ac; ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2); ctx.fill();
 raf=requestAnimationFrame(draw);
 }
 $('#orGo',root).onclick=()=>{
@@ -14797,11 +14800,11 @@ ${opt.note?`<p class="hint">${opt.note}</p>`:''}`;
 const list=()=>$('#rpIn',root).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 $('#rpOne',root).onclick=()=>{
 const a=list(); if(!a.length) return toast('先填候选');
-$('#rpOut',root).textContent=a[Math.floor(Math.random()*a.length)];
+$('#rpOut',root).style.fontSize='24px'; $('#rpOut',root).textContent=a[Math.floor(Math.random()*a.length)];
 };
 $('#rpAll',root).onclick=()=>{
 const a=list(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-$('#rpOut',root).innerHTML=a.map((x,i)=>`${i+1}. ${x}`).join('<br>');
+$('#rpOut',root).innerHTML=a.map((x,i)=>`${i+1}. ${esc(x)}`).join('<br>');
 $('#rpOut',root).style.fontSize='15px';
 };
 $('#rpClear',root).onclick=()=>{ $('#rpIn',root).value=''; $('#rpOut',root).textContent='—'; };
