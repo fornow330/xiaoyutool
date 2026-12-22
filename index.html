@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.104">
+<meta name="xyver" content="6.105">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.104</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.105</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6104';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6105';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -5479,7 +5479,7 @@ const fs=+size.value, sp=14-(+speed.value); // 秒/循环
 const layer=fullscreenLayer(
 `<div style="position:absolute;inset:0;background:${bg};overflow:hidden;display:flex;align-items:center">
 <div id="mTrack" style="white-space:nowrap;font-size:${fs}px;font-weight:800;color:${fg};letter-spacing:2px;
-will-change:transform">${Array(8).fill(txt).map(t=>`<span style="padding-right:${fs*2}px">${t}</span>`).join('')}</div>
+will-change:transform">${Array(8).fill(txt).map(t=>`<span style="padding-right:${fs*2}px">${esc(t)}</span>`).join('')}</div>
 </div>`
 );
 const track=layer.querySelector('#mTrack');
@@ -5512,9 +5512,9 @@ let is24=true, showSec=true;
 const wk=['周日','周一下','周二','周三','周四','周五','周六'];
 const wk2=['周日','周一','周二','周三','周四','周五','周六'];
 function fmt(d){
-let h=d.getHours();
-if(!is24){ h=h%12||12; }
-return String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSec?':'+String(d.getSeconds()).padStart(2,'0'):'');
+let h=d.getHours(), ap='';
+if(!is24){ ap=(h<12?'上午 ':'下午 '); h=h%12||12; }
+return ap+String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSec?':'+String(d.getSeconds()).padStart(2,'0'):'');
 }
 function tick(){
 const d=new Date();
@@ -6068,7 +6068,7 @@ const add=rows.filter(r=>r.t==='+').length, del=rows.filter(r=>r.t==='-').length
 $('#dout',root).innerHTML = rows.map(r=>{
 const color = r.t==='+'?'#7BE3B0':(r.t==='-'?'#FF9A8B':'#8C95A3');
 const bg = r.t==='+'?'rgba(23,166,115,.12)':(r.t==='-'?'rgba(226,84,59,.12)':'transparent');
-return `<div style="background:${bg};color:${color};padding:2px 4px;border-radius:4px;white-space:pre-wrap">${r.t} ${r.s.replace(/</g,'&lt;')||' '}</div>`;
+return `<div style="background:${bg};color:${color};padding:2px 4px;border-radius:4px;white-space:pre-wrap">${esc(r.t+' '+r.s)||' '}</div>`;
 }).join('');
 $('#dsum',root).textContent='新增 '+add+' 行 · 删除 '+del+' 行';
 };
@@ -10220,7 +10220,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6104'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6105'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -14723,13 +14723,13 @@ root.innerHTML=`
 <button class="btn block" id="stGo" style="margin-top:12px">格式化</button>
 </div>
 ${txtOut('结果','stOut')}
-<p class="hint">支持 YYYY MM DD HH mm ss（MM=月，mm=分），常用于写日志和文件命名。</p>`;
+<p class="hint">支持 YYYY MM DD HH mm ss SS W（MM=月，mm=分，SS=毫秒 3 位），也认 %Y %m %d 这类写法。</p>`;
 const now=new Date(); const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
 $('#stIn',root).value=local;
 $('#stGo',root).onclick=()=>{
 const d=new Date($('#stIn',root).value||Date.now());
 const p=n=>String(n).padStart(2,'0');
-const map={'YYYY':String(d.getFullYear()),'MM':p(d.getMonth()+1),'DD':p(d.getDate()),'HH':p(d.getHours()),'mm':p(d.getMinutes()),'ss':p(d.getSeconds()),'SS':p(d.getSeconds()),'W':'星期'+'日一二三四五六'[d.getDay()]};
+const map={'YYYY':String(d.getFullYear()),'MM':p(d.getMonth()+1),'DD':p(d.getDate()),'HH':p(d.getHours()),'mm':p(d.getMinutes()),'ss':p(d.getSeconds()),'SS':String(d.getMilliseconds()).padStart(3,'0'),'W':'星期'+'日一二三四五六'[d.getDay()]};
 let fmt=$('#stFmt',root).value||'';
 fmt=fmt.replace(/%([YmdHMSuwW])/g,function(m,k){ const t={'Y':'YYYY','m':'MM','d':'DD','H':'HH','M':'mm','S':'ss','u':'W','w':'W','W':'W'}[k]; return t?(map[t]||t):m; });
 const hit=fmt!==($('#stFmt',root).value||'');
