@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.105">
+<meta name="xyver" content="6.106">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.105</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.106</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6105';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6106';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10220,7 +10220,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6105'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6106'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -11859,7 +11859,7 @@ if(next<today) next.setFullYear(next.getFullYear()+1);
 const left=Math.round((next-today)/86400000);
 const line = days>=0 ? `已经 ${days} 天 · 距下一次 ${left} 天` : `还有 ${-days} 天到来 · 满 ${-days} 天后开始倒数`;
 return `<div style="padding:10px 0;border-bottom:1px solid #F1F3F7">
-<div style="display:flex;justify-content:space-between"><b>${it.n}</b><span style="color:var(--sub);font-size:13px">${it.d}</span></div>
+<div style="display:flex;justify-content:space-between"><b>${esc(it.n)}</b><span style="color:var(--sub);font-size:13px">${it.d}</span></div>
 <div style="margin-top:4px;font-size:13px;color:var(--accent)">${line}</div></div>`;
 }).join('') : '<p class="hint">还没有纪念日</p>';
 }
@@ -11884,7 +11884,7 @@ $('#roGo',root).onclick=()=>{
 const names=$('#roIn',root).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const n=Math.min(52,Math.max(1,+$('#roN',root).value||6));
 if(!names.length) return toast('请填写人员');
-const rows=Array.from({length:n},(_,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F1F3F7;padding:6px 0"><span>第 ${i+1} 期</span><b style="font-weight:600">${names[i%names.length]}</b></div>`);
+const rows=Array.from({length:n},(_,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F1F3F7;padding:6px 0"><span>第 ${i+1} 期</span><b style="font-weight:600">${esc(names[i%names.length])}</b></div>`);
 $('#roOut',root).innerHTML=rows.join('');
 };
 }
@@ -11911,16 +11911,16 @@ function t_review(root){
 const qs=['今天完成了什么？','哪里卡住了？','明天最重要的一件事？','今天学到的一点？'];
 root.innerHTML=`
 <div class="box">
-${qs.map((q,i)=>`<div style="margin-bottom:12px"><div class="lbl">${q}</div><textarea data-rq="${i}" style="min-height:64px"></textarea></div>`).join('')}
+${qs.map((q,i)=>`<div style="margin-bottom:12px"><div class="lbl">${q}</div><textarea data-rv="${i}" style="min-height:64px"></textarea></div>`).join('')}
 <button class="btn block" id="rvSave">保存到本机</button>
 </div>
 <p class="hint">模板参考：完成 / 卡点 / 明日重点 / 收获。关掉页面再回来内容还在。</p>`;
 try{
 const saved=JSON.parse(localStorage.getItem('xy_review')||'{}');
-root.querySelectorAll('[data-rq]').forEach(el=>el.value=saved[el.dataset.rq]||'');
+root.querySelectorAll('[data-rv]').forEach(el=>el.value=saved[el.dataset.rv]||'');
 }catch(e){}
 $('#rvSave',root).onclick=()=>{
-const data={}; root.querySelectorAll('[data-rq]').forEach(el=>data[el.dataset.rq]=el.value);
+const data={}; root.querySelectorAll('[data-rv]').forEach(el=>data[el.dataset.rv]=el.value);
 try{ lsw('xy_review', JSON.stringify(data)); toast('已保存'); }catch(e){ toast('保存失败'); }
 };
 }
@@ -12002,7 +12002,7 @@ let html='<tr><th style="border:1px solid #E5E8EC;padding:6px;background:#FAFBFD
 for(let d=1;d<=days;d++) html+=`<th style="border:1px solid #E5E8EC;padding:6px;background:#FAFBFD">${d}</th>`;
 html+='</tr>';
 names.forEach(n=>{
-html+=`<tr><td style="border:1px solid #E5E8EC;padding:6px;white-space:nowrap">${n}</td>`;
+html+=`<tr><td style="border:1px solid #E5E8EC;padding:6px;white-space:nowrap">${esc(n)}</td>`;
 for(let d=1;d<=days;d++) html+='<td style="border:1px solid #E5E8EC;padding:6px;text-align:center">□</td>';
 html+='</tr>';
 });
@@ -12126,7 +12126,7 @@ listTool(root,{ph:'搜索颜色名或色值',rows:[
 ['红色 #FF0000','#FF0000'],['深红 #8B0000','#8B0000'],['珊瑚红 #FF6B6B','#FF6B6B'],['橙色 #FF7F00','#FF7F00'],
 ['琥珀 #FFBF00','#FFBF00'],['黄色 #FFFF00','#FFFF00'],['米黄 #F5F0DC','#F5F0DC'],['橄榄 #808000','#808000'],
 ['草绿 #7CFC00','#7CFC00'],['森林绿 #228B22','#228B22'],['青绿 #00A896','#00A896'],['青色 #00FFFF','#00FFFF'],
-['天蓝 #87CEEB','#87CEEB'],['宝蓝 var(--accent)','var(--accent)'],['深蓝 #1E3A8A','#1E3A8A'],['藏青 #0B2545','#0B2545'],
+['天蓝 #87CEEB','#87CEEB'],['宝蓝 #2C63F0','#2C63F0'],['深蓝 #1E3A8A','#1E3A8A'],['藏青 #0B2545','#0B2545'],
 ['紫色 #800080','#800080'],['薰衣草 #B4A7F5','#B4A7F5'],['粉红 #FFC0CB','#FFC0CB'],['玫红 #E4007F','#E4007F'],
 ['棕色 #8B4513','#8B4513'],['驼色 #C19A6B','#C19A6B'],['咖啡 #6F4E37','#6F4E37'],['酒红 #722F37','#722F37']
 ],note:'写设计稿或调色时对照常用色名与十六进制值。'});
