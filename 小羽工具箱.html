@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.100">
+<meta name="xyver" content="6.101">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.100</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.101</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3111,7 +3111,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6100';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6101';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -5301,7 +5301,8 @@ toast(isBreak?'休息结束，继续专注':'专注完成，休息一下；再�
 let isBreak=false;
 function start(){
 if(running){ stop(); return; }
-if(left<=0){ left=total; paint(); sEl.textContent=isBreak?'休息中':'专注中'; }
+if(left<=0){ left=total; paint(); }
+sEl.textContent=isBreak?'休息中':'专注中';
 running=true; endAt=Date.now()+left*1000;
 $('#pstart',root).textContent='暂停';
 timer=setInterval(tick, 300);
@@ -8446,6 +8447,7 @@ root.innerHTML=`
 </div>
 <div class="box" id="gres2"></div>`;
 $('#ggo2',root).onclick=()=>{
+const esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
 const p=$('#gpat',root).value, f=$('#gflag',root).value.trim();
 const risky=/(\([^()]{0,80}[*+]|\{[0-9]+,[0-9]*\})[^()]*\)[*+{]/.test(p);
 if(risky && txtLen()>16){
@@ -8458,19 +8460,19 @@ if(txtLen()>200000){
 }
 let re;
 try{ re=new RegExp(p, f.includes('g')?f:f+'g'); }
-catch(e){ $('#gres2',root).innerHTML='<p class="hint">正则语法错误：'+e.message.replace(/</g,'&lt;')+'</p>'; return; }
+catch(e){ $('#gres2',root).innerHTML='<p class="hint">正则语法错误：'+esc(e.message)+'</p>'; return; }
 const txt=$('#gtxt',root).value;
 const ms=[...txt.matchAll(re)].slice(0,50);
 if(!ms.length){ $('#gres2',root).innerHTML='<p class="hint">没有匹配到内容</p>'; return; }
 let hl='', last=0;
-ms.forEach(m=>{ hl+=txt.slice(last,m.index).replace(/</g,'&lt;'); hl+='<mark style="background:#DCE6FF;border-radius:3px;padding:0 1px">'+m[0].replace(/</g,'&lt;')+'</mark>'; last=m.index+m[0].length; });
-hl+=txt.slice(last).replace(/</g,'&lt;');
+ms.forEach(m=>{ hl+=esc(txt.slice(last,m.index)); hl+='<mark style="background:#DCE6FF;border-radius:3px;padding:0 1px">'+esc(m[0])+'</mark>'; last=m.index+m[0].length; });
+hl+=esc(txt.slice(last));
 $('#gres2',root).innerHTML=`
 <p class="lbl">匹配结果（${ms.length} 处）</p>
-<div style="font-size:13.5px;line-height:1.9;white-space:pre-wrap;break-word:break-word">${hl}</div>
+<div style="font-size:13.5px;line-height:1.9;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere">${hl}</div>
 <p class="lbl mt12">明细</p>
-${ms.slice(0,10).map((m,i)=>`<div class="kv"><span>#${i+1} @${m.index}</span><b style="font-family:ui-monospace,monospace;font-size:13px">${String(m[0]).replace(/</g,'&lt;')}</b></div>`).join('')}
-${ms[0].length>1?`<p class="hint">分组：${ms.slice(0,6).map(m=>m.slice(1).join(' | ')).join('  ·  ')}</p>`:''}`;
+${ms.slice(0,10).map((m,i)=>`<div class="kv"><span>#${i+1} @${m.index}</span><b style="font-family:ui-monospace,monospace;font-size:13px">${esc(m[0])}</b></div>`).join('')}
+${ms[0].length>1?`<p class="hint">分组：${esc(ms.slice(0,6).map(m=>m.slice(1).join(' | ')).join('  ·  '))}</p>`:''}`;
 };
 $('#gpat',root).addEventListener('input',()=>$('#ggo2',root).click());
 $('#gtxt',root).addEventListener('input',()=>$('#ggo2',root).click());
@@ -10215,7 +10217,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6100'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6101'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
