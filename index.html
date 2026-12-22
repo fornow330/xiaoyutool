@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.106">
+<meta name="xyver" content="6.107">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.106</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.107</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6106';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6107';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -7274,7 +7274,7 @@ const top=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20);
 const max=top.length?top[0][1]:1;
 $('#wlist',root).innerHTML=top.length? top.map(([k,v])=>`
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
-<span style="min-width:56px;font-size:13.5px;font-weight:600">${k.length>8?k.slice(0,8)+'…':k}</span>
+<span style="min-width:56px;font-size:13.5px;font-weight:600">${esc(k.length>8?k.slice(0,8)+'…':k)}</span>
 <span style="flex:1;height:7px;border-radius:7px;background:#EEF1F5;overflow:hidden"><i style="display:block;height:100%;width:${v/max*100}%;background:var(--accent)"></i></span>
 <span style="font-size:12.5px;color:var(--sub);min-width:28px;text-align:right">${v}</span>
 </div>`).join(''):'—';
@@ -7355,6 +7355,7 @@ let mode='toCn';
 const DG='零一二三四五六七八九';
 function toCn(n){
 if(!isFinite(n)) return '—';
+if(Math.abs(n)>=1e16) return '数值过大（超过万亿级，仅支持小于 1 亿亿的数）';
 if(n<0) return '负'+toCn(-n);
 const fr=String(n).split('.')[1];
 let out=cnInt(n);
@@ -10220,7 +10221,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6106'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6107'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
