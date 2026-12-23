@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.112">
+<meta name="xyver" content="6.113">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.112</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.113</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6112';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6113';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -5051,7 +5051,7 @@ function shift(){
 const base=new Date($('#base',root).value);
 const n=parseInt($('#n',root).value)||0;
 if(isNaN(base)) return;
-const uNow=$('#unit',root).value;
+const uNow=$('#unit',root).value||'d';
 const lim={d:100000,w:14000,m:1200,y:120}[uNow]||100000;
 if(Math.abs(n)>lim){ $('#after',root).textContent='—'; $('#week',root).textContent='—'; return; }
 const d=new Date(base);
@@ -10221,7 +10221,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6112'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6113'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -10262,9 +10262,10 @@ const conv=(s,fn)=>[...s].map(fn).join('');
 // 常见多音字词组：优先按词定音（'重庆' 不能读成 zhòng，'银行' 的行读 háng）
 const PH={'重庆':'chong2 qing4','银行':'yin2 hang2','行业':'hang2 ye4','行长':'hang2 zhang3','同行':'tong2 hang2','重新':'chong2 xin1','重要':'zhong4 yao4','重量':'zhong4 liang4','长城':'chang2 cheng2','长沙':'chang2 sha1','长春':'chang2 chun1','长江':'chang2 jiang1','长假':'chang2 jia4','长安':'chang2 an1','长白山':'chang2 bai2 shan1','长大':'zhang3 da4','音乐':'yin1 yue4','快乐':'kuai4 le4','中秋':'zhong1 qiu1','重启':'chong2 qi3','充电':'chong1 dian4'};
 const segOf=s=>{ const out=[]; let i=0; while(i<s.length){ let hit=null; for(const k of Object.keys(PH)){ if(s.startsWith(k,i)){ if(!hit||k.length>hit.length) hit=k; } } if(hit){ out.push({w:PH[hit]}); i+=hit.length; } else { out.push({c:s[i]}); i++; } } return out; };
-const toMark=s=>segOf(s).map(t=>{ if(t.w) return t.w.split(' ').map(toneMark).join(' '); const y=M.p.get(t.c); return y?toneMark(y):t.c; }).join('');
-const toNum=s=>segOf(s).map(t=>t.w?t.w:(M.p.get(t.c)||t.c)).join('');
-const noMark=s=>segOf(s).map(t=>{ if(t.w) return t.w.split(' ').map(x=>x.replace(/[1-5]/g,'').replace(/v/g,'ü')).join(' '); const y=M.p.get(t.c); return y?y.replace(/[1-5]/g,'').replace(/v/g,'ü'):t.c; }).join('');
+const syls=s=>{ const out=[]; for(const t of segOf(s)){ if(t.w) t.w.split(' ').forEach(x=>out.push(x)); else out.push(M.p.get(t.c)||t.c); } return out; };
+const toMark=s=>syls(s).map(toneMark).join('');
+const toNum=s=>syls(s).join(' ').replace(/\s+/g,' ').trim();
+const noMark=s=>syls(s).map(x=>x.replace(/[1-5]/g,'').replace(/v/g,'ü')).join(' ').replace(/\s+/g,' ').trim();
 convTool(root,{def:'小羽工具箱 993 个工具',outLabel:'拼音',modes:[
 {label:'带声调 · 逐字',fn:s=>{const out=[];let latin='';
 const flush=()=>{ if(latin){ out.push(latin); latin=''; } };
@@ -10279,7 +10280,7 @@ flush(); return out.join(' ');}},
 {label:'带声调 · 连写',fn:s=>toMark(s)},
 {label:'数字声调',fn:s=>toNum(s)},
 {label:'不带声调',fn:s=>noMark(s)}
-],note:'多音字按常用读音；生僻字与符号原样保留。「逐字」按字符加空格，长句建议用「连写」。'});
+],note:'多音字按常用读音；生僻字与符号原样保留。「逐字」按字符加空格，「连写」音节直接相连不分隔，「数字声调」「不带声调」按音节加空格。'});
 });
 }
 function t_signpad(root){
