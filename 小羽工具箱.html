@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.111">
+<meta name="xyver" content="6.112">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.111</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.112</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6111';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6112';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10221,7 +10221,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6111'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6112'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -12033,7 +12033,7 @@ $('#prLeft',root).textContent=g>n?(g-n):'已达成';
 root.addEventListener('input',run); run();
 }
 function t_plate(root){
-listTool(root,{ph:'搜索省份或简称',rows:[
+const ROWS=[
 ['京 A / 北京','北京市'],['津 A / 天津','天津市'],['冀 A / 河北','河北省'],['晋 A / 山西','山西省'],
 ['蒙 A / 内蒙古','内蒙古自治区'],['辽 A / 辽宁','辽宁省'],['吉 A / 吉林','吉林省'],['黑 A / 黑龙江','黑龙江省'],
 ['沪 A / 上海','上海市'],['苏 A / 江苏','江苏省'],['浙 A / 浙江','浙江省'],['皖 A / 安徽','安徽省'],
@@ -12043,7 +12043,16 @@ listTool(root,{ph:'搜索省份或简称',rows:[
 ['云 A / 云南','云南省'],['藏 A / 西藏','西藏自治区'],['陕 A / 陕西','陕西省'],['甘 A / 甘肃','甘肃省'],
 ['青 A / 青海','青海省'],['宁 A / 宁夏','宁夏回族自治区'],['新 A / 新疆','新疆维吾尔自治区'],
 ['港 / 香港','香港特别行政区'],['澳 / 澳门','澳门特别行政区'],['台 / 台湾','台湾省']
-],note:'字母后缀代表地市，例如 鄂 E 为湖北宜昌。'});
+];
+root.innerHTML=`<div class="box"><input id="plq" placeholder="输入车牌或省份，如 粤B12345 / 湖北">
+<div id="plw" class="mt10"></div></div>
+<p class="hint">只取第一个汉字判断省份，后面的地市字母和数字不影响结果；字母后缀代表地市，例如 鄂 E 为湖北宜昌。</p>`;
+function render(q){
+const raw=(q||'').trim(); const cn=raw.replace(/[^\u4e00-\u9fa5]/g,''); const k=cn||raw.toUpperCase();
+const hit=ROWS.filter(r=>!k || r[0].replace(/\//g,'').replace(/\s/g,'').toUpperCase().includes(k) || r[1].includes(k));
+$('#plw',root).innerHTML = hit.length ? hit.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #F1F3F7"><span style="font-size:13px;color:var(--accent)">${r[0]}</span><span style="font-size:13.5px;color:var(--sub)">${r[1]}</span></div>`).join('') : '<p class="hint">没有匹配项</p>';
+}
+$('#plq',root).oninput=e=>render(e.target.value); render('');
 }
 function t_idcard(root){
 root.innerHTML=`
