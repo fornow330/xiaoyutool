@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.108">
+<meta name="xyver" content="6.109">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.108</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.109</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6108';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6109';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10221,7 +10221,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6108'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6109'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -13546,8 +13546,8 @@ convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 }
 function t_txtquote(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
-{label:'每行加双引号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`"${l.trim()}"`:'').filter(Boolean).join(',\n')},
-{label:'每行加单引号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`'${l.trim()}'`:'').filter(Boolean).join(',\n')},
+{label:'每行加双引号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`"${l.trim().replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"`:'').filter(Boolean).join(',\n')},
+{label:'每行加单引号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`'${l.trim().replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'`:'').filter(Boolean).join(',\n')},
 {label:'加书名号',fn:s=>s.split(/\r?\n/).map(l=>l.trim()?`《${l.trim()}》`:'').filter(Boolean).join('\n')}
 ]});
 }
@@ -13555,7 +13555,7 @@ function t_txtjsonarr(root){
 convTool(root,{def:'苹果\n香蕉\n橘子',outLabel:'结果',modes:[
 {label:'转为 JSON 数组',fn:s=>JSON.stringify(s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),null,2)},
 {label:'转为 JSON 对象',fn:s=>{const arr=s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);return JSON.stringify(Object.fromEntries(arr.map((k,i)=>[k,i+1])),null,2);}},
-{label:'转为换行数组',fn:s=>{const arr=s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);return '[\n'+arr.map(a=>'  "'+a+'",').join('\n')+'\n]';}}
+{label:'转为换行数组',fn:s=>{const arr=s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);return '[\n'+arr.map((a,i)=>'  '+JSON.stringify(a)+(i<arr.length-1?',':'')).join('\n')+'\n]';}}
 ],note:'把清单快速转成代码里的数组。'});
 }
 function t_txtsqlin(root){
