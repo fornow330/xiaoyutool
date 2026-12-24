@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.124">
+<meta name="xyver" content="6.125">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -325,6 +325,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
     <input id="q" type="search" aria-label="搜索工具" placeholder="搜索工具，如 二维码 / 单位换算" autocomplete="off">
   </div>
+  <div class="recent" id="sniff" hidden></div>
   <div class="recent" id="favbar" hidden></div>
   <div class="recent" id="recent" hidden></div>
   <div class="recent" id="rankbar" hidden></div>
@@ -338,7 +339,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.124</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.125</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1987,7 +1988,8 @@ requestAnimationFrame(function(){ requestAnimationFrame(function(){ const bb=$('
 body.scrollTop = 0;
 pushRecent(id); renderRecent(); pushRank(id);
 try{ const h0=location.hash||''; if(h0.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h0), gi=/[&]it=([^&]+)/.exec(h0), gv=/[&]v=([^&]*)/.exec(h0); if(gi){ window.__bigSeed={k:gk?decodeURIComponent(gk[1]):'', n:decodeURIComponent(gi[1]), v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(decodeURIComponent(gv[1]).indexOf('|')>=0?'|':','):null}; } } }catch(e){}
-try{ history.replaceState(null,'','#tool='+encodeURIComponent(id)); }catch(e){}
+try{ const u=new URLSearchParams(location.search); u.set('t',id); history.replaceState(null,'',location.pathname+'?'+u.toString()); }catch(e){ try{ history.replaceState(null,'','?t='+encodeURIComponent(id)); }catch(_){} }
+try{ document.title=tname(t)+' · '+(LANG==='en'?'Xiaoyu Toolbox':'小羽工具箱'); const og=document.querySelector('meta[property="og:title"]'); if(og) og.setAttribute('content',tname(t)+' · 小羽工具箱'); }catch(e){}
 const fn = window['t_'+id];
 if(typeof fn==='function'){ activeCleanup = fn(body) || null; }
 else body.innerHTML = '<div class="box"><p class="hint m0">'+L('该工具正在完善中。','This tool is coming soon.')+'</p></div>';
@@ -2024,7 +2026,8 @@ let LASTFOCUS=null;
 function closeSheet(){
 const sheet=$('#sheet'); sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true');
 try{ if(LASTFOCUS && LASTFOCUS.focus) LASTFOCUS.focus({preventScroll:true}); LASTFOCUS=null; }catch(e){}
-try{ if(location.hash.indexOf('tool=')>=0) history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+try{ const u=new URLSearchParams(location.search); if(u.has('t')){ u.delete('t'); const qs=u.toString(); history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')); } }catch(e){}
+try{ document.title=LANG==='en'?('Xiaoyu Toolbox · '+TOOLS.length+' tools'):('小羽工具箱 · '+TOOLS.length+' 个小工具'); const og=document.querySelector('meta[property="og:title"]'); if(og) og.setAttribute('content','小羽工具箱 · '+TOOLS.length+' 个小工具'); }catch(e){}
 if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
 __toolTimerFlush(); __tvScope=false;
 const b=$('#sheetBody'); if(b){ const f=b.cloneNode(false); b.replaceWith(f); }
@@ -2594,6 +2597,11 @@ function curKey(){ return list[cur]? list[cur].key : ''; }
 function isFav(k){ return !!lsGet(BIGFAV,{})[k]; }
 function favBtnState(){ if(FB) FB.textContent = isFav(curKey()) ? '★ 已收藏' : '☆ 收藏口径'; }
 const FC={};
+function substVals(expr,v){
+return String(expr==null?'—':expr).replace(/[A-Za-z_][A-Za-z0-9_]*/g,function(tok){
+return Object.prototype.hasOwnProperty.call(v,tok)? String(+(+v[tok]).toPrecision(8)) : tok;
+});
+}
 function cfn(keys,expr,pre){
 const k=(pre||GX_PRE)+"|"+keys.join(",")+"|"+expr;
 let f=FC[k];
@@ -2682,6 +2690,18 @@ return '<div class="kv"><span>'+r[0]+'</span><b'+(r[2]?' class="tapraw" data-fmt
    return msgs.length? '<p class="hint" style="color:#C77A1B">疑似单位不一致：'+msgs.join('；')+'</p>' : '';
  })()
 + ([].some.call(F.querySelectorAll('.umul'),function(s){return s.value!=='1';})? '<p class="hint">已按所选倍数换算，注意各参数单位一致</p>' : '')
++ (function(){
+   if(hardBad) return '';
+   const lines=m.o.map(function(lb,i){
+     try{
+       const ex=substVals(m.e[i], v);
+       const val=rows[i]?rows[i][1]:'—';
+       return '<div class="fxln" style="display:flex;gap:6px;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0"><span style="color:var(--sub);flex:0 0 auto">'+esc(lb)+'</span><b style="font-weight:500;text-align:right;word-break:break-all">'+esc(ex)+' = '+esc(val)+unitOf(i)+'</b></div>';
+     }catch(e){ return ''; }
+   }).filter(Boolean);
+   if(!lines.length) return '';
+   return '<details class="fx" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--sub)">'+L('算式（代入当前参数）','Formula with current values')+'</summary><div style="font-size:12px;line-height:1.6;margin-top:6px">'+lines.join('')+'</div></details>';
+ })()
 + '<p class="hint">'+m.n+'　'+bd.n+'共 '+all.length+' 个口径，可选专业或直接搜索</p>'
 + '<p class="hint" style="margin-top:6px">依据：'+(BASES[e.g]||BASES[m.g]||'行业经验值，仅供估算')+'</p>'
 + '<button class="btn ghost" id="bigReport" style="height:30px;font-size:12px;padding:0 12px;margin-top:8px">'+L('结果不对？反馈','Report an issue')+'</button>';
@@ -3112,7 +3132,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6124';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6125';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -3291,6 +3311,40 @@ toast(next==='auto'?L('跟随系统','Auto (system)'):(next==='dark'?L('已切�
     toast(FS[nx]);
   });
 })();
+(function(){
+const box=document.getElementById('sniff'), q=document.getElementById('q');
+if(!box||!q) return;
+const MAP={json:['jsonfmt','JSON 格式化'],b64:['b64','Base64 编解码'],csv:['csv2json','CSV 转JSON'],html:['striphtml','去 HTML 标签'],url:['urlcode','URL 编解码'],phone:['txtmask','信息打码'],ts:['tsbatch','时间戳批量'],num:['unit','单位换算']};
+function sniff(txt){
+  const t=String(txt||'').trim(); if(t.length<4) return null;
+  if(/^[{[\/]/.test(t) || /^\s*[{[]/.test(t)){ try{ JSON.parse(t); return ['json','看起来是 JSON，可直接格式化/校验']; }catch(e){} }
+  if(/^<[a-zA-Z!][^>]*>/.test(t) && /<\/[a-zA-Z]+>|<br|<p|<div/.test(t)) return ['html','看起来是 HTML 片段，可提取纯文本'];
+  if(/^https?:\/\/[^\s]+/.test(t) && t.indexOf('\n')<0) return ['url','看起来是一个网址，可编解码或解析参数'];
+  const lines=t.split(/\n/).filter(function(x){return x.trim();});
+  if(lines.length>=2 && lines.every(function(x){return /^\d{10}$|^\d{13}$/.test(x.trim());})) return ['ts','看着是一列时间戳，可批量转换'];
+  if(/^[A-Za-z0-9+/]{12,}={0,2}\s*$/.test(t.replace(/[\r\n\s]/g,'')) && t.replace(/[\s]/g,'').length%4===0 && /[A-Za-z+/=]/.test(t)) return ['b64','看起来是 Base64 字符串，可解码'];
+  const ph=(t.match(/\b1[3-9]\d{9}\b/g)||[]); if(ph.length>=1 && /\n|,|、|；|;/.test(t)) return ['phone','含 '+ph.length+' 个手机号，可批量脱敏'];
+  if(lines.length>=3 && lines.every(function(x){return (x.match(/,|\t/g)||[]).length>0;})) return ['csv','看着是 CSV 表格数据，可转 JSON'];
+  if(/^[+-]?\d+(?:\.\d+)?\s*(mm|cm|m|km|kg|g|t|L|ml|mL|m2|m²|㎡|℃|℉|kPa|MPa|kN|h|min|s|元|美元|美元)$/.test(t)) return ['num','带单位的数值，可做单位换算'];
+  return null;
+}
+window.__sniff=function(t){ return sniff(t); };
+function render(txt){
+  const r=sniff(txt);
+  if(!r){ box.hidden=true; box.innerHTML=''; return; }
+  const m=MAP[r[0]]; if(!m) { box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML='<span class="rlbl" style="color:var(--sub)">识别</span><span style="flex:1;min-width:0">'+esc(r[1])+'</span><button class="btn ghost" id="sniffGo" style="height:30px;font-size:12px;padding:0 10px;flex:0 0 auto">打开「'+esc(m[1])+'」</button><button class="btn ghost" id="sniffNo" style="height:30px;font-size:12px;padding:0 8px;flex:0 0 auto">×</button>';
+  box.querySelector('#sniffGo').addEventListener('click',function(){ openTool(m[0]); });
+  box.querySelector('#sniffNo').addEventListener('click',function(){ box.hidden=true; box.innerHTML=''; });
+}
+q.addEventListener('paste',function(e){
+  let txt=''; try{ txt=(e.clipboardData||window.clipboardData).getData('text')||''; }catch(_){}
+  if(!txt) return;
+  setTimeout(function(){ if(q.value.trim().length>=4) render(q.value); },0);
+});
+q.addEventListener('input',function(){ if(box.hidden===false) box.hidden=true; });
+})();
 TOOLS.forEach(function(t){
   if(t.d) return;
   t.d = /^big\d/.test(t.id) ? '多口径计算入口'
@@ -3302,7 +3356,9 @@ renderChips(); renderFav(); renderRecent(); renderList();
 (function(){
   try{
     const m=/tool=([^&]+)/.exec(location.hash||'');
-    if(m){ const id=decodeURIComponent(m[1]); if(TOOLS.some(function(t){return t.id===id;})) setTimeout(function(){ openTool(id); },60); }
+    let qid=''; try{ qid=new URLSearchParams(location.search).get('t')||''; }catch(e){}
+    const id=m?decodeURIComponent(m[1]):qid;
+    if(id){ if(TOOLS.some(function(t){return t.id===id;})) setTimeout(function(){ openTool(id); },60); }
   }catch(e){}
 })();
 document.addEventListener('DOMContentLoaded',function(){
@@ -10221,7 +10277,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6124'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6125'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
