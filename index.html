@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.116">
+<meta name="xyver" content="6.117">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.116</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.117</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6116';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6117';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10221,7 +10221,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6116'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6117'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -13598,9 +13598,9 @@ convTool(root,{def:'小羽工具箱',outLabel:'田字格',modes:[
 }
 function t_txtbox(root){
 convTool(root,{def:'小羽工具箱\n本地工具集合',outLabel:'结果',modes:[
-{label:'星号框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>[...l].length)+2;const line='*'+'*'.repeat(w)+'*';return [line,...arr.map(l=>'* '+l+' '.repeat(w-[...l].length-1)+'*'),line].join('\n');}},
-{label:'等号框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>[...l].length)+2;const line='+'+'-'.repeat(w)+'+';return [line,...arr.map(l=>'| '+l+' '.repeat(w-[...l].length-1)+'|'),line].join('\n');}},
-{label:'井号标题框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>[...l].length)+4;return '#'.repeat(w)+'\n# '+arr.join('\n# ')+'\n'+'#'.repeat(w);}}
+{label:'星号框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>dw(l))+2;const line='*'+'*'.repeat(w)+'*';return [line,...arr.map(l=>'* '+l+' '.repeat(Math.max(0,w-dw(l)-1))+'*'),line].join('\n');}},
+{label:'等号框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>dw(l))+2;const line='+'+'-'.repeat(w)+'+';return [line,...arr.map(l=>'| '+l+' '.repeat(Math.max(0,w-dw(l)-1))+'|'),line].join('\n');}},
+{label:'井号标题框',fn:s=>{const arr=s.split(/\r?\n/);const w=maxOf(arr,l=>dw(l))+4;return '#'.repeat(w)+'\n# '+arr.join('\n# ')+'\n'+'#'.repeat(w);}}
 ]});
 }
 function t_txtgroup(root){
@@ -13661,7 +13661,7 @@ convTool(root,{def:'手机号 13812345678，姓名 张三，账号 fornow330',ou
 }
 function t_txtwidth(root){
 convTool(root,{def:'小羽工具箱 fornow 2024',outLabel:'统计',modes:[
-{label:'统计宽度',fn:s=>{let w=0;for(const c of s){w+=/[\u4e00-\u9fa5\u3000-\u303F\uFF00-\uFFEF]/.test(c)?2:1;}return '可视宽度 '+w+' 字符位';}},
+{label:'统计宽度',fn:s=>'可视宽度 '+dw(s)+' 字符位'},
 {label:'统计字符数',fn:s=>'总字符 '+[...s].length+' 个'},
 {label:'分类统计',fn:s=>{const zh=(s.match(/[\u4e00-\u9fa5]/g)||[]).length;const en=(s.match(/[A-Za-z]/g)||[]).length;const num=(s.match(/\d/g)||[]).length;const sp=(s.match(/\s/g)||[]).length;return `中文 ${zh} · 英文 ${en} · 数字 ${num} · 空白 ${sp}`;}}
 ]});
@@ -13935,7 +13935,7 @@ const cagr=(Math.pow(e/s,1/n)-1)*100;
 return [['累计收益率',total.toFixed(2)+' %'],['年化收益率',cagr.toFixed(2)+' %'],['年化（简单）',(total/n).toFixed(2)+' %']];
 },note:'年化收益率用几何平均，比简单平均更准确。'});
 }
-function dw(s){let w=0;for(const ch of s){w+=/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]/.test(ch)?2:1;}return w;}
+function dw(s){let w=0;for(const ch of s){w+=/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ch)?2:1;}return w;}
 function t_txttable(root){
 convTool(root,{def:'姓名,年龄,城市\n张三,28,宜昌\n李四,32,武汉',outLabel:'表格',modes:[
 {label:'逗号列转 Markdown 表',fn:s=>{const a=s.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/[,，\t]/).map(x=>x.trim()));if(!a.length)return '';const head=a[0];return '| '+head.join(' | ')+' |\n| '+head.map(()=>'---').join(' | ')+' |\n'+a.slice(1).map(r=>'| '+r.join(' | ')+' |').join('\n');}},
