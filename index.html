@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.115">
+<meta name="xyver" content="6.116">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -338,7 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.115</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.116</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3112,7 +3112,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6115';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6116';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10221,7 +10221,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6115'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6116'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -13713,8 +13713,9 @@ calcTool(root,{fields:[['p','分期金额（元）',5000],['r','月利率（%）
 const p=+v.p, r=v.r/100, n=Math.round(v.n);
 if(!(p>0)||p>1e9||!(r>=0)||r>0.1||!(n>=1)||n>60) return [['提示','请检查输入：金额 0–10 亿，月利率 0–10%，期数 1–60']];
 const m=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;
-return [['每月还款',m.toFixed(2)+' 元'],['总还款',(m*n).toFixed(2)+' 元'],['总手续费/利息',(m*n-p).toFixed(2)+' 元']];
-},note:'信用卡/花呗分期的等额本息估算。'});
+const fee=p*r*n;
+return [['每月还款',m.toFixed(2)+' 元'],['总还款',(m*n).toFixed(2)+' 元'],['总手续费/利息',(m*n-p).toFixed(2)+' 元'],['按每期费率平摊',fee.toFixed(2)+' 元（银行/平台常用宣传口径）'],['平摊后总还款',(p+fee).toFixed(2)+' 元']];
+},note:'信用卡/花呗分期的等额本息估算；银行宣传的“每期 0.6%”多为按本金平摊收手续费，实际资金成本高于该数字，两种口径都列出来便于对比。'});
 }
 function t_vat(root){
 calcTool(root,{fields:[['a','含税金额（元）',1130],['r','税率（%）',13],['m','计算方向',['in','由含税算不含税','ex','由不含税算含税']]],run:v=>{
