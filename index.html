@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.127">
+<meta name="xyver" content="6.128">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -339,7 +339,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.127</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.128</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -504,6 +504,14 @@ function sidx(t){
   if(SIDXLANG!==LANG||!SIDXC){ SIDXC={}; SIDXLANG=LANG; }
   return SIDXC[t.id] || (SIDXC[t.id]=(t.id+' '+t.n+' '+enBase(t)+' '+lcName(t)+' '+CATNAME[t.c]+' '+cname(t.c)+' '+(t.d||'')).toLowerCase());
 }
+/* 空闲预热搜索索引：首字命中不再现算 993 条 */
+(function(){ let i=0;
+  function chunk(){ if(!TOOLS||!TOOLS.length) return; const end=Math.min(TOOLS.length,i+150);
+    for(;i<end;i++){ try{ sidx(TOOLS[i]); }catch(e){} }
+    if(i<TOOLS.length){ (window.requestIdleCallback?requestIdleCallback(chunk,{timeout:600}):setTimeout(chunk,16)); } }
+  function start(){ setTimeout(chunk,400); }
+  if(document.readyState==='complete') start(); else window.addEventListener('load',start);
+})();
 let ENMAP=null;
 function enBase(t){ if(ENN[t.id]) return ENN[t.id]; const k=kwname(t.n); return k||t.n; }
 function tname(t){
@@ -1451,7 +1459,8 @@ const TOOLS = [
 document.addEventListener('DOMContentLoaded',()=>{
 const el=document.getElementById('toolCount');
 if(el) el.textContent=TOOLS.length+L(' 个工具',' tools');
-document.title=LANG==='en'?('Xiaoyu Toolbox · '+TOOLS.length+' tools'):('小羽工具箱 · '+TOOLS.length+' 个小工具');
+/* 深链已在 setTimeout 里打开工具时不要用首页标题覆盖工具标题 */
+if(!document.querySelector('#sheet').classList.contains('open')) document.title=LANG==='en'?('Xiaoyu Toolbox · '+TOOLS.length+' tools'):('小羽工具箱 · '+TOOLS.length+' 个小工具');
 const h1=document.querySelector('.brand h1'); if(h1) h1.textContent=LANG==='en'?'Xiaoyu Toolbox':'小羽工具箱';
 const ct=document.getElementById('copytool'); if(ct&&LANG==='en') ct.textContent='Copy result';
 const q0=document.getElementById('q'); if(q0) q0.placeholder=L('搜索工具，如 二维码 / 单位换算','Search tools, e.g. QR / unit');
@@ -1761,7 +1770,8 @@ const near = TOOLS.map(function(t){return [sc(t),t];}).filter(function(x){return
 .sort(function(a,b){return b[0]-a[0];}).slice(0,5)
 .map(function(x){return '<button class="rchip" data-rid="'+x[1].id+'">'+x[1].n+'</button>';}).join('');
 const bt=bigTipHTML();
-$('#list').innerHTML = bt + '<div class="empty">'+L(bt?'没有工具卡片，点上方口径直接计算':'没有找到相关工具',bt?'No tool cards — tap a formula above':'No tools found')+'<div class="recent" style="justify-content:center;margin-top:8px;gap:6px">'+CATS.filter(function(c){return c.k!=='all';}).map(function(c){return '<button class="rchip" data-cat2="'+c.k+'">'+cname(c.k)+'</button>';}).join('')+'</div>'+(near&&!bt?'<div class="recent" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><span class="rlbl">'+L('试试','Try')+'</span>'+near+'</div>':'')+'</div>';
+const pinHint = (!bt && ql && /^[a-z0-9]+$/i.test(curQuery||'')) ? ('<div class="rlbl" style="margin-top:10px">'+L('只支持中文名或拼音首字母，例如 mjhs = 面积换算、bmi = 身体质量指数','Chinese name or initials only, e.g. mjhs = area converter, bmi = BMI')+'</div>') : '';
+$('#list').innerHTML = bt + '<div class="empty">'+L(bt?'没有工具卡片，点上方口径直接计算':'没有找到相关工具',bt?'No tool cards — tap a formula above':'No tools found')+'<div class="recent" style="justify-content:center;margin-top:8px;gap:6px">'+CATS.filter(function(c){return c.k!=='all';}).map(function(c){return '<button class="rchip" data-cat2="'+c.k+'">'+cname(c.k)+'</button>';}).join('')+'</div>'+(near&&!bt?'<div class="recent" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><span class="rlbl">'+L('试试','Try')+'</span>'+near+'</div>':'')+pinHint+'</div>';
 return;
 }
 const order = CATS.map(c=>c.k); const CIM={}; order.forEach(function(k,i){ CIM[k]=i; });
@@ -3132,7 +3142,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6127';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6128';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10277,7 +10287,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6127'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6128'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
