@@ -1,6 +1,6 @@
 /* 小羽工具箱 Service Worker —— 离线可用，且不残留旧版本 */
-const CACHE = 'xy-toolbox-v191';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'xy-toolbox-v192';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './calcdata.js', './cn-data.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -45,7 +45,7 @@ self.addEventListener('fetch', e => {
 
   // 其他同源静态资源：缓存优先，后台顺带更新
   e.respondWith((async () => {
-    const cached = await caches.match(req);
+    const cached = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
     const network = fetch(req).then(res => {
       if (res && res.ok) caches.open(CACHE).then(c => c.put(req, res.clone())).catch(() => {});
       return res;
