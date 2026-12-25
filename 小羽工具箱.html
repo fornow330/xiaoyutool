@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.135">
+<meta name="xyver" content="6.136">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -339,7 +339,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.135</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.136</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2526,7 +2526,7 @@ C.innerHTML='<button class="chip'+(curP=== -1?' on':'')+'" data-p="-1" style="fl
 + (profs.length>8? '<button class="chip" data-more="1" style="flex:0 0 auto">'+(chipAll?'收起':'更多 '+(profs.length-8))+'</button>' : '');
 }
 function recentNames(){ try{ const hs=lsGet(BIGHIST,[]); let out=[]; hs.forEach(function(h){ if(h.k===bd.k){ const nm=String(h.n||'').split(' · ').pop(); if(nm && out.indexOf(nm)<0) out.push(nm); } }); return out; }catch(e){ return []; } }
-let bigCap=200;
+let bigCap=200, qCap=200;
 function filt(){
 const q=(Q.value||'').trim().toLowerCase();
 const qs=q?expandQ(q):[];
@@ -2563,7 +2563,9 @@ const ua=us[a.key]||0, ub=us[b.key]||0;
 if(ua!==ub) return ub-ua;
 return a._n.length-b._n.length;
 });
-const shown=Math.min(list.length, bigCap);
+const hasQ=!!(Q&&String(Q.value||'').trim());
+const capNow=hasQ?qCap:bigCap;
+const shown=Math.min(list.length, capNow);
 S.innerHTML=list.length? list.slice(0,shown).map(function(x,i){
 return '<option value="'+i+'">'+(fv[x.key]?'★ ':'')+((us[x.key]&&curP!==-3)?'· ':'')+x.g+' · '+x.m.n+'</option>';
 }).join('') + (list.length>shown? '<option value="-9">…还有 '+(list.length-shown)+' 个，点此再显示 '+Math.min(200,list.length-shown)+' 个</option>' : '') : '<option value="-1">无匹配口径</option>';
@@ -2828,7 +2830,7 @@ chips(); Q.value=''; filt();
 let qTimer=null;
 function onQ(){ if(qTimer) clearTimeout(qTimer); qTimer=setTimeout(function(){ qTimer=null; filt(); },130); }
 let prevCur=-1;
-function onSel(){ prevCur=cur; cur=+S.value; if(cur===-9){ bigCap+=200; cur=prevCur; filt(); return; } try{ const e=list[cur]; if(e) lsSet('xy_biglastitem',{k:bd.k,n:e.m.n}); }catch(_){} try{ if([].some.call(F.querySelectorAll('.umul'),function(x){return x.value!=='1';})) toast('已切换口径，单位倍率重置为 ×1'); }catch(_){} bump(); fields(); run(); }
+function onSel(){ prevCur=cur; cur=+S.value; if(cur===-9){ if(String((Q&&Q.value)||'').trim()) qCap+=200; else bigCap+=200; cur=prevCur; filt(); return; } try{ const e=list[cur]; if(e) lsSet('xy_biglastitem',{k:bd.k,n:e.m.n}); }catch(_){} try{ if([].some.call(F.querySelectorAll('.umul'),function(x){return x.value!=='1';})) toast('已切换口径，单位倍率重置为 ×1'); }catch(_){} bump(); fields(); run(); }
 
 function onIn(){ run(); }
 if(O && !O.__copyBound){ O.__copyBound=1; O.addEventListener('click',function(ev){
@@ -3156,7 +3158,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6135';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6136';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10301,7 +10303,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6135'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6136'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
