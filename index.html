@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.142">
+<meta name="xyver" content="6.143">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -341,7 +341,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.142</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.143</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2001,7 +2001,7 @@ try{ LASTFOCUS = document.activeElement; }catch(e){}
 requestAnimationFrame(function(){ requestAnimationFrame(function(){ const bb=$('#backbtn'); if(bb) bb.focus({preventScroll:true}); }); });
 body.scrollTop = 0;
 pushRecent(id); renderRecent(); pushRank(id);
-try{ const h0=location.hash||''; if(h0.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h0), gi=/[&]it=([^&]+)/.exec(h0), gv=/[&]v=([^&]*)/.exec(h0); if(gi){ window.__bigSeed={k:gk?decodeURIComponent(gk[1]):'', n:decodeURIComponent(gi[1]), v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(decodeURIComponent(gv[1]).indexOf('|')>=0?'|':','):null}; } } }catch(e){}
+try{ const h0=location.hash||''; if(h0.indexOf('&it=')>=0){ const gk=/[&]k=([^&]+)/.exec(h0), gi=/[&]it=([^&]+)/.exec(h0), gv=/[&]v=([^&]*)/.exec(h0), gm=/[&]m=([^&]*)/.exec(h0); if(gi){ window.__bigSeed={k:gk?decodeURIComponent(gk[1]):'', n:decodeURIComponent(gi[1]), v:(gv&&gv[1]!==undefined&&gv[1]!=='')?decodeURIComponent(gv[1]).split(decodeURIComponent(gv[1]).indexOf('|')>=0?'|':','):null, m:(gm&&gm[1]!==undefined&&gm[1]!=='')?decodeURIComponent(gm[1]).split('|'):null}; } } }catch(e){}
 try{ const u=new URLSearchParams(location.search); u.set('t',id); history.replaceState(null,'',location.pathname+'?'+u.toString()); }catch(e){ try{ history.replaceState(null,'','?t='+encodeURIComponent(id)); }catch(_){} }
 try{ document.title=tname(t)+' · '+(LANG==='en'?'Xiaoyu Toolbox':'小羽工具箱'); const og=document.querySelector('meta[property="og:title"]'); if(og) og.setAttribute('content',tname(t)+' · 小羽工具箱'); }catch(e){}
 const fn = window['t_'+id];
@@ -2581,7 +2581,7 @@ if(idx<0||idx>=cap){ try{ Q.value=sd.n; if(Q&&typeof Q.oninput!=='function'){} f
 if(idx>=0&&idx<Math.min(list.length,bigCap)){ S.value=idx; cur=idx; fields(); if(sd.v){ const mm=list[cur].m; let vv=sd.v.slice(0); const nf=mm.f.length;
 while(vv.length>nf){ let merged=false; for(let q=vv.length-1;q>0;q--){ if(/^\d{3}$/.test(vv[q])&&/^\d{1,3}$/.test(vv[q-1])){ vv[q-1]=vv[q-1]+vv[q]; vv.splice(q,1); merged=true; break; } } if(!merged) break; }
 sd.v=vv;
-if(sd.v.length===mm.f.length){ mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); } else { try{ toast('链接参数不完整，已用默认值'); }catch(_){} } } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
+if(sd.v.length===mm.f.length){ mm.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el&&sd.v[i2]!==undefined&&sd.v[i2]!=='') el.value=sd.v[i2]; }); if(sd.m){ const ums=[].slice.call(F.querySelectorAll('.umul')); if(ums.length===sd.m.length){ ums.forEach(function(el,i3){ if(sd.m[i3]!==undefined&&sd.m[i3]!=='') el.value=sd.m[i3]; }); } } } else { try{ toast('链接参数不完整，已用默认值'); }catch(_){} } } try{ toast('已按链接参数恢复'); }catch(_){} } else { try{ toast('链接里的口径“'+sd.n+'”没找到，可能已改名'); }catch(_){} } } }catch(e){}
 run();
 }
 function fields(){
@@ -3090,7 +3090,7 @@ if(bbk) bbk.addEventListener('click',function(){ if(prevCur>=0 && prevCur<list.l
 const blk=root.querySelector('#bigLink');
 if(blk) blk.addEventListener('click',function(){
   let url=((location.origin&&location.origin!=='null')?location.origin:'')+location.pathname+'#tool='+encodeURIComponent(currentToolId||'');
-try{ const e3=list[cur]; if(e3&&e3.m){ const vals=[]; let ok=true; e3.m.f.forEach(function(x){ const el=F.querySelector('#bigf_'+x[0]); const vv=el?String(el.value):''; if(vv===''){ ok=false; return; } vals.push(String(vv).replace(/[\s，]/g,'')); }); if(ok) url+='&k='+encodeURIComponent(bd.k)+'&it='+encodeURIComponent(e3.m.n)+'&v='+encodeURIComponent(vals.join('|')); } }catch(e){}
+try{ const e3=list[cur]; if(e3&&e3.m){ const vals=[]; let ok=true; e3.m.f.forEach(function(x){ const el=F.querySelector('#bigf_'+x[0]); const vv=el?String(el.value):''; if(vv===''){ ok=false; return; } vals.push(String(vv).replace(/[\s，]/g,'')); }); const ums=[].slice.call(F.querySelectorAll('.umul')); const mul=ums.map(function(el){ return String(el.value||'1'); }); const needMul=mul.some(function(x){ return x!=='1'; }); if(ok){ url+='&k='+encodeURIComponent(bd.k)+'&it='+encodeURIComponent(e3.m.n)+'&v='+encodeURIComponent(vals.join('|')); if(needMul) url+='&m='+encodeURIComponent(mul.join('|')); } } }catch(e){}
   copyText(url); toast(L('已复制直达链接','Link copied'));
 });
 const bclr=root.querySelector('#bigClear');
@@ -3169,7 +3169,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6142';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6143';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10314,7 +10314,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6142'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6143'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
