@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.141">
+<meta name="xyver" content="6.142">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -195,8 +195,8 @@ input.bad{border-color:#D9534F !important;box-shadow:0 0 0 2px rgba(217,83,79,.1
 .row>*{flex:1 1 0}
 .start{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .start .btn{flex:1 1 120px}
-input[type=text],input[type=number],input[type=date],textarea,select{
-  width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+input[type=text],input[type=number],input[type=date],input:not([type]),textarea,select{
+  width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px 12px;
   background:var(--field);color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;
 }
 textarea{resize:vertical;line-height:1.55;min-height:96px}
@@ -218,8 +218,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+#sheetBody{overflow-wrap:anywhere}
+.kv span{min-width:0}
 .kv:last-child{border:0}
-.kv span{color:var(--sub);flex:none}
+.kv span{color:var(--sub);flex:1 1 auto;min-width:0}
 .kv b{font-weight:600;text-align:right;word-break:break-all}
 .hint{font-size:12.5px;color:var(--sub);line-height:1.65;margin:10px 0 0}
 .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#EEF2FB;color:#3358C0;margin-left:6px}
@@ -339,7 +341,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.141</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.142</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -3167,7 +3169,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6141';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6142';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -3666,7 +3668,7 @@ background:radial-gradient(circle at 50% 50%,#fff 0 34%,#F6F8FB 35% 100%);border
 <div id="bubble" style="position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
 background:radial-gradient(circle at 35% 30%,#9AE0C6,#17A673);box-shadow:0 3px 10px rgba(23,166,115,.32);transition:transform .06s linear"></div>
 </div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px">
 <div class="tac"><div class="lbl m0">左右</div><div id="v1" style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums">--</div></div>
 <div class="tac"><div class="lbl m0">前后</div><div id="v2" style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums">--</div></div>
 </div>
@@ -3948,7 +3950,7 @@ return stop;
 function t_inclinometer(root){
 root.innerHTML=`
 <div class="box" style="padding:20px 14px">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
 <div style="background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center">
 <div class="lbl m0">俯仰（前后）</div>
 <div id="pitch" style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">--</div>
@@ -4072,7 +4074,7 @@ root.innerHTML=`
 </div>
 <div class="box">
 <p class="lbl">一键处理</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
 <button class="btn ghost" data-op="trim">去首尾空格</button>
 <button class="btn ghost" data-op="blank">删空行</button>
 <button class="btn ghost" data-op="dup">行去重</button>
@@ -4237,7 +4239,7 @@ root.innerHTML=`
 </div>
 <div class="box">
 <p class="lbl">操作</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
 <button class="btn ghost" data-op="e">编码参数值</button>
 <button class="btn ghost" data-op="eu">编码整个网址</button>
 <button class="btn ghost" data-op="d">解码</button>
@@ -9717,7 +9719,7 @@ function t_text2img(root){
 root.innerHTML=`
 <div class="box">
 <textarea id="t2t" style="min-height:110px">小羽工具箱</textarea>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
 <div><div class="lbl">字号</div><input type="number" id="t2s" value="64" min="12" max="200"></div>
 <div><div class="lbl">背景</div><input type="color" id="t2bg" value="#ffffff"></div>
 <div><div class="lbl">文字色</div><input type="color" id="t2fg" value="#15181D"></div>
@@ -9881,7 +9883,7 @@ $('#mdpre',root).innerHTML=html||'<span class="hint">暂无内容</span>';
 function t_netpay(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">税前月薪（元）</div><input type="number" id="npW" value="15000" step="100"></div>
 <div><div class="lbl">社保公积金基数</div><input type="number" id="npB" value="15000" step="100"></div>
 <div><div class="lbl">个人缴纳比例 %</div><input type="number" id="npR" value="10.5" step="0.5"></div>
@@ -9917,7 +9919,7 @@ root.addEventListener('input',calc); calc();
 function t_fuel(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">行驶里程（km）</div><input type="number" id="fuKm" value="500"></div>
 <div><div class="lbl">加油量（L）</div><input type="number" id="fuL" value="40" step="0.01"></div>
 <div><div class="lbl">油价（元/L）</div><input type="number" id="fuP" value="8.0" step="0.01"></div>
@@ -9941,7 +9943,7 @@ root.addEventListener('input',calc); calc();
 function t_calorie(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">体重（kg）</div><input type="number" id="caW" value="65"></div>
 <div><div class="lbl">时长（分钟）</div><input type="number" id="caT" value="30"></div>
 </div>
@@ -10063,7 +10065,7 @@ ${isToday.length?`<div class="kv"><span>今天节气</span><b style="color:#17A6
 </div>
 <div class="box">
 <p class="lbl">${YEAR} 年 24 节气（按太阳黄经计算，北京时间）</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13.5px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13.5px">
 ${list.map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 8px;background:#FAFBFD;border-radius:8px"><span>${x.n}</span><span style="color:var(--sub)">${x.md}</span></div>`).join('')}
 </div>
 </div>`;
@@ -10312,7 +10314,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6141'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6142'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
@@ -11121,7 +11123,7 @@ $('#ovSave',root).onclick=()=>{ if(!base) return toast('先选择底图'); $('#o
 }
 function t_gradient(root){
 const api=imgTool(root,`
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
 <div><div class="lbl">起始色</div><input type="color" id="grA" value="#2C63F0"></div>
 <div><div class="lbl">结束色</div><input type="color" id="grB" value="#7A5AF8"></div>
 </div>
@@ -11356,7 +11358,7 @@ function t_replace(root){
 root.innerHTML=`
 <div class="box">
 <textarea id="rpIn" style="min-height:110px" placeholder="原始文本"></textarea>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
 <div><div class="lbl">查找</div><input id="rpA"></div>
 <div><div class="lbl">替换为</div><input id="rpB"></div>
 </div>
@@ -11397,7 +11399,7 @@ root.innerHTML=`
 <textarea id="laIn" style="min-height:120px" placeholder="每行一条">第一行
 第二行
 第三行</textarea>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
 <div><div class="lbl">行首添加</div><input id="laP" placeholder="如 - "></div>
 <div><div class="lbl">行尾添加</div><input id="laS" placeholder="如 ;"></div>
 </div>
@@ -11813,7 +11815,7 @@ return ()=>{ clearInterval(timer); timer=null; };
 function t_speechtimer(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">每人时长（秒）</div><input type="number" id="stSec" value="120" min="10"></div>
 <div><div class="lbl">人数</div><input type="number" id="stN" value="5" min="1" max="30"></div>
 </div>
@@ -11859,7 +11861,7 @@ return ()=>{ clearInterval(timer); timer=null; };
 function t_hiit(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">训练（秒）</div><input type="number" id="hWork" value="40" min="5"></div>
 <div><div class="lbl">休息（秒）</div><input type="number" id="hRest" value="20" min="5"></div>
 <div><div class="lbl">轮数</div><input type="number" id="hRound" value="8" min="1" max="50"></div>
@@ -12105,7 +12107,7 @@ $('#fgTb',root).innerHTML=html;
 function t_progress(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">目标值</div><input type="number" id="prGoal" value="100"></div>
 <div><div class="lbl">当前值</div><input type="number" id="prNow" value="35"></div>
 </div>
@@ -12425,7 +12427,7 @@ convTool(root,{def:'.a { color: #fff; padding: 4px 8px; }\n/* 注释 */',outLabe
 function t_contrast(root){
 root.innerHTML=`
 <div class="box">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <div><div class="lbl">文字色</div><input type="color" id="ccFg" value="#6E7580"></div>
 <div><div class="lbl">背景色</div><input type="color" id="ccBg" value="#FFFFFF"></div>
 </div>

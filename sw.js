@@ -1,5 +1,5 @@
 /* 小羽工具箱 Service Worker —— 离线可用，且不残留旧版本 */
-const CACHE = 'xy-toolbox-v198';
+const CACHE = 'xy-toolbox-v199';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './calcdata.js', './cn-data.js'];
 
 self.addEventListener('install', e => {
