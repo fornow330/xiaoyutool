@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.143">
+<meta name="xyver" content="6.144">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -341,7 +341,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.143</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.144</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -2740,11 +2740,12 @@ clearTimeout(histTimer);
 histTimer=setTimeout(function(){
 if(!list[cur]||hardBad) return;
 const hs=lsGet(BIGHIST,[]);
-const __nm=list[cur].g+' · '+m.n, __vv=keys.map(function(k){return v[k];});
+const __nm=list[cur].g+' · '+m.n, __vv=m.f.map(function(x){ const el=F.querySelector('#bigf_'+x[0]); return el? String(el.value) : ''; });
 const __same=hs.findIndex(function(x){ return x.k===bd.k && x.n===__nm && JSON.stringify(x.v)===JSON.stringify(__vv); });
 if(__same===0){ return; }
 if(__same>0) hs.splice(__same,1);
-hs.unshift({k:bd.k, n:__nm, v:__vv, r:rows.length? rows[0][1]:'—', t:Date.now()});
+const __mul=[].slice.call(F.querySelectorAll('.umul')).map(function(e){ return String(e.value||'1'); }); const __needMul=__mul.some(function(x){ return x!=='1'; });
+hs.unshift({k:bd.k, n:__nm, v:__vv, r:rows.length? rows[0][1]:'—', t:Date.now(), mul:__needMul?__mul:null});
 lsSet(BIGHIST, hs.slice(0,40));
 try{ if(C && !C.querySelector('.chip[data-p="-3"]') && recentNames().length) chips(); }catch(_){}
 }, 600);
@@ -2761,7 +2762,7 @@ function renderHist(){
 const hs=lsGet(BIGHIST,[]);
 H.innerHTML='<div class="lbl" style="display:flex;align-items:center;gap:8px">'+L('最近计算','Recent calculations')+(hs.length?'<button class="btn ghost" id="bigHistClear" style="height:26px;font-size:12px;padding:0 10px;margin-left:auto">'+L('清空','Clear')+'</button>':'')+'</div>'+(hs.length? hs.map(function(h){
 const d=new Date(h.t); const t=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-return '<div class="kv" data-hk="'+h.k+'" data-hn="'+encodeURIComponent(h.n)+'" data-hv="'+encodeURIComponent(JSON.stringify(h.v||[]))+'" style="cursor:pointer"><span>'+t+'　'+h.n+'</span><b>'+h.r+'</b><button class="hd" data-hd="'+h.t+'" aria-label="删除" style="border:0;background:none;color:var(--sub);font-size:16px;padding:0 4px;cursor:pointer">×</button></div>';
+return '<div class="kv" data-hk="'+h.k+'" data-hn="'+encodeURIComponent(h.n)+'" data-hv="'+encodeURIComponent(JSON.stringify(h.v||[]))+'"'+(h.mul?' data-hm="'+encodeURIComponent(JSON.stringify(h.mul))+'"':'')+' style="cursor:pointer"><span>'+t+'　'+h.n+'</span><b>'+h.r+'</b><button class="hd" data-hd="'+h.t+'" aria-label="删除" style="border:0;background:none;color:var(--sub);font-size:16px;padding:0 4px;cursor:pointer">×</button></div>';
 }).join('') : '<p class="hint">还没有计算记录。</p>');
 }
 function shareCard(){
@@ -3034,9 +3035,12 @@ if(e.target.closest('#bigHistClear')){ lsSet(BIGHIST,[]); renderHist(); toast('�
 const hk=e.target.closest('.kv[data-hk]');
 if(hk && !e.target.closest('[data-hd]')){
   const k=hk.dataset.hk, nm=decodeURIComponent(hk.dataset.hn||''); let vs=[]; try{ vs=JSON.parse(decodeURIComponent(hk.dataset.hv||'[]'))||[]; }catch(e){ toast('这条历史已损坏，已忽略'); return; }
-  list.forEach(function(x,i){ if(x && x.m && (x.key===k || (x.m.n===nm && x.g===bd.g))) cur=i; });
-  if(list[cur] && list[cur].m.n===nm){
+  const __cut=nm.indexOf(' · '), __short=__cut>=0?nm.slice(__cut+3):nm;
+  const __hit=function(x){ return x && x.m && (x.g+' · '+x.m.n===nm || x.m.n===__short || x.m.n===nm) && (bd.k===k || true); };
+  list.forEach(function(x,i){ if(__hit(x)) cur=i; });
+  if(list[cur] && __hit(list[cur]) && (list[cur].m.n===nm || list[cur].m.n===__short)){
     list[cur].m.f.forEach(function(x,i2){ const el=F.querySelector('#bigf_'+x[0]); if(el && vs[i2]!=undefined) el.value=vs[i2]; });
+    try{ if(hk.dataset.hm){ const hmv=JSON.parse(decodeURIComponent(hk.dataset.hm)); const ums=[].slice.call(F.querySelectorAll('.umul')); if(Array.isArray(hmv)&&ums.length===hmv.length) ums.forEach(function(el,i3){ if(hmv[i3]!=undefined&&hmv[i3]!=='') el.value=hmv[i3]; }); } }catch(e){}
     run(); toast('已按历史参数重算');
   } else { toast('该口径已不存在'); }
   return;
@@ -3049,7 +3053,7 @@ const hd=e.target.closest('[data-hd]'); if(hd){
 }
 const kv=e.target.closest('[data-hk]'); if(!kv) return;
 let nm='', vals=[]; try{ nm=decodeURIComponent(kv.dataset.hn||''); vals=JSON.parse(decodeURIComponent(kv.dataset.hv||'[]')); }catch(x){}
-const c2=nm.indexOf(' · '); window.__bigHist={k:kv.dataset.hk, n:c2>=0?nm.slice(c2+3):nm, v:vals};
+const c2=nm.indexOf(' · '); let hm=null; try{ if(kv.dataset.hm) hm=JSON.parse(decodeURIComponent(kv.dataset.hm)); }catch(x2){} window.__bigHist={k:kv.dataset.hk, n:c2>=0?nm.slice(c2+3):nm, v:vals, m:hm};
 openTool('big'+(BIGKIDX[kv.dataset.hk]!==undefined?BIGKIDX[kv.dataset.hk]:0));
 });
 root.querySelector('#bigPresetBtn').addEventListener('click',onPreset);
@@ -3156,6 +3160,7 @@ const hh=window.__bigHist; window.__bigHist=null;
 Q.value=hh.n; filt();
 if(list[cur] && list[cur].m.n===hh.n && Array.isArray(hh.v)){
 list[cur].m.f.forEach(function(x,i){ const el=F.querySelector('#bigf_'+x[0]); if(el && hh.v[i]!=undefined) el.value=hh.v[i]; });
+if(Array.isArray(hh.m)){ const ums=[].slice.call(F.querySelectorAll('.umul')); if(ums.length===hh.m.length) ums.forEach(function(el,i){ if(hh.m[i]!=undefined) el.value=hh.m[i]; }); }
 run();
 }
 }
@@ -3169,7 +3174,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6143';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6144';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10314,7 +10319,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6143'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6144'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
