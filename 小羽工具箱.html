@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.140">
+<meta name="xyver" content="6.141">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -339,7 +339,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.140</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.141</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1892,7 +1892,7 @@ document.addEventListener('keydown', function(e){
 });
 document.addEventListener('click', e=>{
 const bh=e.target.closest('[data-bigk]');
-if(bh){ let nm=''; try{ nm=decodeURIComponent(bh.dataset.bign||''); }catch(x){} window.__bigQ=nm.split(' · ')[1]||''; openTool('big'+(BIGKIDX[bh.dataset.bigk]||0)); return; }
+if(bh){ let nm=''; try{ nm=decodeURIComponent(bh.dataset.bign||''); }catch(x){} const c1=nm.indexOf(' · '); window.__bigQ=c1>=0?nm.slice(c1+3):nm; openTool('big'+(BIGKIDX[bh.dataset.bigk]||0)); return; }
 const bt=e.target.closest('[data-bi]');
 if(bt){ window.__bigQ=bt.dataset.q||''; openTool('big'+bt.dataset.bi); return; }
 const fm=e.target.closest('#favMore');
@@ -2527,7 +2527,7 @@ C.innerHTML='<button class="chip'+(curP=== -1?' on':'')+'" data-p="-1" style="fl
 + show.map(function(o){return '<button class="chip'+(curP===o.i?' on':'')+'" data-p="'+o.i+'" style="flex:0 0 auto">'+o.g+'</button>';}).join('')
 + (profs.length>8? '<button class="chip" data-more="1" style="flex:0 0 auto">'+(chipAll?L('收起','Less'):L('更多 ','More ')+(profs.length-8))+'</button>' : '');
 }
-function recentNames(){ try{ const hs=lsGet(BIGHIST,[]); let out=[]; hs.forEach(function(h){ if(h.k===bd.k){ const nm=String(h.n||'').split(' · ').pop(); if(nm && out.indexOf(nm)<0) out.push(nm); } }); return out; }catch(e){ return []; } }
+function recentNames(){ try{ const hs=lsGet(BIGHIST,[]); let out=[]; hs.forEach(function(h){ if(h.k===bd.k){ const raw=String(h.n||''); const cut=raw.indexOf(' · '); const nm=cut>=0?raw.slice(cut+3):raw; if(nm && out.indexOf(nm)<0) out.push(nm); } }); return out; }catch(e){ return []; } }
 let bigCap=200, qCap=200;
 function filt(){
 const q=(Q.value||'').trim().toLowerCase();
@@ -3047,7 +3047,7 @@ const hd=e.target.closest('[data-hd]'); if(hd){
 }
 const kv=e.target.closest('[data-hk]'); if(!kv) return;
 let nm='', vals=[]; try{ nm=decodeURIComponent(kv.dataset.hn||''); vals=JSON.parse(decodeURIComponent(kv.dataset.hv||'[]')); }catch(x){}
-window.__bigHist={k:kv.dataset.hk, n:nm.split(' · ')[1]||nm, v:vals};
+const c2=nm.indexOf(' · '); window.__bigHist={k:kv.dataset.hk, n:c2>=0?nm.slice(c2+3):nm, v:vals};
 openTool('big'+(BIGKIDX[kv.dataset.hk]!==undefined?BIGKIDX[kv.dataset.hk]:0));
 });
 root.querySelector('#bigPresetBtn').addEventListener('click',onPreset);
@@ -3167,7 +3167,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6140';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6141';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10312,7 +10312,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6140'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6141'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
