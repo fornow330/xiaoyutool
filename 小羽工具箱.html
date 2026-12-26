@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.139">
+<meta name="xyver" content="6.140">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -339,7 +339,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.139</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.140</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -1704,7 +1704,9 @@ let pageLimit = 0;
 const BIGKIDX={eng:0, fin:1, life:2, txt:3};
 function profbar(){
 if(curCat==='all') return '';
-let data=null; try{ data=getBig(); }catch(e){ return ''; }
+let data=null; try{ data=getBig(); }catch(e){
+  try{ loadBig(function(){ if(curCat!=='all'){ try{ renderList(); }catch(e2){} } }); }catch(e3){}
+  return ''; }
 const bi=data.findIndex(function(b){return b.k===curCat;});
 if(bi<0) return '';
 const gs=data[bi].groups;
@@ -1820,7 +1822,7 @@ const show = (curQuery && curCat!=='all') ? sorted.slice(0, pageLimit)
       return sorted.filter(function(t){return t.c===k;}).slice(0, Math.ceil(pageLimit/4)+4);
     })
   : ((groupMode && curCat==='all') ? CATS.filter(function(c){return c.k!=='all';}).flatMap(function(c){
-      return sorted.filter(function(t){return t.c===c.k;}).slice(0, 40);
+      return sorted.filter(function(t){return t.c===c.k;}).slice(0, Math.max(40, Math.ceil(pageLimit/4)+4));
     }) : sorted.slice(0, pageLimit)));
 const more = sorted.length - show.length;
 const rk=curCat+'|'+curQuery+'|'+(groupMode?1:0);
@@ -2637,7 +2639,7 @@ return f;
 function run(){
 const e=list[cur];
 const keepTop=(F&&F.parentNode)? (function(){ try{ return document.querySelector('#sheetBody').scrollTop; }catch(_){return 0;} })() : 0;
-if(!e){ if(O) O.innerHTML='<p class="hint">'+(curP===-3&&recentNames().length===0?'这个计算器还没有使用记录，先算一个口径吧。':'没有匹配的口径，换个关键词试试。')+'</p>'; if(FB) FB.style.display='none'; return; }
+if(!e){ if(O) O.innerHTML='<p class="hint">'+(curP===-3&&recentNames().length===0?'这个计算器还没有使用记录，先算一个口径吧。':curP===-2&&!Object.keys(lsGet(BIGFAV,{})).length?'还没有收藏口径，先点口径旁的 ☆ 收藏几个吧。':'没有匹配的口径，换个关键词试试。')+'</p>'; if(FB) FB.style.display='none'; return; }
 if(FB) FB.style.display='';
 const m=e.m, keys=m.f.map(function(x){return x[0];}), v={};
 const restoreScroll=function(){ try{ const b=document.querySelector('#sheetBody'); if(b && b.scrollTop<keepTop) b.scrollTop=keepTop; }catch(_){} };
@@ -3165,7 +3167,7 @@ clearTimeout(histTimer);
 let BIGCALC_=null, BIGLD=false;
 let BIGQ=[];
 function loadBig(cb){ if(BIGCALC_){ if(cb) cb(); return; } if(cb) BIGQ.push(cb); if(BIGLD) return; BIGLD=true;
-const sc=document.createElement('script'); sc.src='calcdata.js?v=6139';
+const sc=document.createElement('script'); sc.src='calcdata.js?v=6140';
 sc.onload=function(){ BIGLD=false; const q=BIGQ; BIGQ=[]; q.forEach(function(f){ try{ f(); }catch(e){} }); };
 sc.onerror=function(){ BIGLD=false; BIGQ=[]; toast('计算器数据没加载出来，检查网络后重试'); };
 document.head.appendChild(sc); }
@@ -10310,7 +10312,7 @@ function loadCN(cb){
 if(window.CN_TAB){ cb(); return; }
 if(CN_LOADING) return;
 CN_LOADING=true; toast('正在加载中文数据…');
-ensureLib(['cn-data.js?v=6139'], function(){ return !!window.CN_TAB; }).then(function(ok){
+ensureLib(['cn-data.js?v=6140'], function(){ return !!window.CN_TAB; }).then(function(ok){
 CN_LOADING=false;
 if(ok && window.CN_TAB) cb();
 else toast('中文数据加载失败，请联网后重试');
