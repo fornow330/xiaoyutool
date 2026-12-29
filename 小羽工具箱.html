@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="script" href="toolbox-static.js?v=6179" fetchpriority="high">
-<script>(function(){var q=["toolbox-static.js?v=6179","app.js?v=6179"],a={};function n(){var p=q[0];if(!p)return;a[p]=(a[p]||0)+1;var s=document.createElement("script");s.src=p;s.async=!1;s.onload=function(){q.shift();n()};s.onerror=function(){s.onerror=null;a[p]<3?setTimeout(n,1500):0};document.head.appendChild(s)}n()})()</script>
+<link rel="preload" as="script" href="toolbox-static.js?v=6180" fetchpriority="high">
+<script>(function(){var q=["toolbox-static.js?v=6180","app.js?v=6180"],a={};function n(){var p=q[0];if(!p)return;a[p]=(a[p]||0)+1;var s=document.createElement("script");s.src=p;s.async=!1;s.onload=function(){q.shift();n()};s.onerror=function(){s.onerror=null;a[p]<3?setTimeout(n,1500):0};document.head.appendChild(s)}n()})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.179">
+<meta name="xyver" content="6.180">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -89,10 +89,14 @@ input,textarea,select{font-family:inherit;font-size:16px}
   padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px;
 }
 .brand{display:flex;align-items:baseline;gap:8px;margin:0 2px 12px;flex-wrap:nowrap}
-.brand h1{font-size:clamp(16px,4.6vw,20px);font-weight:700;letter-spacing:-.3px;margin:0;white-space:nowrap;flex:0 0 auto}
+.brand h1{font-size:clamp(16px,4.6vw,20px);font-weight:700;letter-spacing:-.3px;margin:0;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .brand span{font-size:12px;color:var(--sub);letter-spacing:.4px;white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-.themebtn{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
-.themebtn svg{width:17px;height:17px;stroke:var(--sub)}
+.themebtn{margin-left:auto;width:40px;height:40px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.themebtn svg{width:19px;height:19px;stroke:var(--sub)}
+.themebtn{touch-action:manipulation}
+@media(max-width:479px){.themebtn{width:36px;height:36px}.themebtn svg{width:18px;height:18px}}@media(max-width:340px){.themebtn{width:34px;height:34px}.themebtn svg{width:17px;height:17px}}
+#toolCount{flex:0 0 auto;white-space:nowrap}
+@media(max-width:359px){#toolCount{display:none}}
 .search{
   display:flex;align-items:center;gap:8px;
   background:var(--card);border:1px solid var(--line);
@@ -360,7 +364,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"><div class="cardgrid" aria-hidden="true"><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div></div></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.179</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.180</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
