@@ -1,11 +1,14 @@
 /* 小羽工具箱 Service Worker —— 离线可用，且不残留旧版本 */
-const CACHE = 'xy-toolbox-v256';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './cn-data.js','./toolbox-static.js','./app.js','./lib.js'];
+const CACHE = 'xy-toolbox-v257';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png','./toolbox-static.js','./app.js','./lib.js'];
+// 大体积数据表按需缓存：不走 cache:reload，允许命中浏览器 HTTP 缓存，减少每次更新的重复下载
+const WARM = ['./cn-data.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await Promise.all(WARM.map(u => c.add(u).catch(() => {})));
     await self.skipWaiting();
   })());
 });
