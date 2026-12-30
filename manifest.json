@@ -20,5 +20,7 @@
       "purpose": "any maskable"
     }
   ],
-  "version": null
+  "id": "./",
+  "lang": "zh-CN",
+  "dir": "ltr"
 }
