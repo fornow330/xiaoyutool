@@ -1,5 +1,5 @@
 /* 小羽工具箱 Service Worker —— 离线可用，且不残留旧版本 */
-const CACHE = 'xy-toolbox-v271';
+const CACHE = 'xy-toolbox-v272';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png','./toolbox-static.js','./app.js','./lib.js'];
 // 大体积数据表按需缓存：不走 cache:reload，允许命中浏览器 HTTP 缓存，减少每次更新的重复下载
 const WARM = ['./cn-data.js'];
