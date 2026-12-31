@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="script" href="toolbox-static.js?v=6204" fetchpriority="high">
-<script>(function(){var q=["toolbox-static.js?v=6204","app.js?v=6204"],a={};function n(){var p=q[0];if(!p)return;a[p]=(a[p]||0)+1;var s=document.createElement("script");s.src=p;s.async=!1;s.onload=function(){q.shift();n()};s.onerror=function(){s.onerror=null;a[p]<3?setTimeout(n,1500):0};document.head.appendChild(s)}n()})()</script>
+<link rel="preload" as="script" href="toolbox-static.js?v=6205" fetchpriority="high">
+<script>(function(){var q=["toolbox-static.js?v=6205","app.js?v=6205"],a={};function n(){var p=q[0];if(!p)return;a[p]=(a[p]||0)+1;var s=document.createElement("script");s.src=p;s.async=!1;s.onload=function(){q.shift();n()};s.onerror=function(){s.onerror=null;a[p]<3?setTimeout(n,1500):0};document.head.appendChild(s)}n()})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.204">
+<meta name="xyver" content="6.205">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -35,7 +35,7 @@ html[data-fs="xl"]{--fsn:16.5px;--fsd:15px;--fsb:18px}
   --bg:#F1F3F5;
   --card:#FFFFFF;
   --ink:#15181D;
-  --sub:#6E7580;
+  --sub:#666D79;
   --line:#E5E8EC;
   --accent:#2C63F0;
   --warn:#E2543B;
@@ -91,7 +91,7 @@ input,textarea,select{font-family:inherit;font-size:16px}
 .brand{display:flex;align-items:baseline;gap:8px;margin:0 2px 12px;flex-wrap:nowrap}
 .brand h1{font-size:clamp(16px,4.6vw,20px);font-weight:700;letter-spacing:-.3px;margin:0;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .brand span{font-size:12px;color:var(--sub);letter-spacing:.4px;white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-.themebtn{margin-left:auto;width:40px;height:40px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.themebtn{margin-left:auto;width:40px;height:40px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;color:var(--sub)}
 .themebtn svg{width:19px;height:19px;stroke:var(--sub)}
 .themebtn{touch-action:manipulation}
 @media(max-width:479px){.themebtn{width:36px;height:36px}.themebtn svg{width:18px;height:18px}}@media(max-width:340px){.themebtn{width:34px;height:34px}.themebtn svg{width:17px;height:17px}}
@@ -108,7 +108,7 @@ input,textarea,select{font-family:inherit;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent)}
 .recent{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 0 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent)}
 .recent[hidden]{display:none}
-.recent .rlbl{flex:0 0 auto;font-size:12px;color:#8a94a6}
+.recent .rlbl{flex:0 0 auto;font-size:12px;color:var(--sub)}
 .recent .rchip{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);font-size:12.5px;white-space:nowrap}
 .recent .rchip:active{background:var(--soft)}
 .chips::-webkit-scrollbar{display:none}
@@ -131,7 +131,7 @@ main{padding:0 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
 .toolcard .fav.on{color:#F0A22B;opacity:1}
 .toolcard .fav svg{width:14px;height:14px}
 .toolcard .fav.on svg{fill:#F0A22B}
-.copytool{margin-left:auto;flex:0 0 auto;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:#4A5568;font-size:12.5px}
+.copytool{margin-left:auto;flex:0 0 auto;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--sub);font-size:12.5px}
 .copytool:active{background:var(--soft)}
 .toolcard{
   position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
@@ -275,7 +275,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 }
 .foot{padding:18px 16px 34px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 14px;align-items:center;
   font-size:12.5px;color:var(--sub);letter-spacing:.2px}
-.foot span:last-child{color:#8A94A6}
+.foot span:last-child{color:var(--sub)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== 自适应增强 ===== */
@@ -364,7 +364,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"><div class="cardgrid" aria-hidden="true"><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div></div></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.204</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.205</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
