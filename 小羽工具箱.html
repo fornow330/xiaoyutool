@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="script" href="toolbox-static.js?v=6206" fetchpriority="high">
-<script>(function(){var q=["toolbox-static.js?v=6206","app.js?v=6206"],a={};function n(){var p=q[0];if(!p)return;a[p]=(a[p]||0)+1;var s=document.createElement("script");s.src=p;s.async=!1;s.onload=function(){q.shift();n()};s.onerror=function(){s.onerror=null;a[p]<3?setTimeout(n,1500):0};document.head.appendChild(s)}n()})()</script>
+<link rel="preload" as="script" href="toolbox-static.js?v=6207" fetchpriority="high">
+<script>(function(){var q=["toolbox-static.js?v=6207","app.js?v=6207"],a={};function n(){var p=q[0];if(!p)return;a[p]=(a[p]||0)+1;var s=document.createElement("script");s.src=p;s.async=!1;s.onload=function(){q.shift();n()};s.onerror=function(){s.onerror=null;a[p]<3?setTimeout(n,1500):0};document.head.appendChild(s)}n()})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="xyver" content="6.206">
+<meta name="xyver" content="6.207">
 <title>小羽工具箱 · 本地工具集合</title>
 <meta name="description" content="小羽工具箱：993 个本地实用工具，工程、财务、文本、生活四大类，全部离线可用。">
 <meta property="og:type" content="website">
@@ -320,6 +320,8 @@ canvas{max-width:100%;display:block;border-radius:10px}
 .spin.sm{width:14px;height:14px;margin:0;border-width:2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 #list .toolcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+#skipLink{position:absolute;left:-9999px;top:0;z-index:9999}
+#skipLink:focus,#skipLink:focus-visible{left:8px;top:8px;outline:2px solid #fff;outline-offset:-4px}
 .grp{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--sub)}
 .grp span{font-weight:400;opacity:.7}
 #guideBar{max-width:1180px;margin:12px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--sub);line-height:1.7;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
@@ -336,6 +338,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 </style>
 </head>
 <body>
+<button id="skipLink" onclick="var t=document.getElementById('expBtn');t&amp;&amp;(t.focus({preventScroll:true}),t.scrollIntoView({block:'center'}))" style="padding:10px 14px;border:0;border-radius:10px;background:var(--accent,#2C63F0);color:#fff;font-size:14px;font-weight:600;cursor:pointer">跳过 993 个工具卡片</button>
 <div id="boot" aria-hidden="true">
   <div class="bootbox"><div class="spin"></div><p>正在加载 993 个工具…</p></div>
 </div>
@@ -366,7 +369,7 @@ canvas{max-width:100%;display:block;border-radius:10px}
 <main id="list"><div class="cardgrid" aria-hidden="true"><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div><div class="skcard"></div></div></main>
 <button class="totop" id="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
 <footer class="foot">
-  <span>小羽工具箱 v<span id="vnum">6.206</span> · 作者 fornow</span>
+  <span>小羽工具箱 v<span id="vnum">6.207</span> · 作者 fornow</span>
   <span>交流群 728403008</span>
   <a href="https://github.com/fornow330/xiaoyutool" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">GitHub</a> <a href="https://github.com/fornow330/xiaoyutool/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--sub);font-size:12px">MIT 开源协议</a>
   <button id="aboutBtn" style="border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer">关于 · 免责 · 许可</button>
@@ -398,12 +401,13 @@ const CSS='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:
 const PANEL='background:var(--card,#fff);color:var(--fg,#1b1f24);width:100%;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px 26px;box-sizing:border-box;font-size:14px;line-height:1.75';
 const H='font-size:15px;font-weight:700;margin:14px 0 6px';
 const A='color:var(--accent,#3b6ef5);text-decoration:underline';
-function close(){ if(ov){ ov.remove(); ov=null; document.removeEventListener('keydown',onKey); } }
+function bgInert(on){try{[].forEach.call(document.body.children,function(e){if(e.id&&(e.id==='sheet'||e.id==='boot'||e.id==='toast'))return;if(e.tagName==='SCRIPT'||e.tagName==='STYLE')return;if(on){if(e.getAttribute('role')==='dialog'&&e.id!=='sheet')return;if(e.classList&&e.classList.contains('fs'))return;e.setAttribute('inert','')}else e.removeAttribute('inert')})}catch(e){}}
+function close(){ if(ov){ var rt=document.getElementById('aboutBtn'); ov.remove(); ov=null; document.removeEventListener('keydown',onKey); bgInert(false); try{rt&&rt.focus({preventScroll:true})}catch(e){} } }
 function onKey(e){ if(e.key==='Escape') close(); }
 function open(){
  if(ov){ close(); return; }
  ov=document.createElement('div'); ov.style.cssText=CSS;
- ov.innerHTML='<div style="'+PANEL+'" role="dialog" aria-modal="true" aria-label="关于、免责与开源许可">'
+ bgInert(true); ov.innerHTML='<div style="'+PANEL+'" role="dialog" aria-modal="true" aria-label="关于、免责与开源许可">'
  +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
  +'<b style="font-size:17px">关于 · 免责 · 隐私 · 开源许可</b>'
  +'<button id="aboutClose" style="border:0;background:none;font-size:20px;color:var(--sub,#888);cursor:pointer;padding:4px 8px" aria-label="关闭">×</button></div>'
@@ -432,6 +436,7 @@ function open(){
  document.body.appendChild(ov);
  ov.querySelector('#aboutClose').addEventListener('click',close);
  document.addEventListener('keydown',onKey);
+ try{ov.querySelector('#aboutClose').focus({preventScroll:true})}catch(e){}
 }
 B.addEventListener('click',open);
 })();
