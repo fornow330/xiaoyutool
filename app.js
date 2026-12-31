@@ -91,10 +91,9 @@ __box.appendChild(tb);c.insertBefore(__box,c.firstChild)}catch(__e){}})();}funct
     var go=box.querySelector("#bigXGo");
     if(go)go.textContent=L("在其它计算器里找「"+qs.slice(0,10)+"」","Find in other calculators");
   };
-  window.__bigXBound=1;
   try{document.addEventListener("input",function(e){
     var t=e.target;if(!t||t.id!=="bigQ")return;
-    var _n=0;var tick=function(){try{window.__bigXHint()}catch(e){window.__bigXErr=String(e&&e.message)}if(++_n<10)setTimeout(tick,100)};
+    var _n=0;var tick=function(){try{window.__bigXHint()}catch(e){}if(++_n<10)setTimeout(tick,100)};
     setTimeout(tick,60);
   },{passive:true})}catch(e){}
   try{document.addEventListener("click",function(e){
